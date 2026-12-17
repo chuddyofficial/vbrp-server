@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="root" class="hidden">
+  <div id="vitals">
+    <div class="stat" id="s-health"><span class="lbl">HP</span><div class="bar"><i></i></div><b></b></div>
+    <div class="stat" id="s-armor"><span class="lbl">AR</span><div class="bar"><i></i></div><b></b></div>
+    <div class="stat" id="s-hunger"><span class="lbl">FOOD</span><div class="bar"><i></i></div><b></b></div>
+    <div class="stat" id="s-thirst"><span class="lbl">H2O</span><div class="bar"><i></i></div><b></b></div>
+    <div class="stat" id="s-stress"><span class="lbl">STR</span><div class="bar"><i></i></div><b></b></div>
+    <div id="voice"><span class="dot"></span><span id="range">VOICE</span></div>
+  </div>
+  <div id="speedo" class="hidden">
+    <div id="speed">0</div>
+    <div id="unit">MPH</div>
+    <div class="row">
+      <span id="gear">N</span>
+      <span id="fuel">FUEL 0%</span>
+      <span id="belt">BELT</span>
+    </div>
+    <div class="bar fuelbar"><i id="fuelfill"></i></div>
+  </div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

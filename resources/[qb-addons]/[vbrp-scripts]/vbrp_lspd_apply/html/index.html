@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>LSPD Application</title>
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+    <div id="app" class="hidden">
+        <div class="card">
+            <header class="head">
+                <div class="badge">LSPD</div>
+                <div class="head-text">
+                    <span class="title">Los Santos Police Department</span>
+                    <span class="subtitle">Employment application</span>
+                </div>
+                <button id="closeBtn" class="close-btn" title="Close (Esc)" aria-label="Close">&times;</button>
+            </header>
+
+            <!-- shown instead of the form when you are a member, already applied, or in a cooldown, and after submitting -->
+            <section id="statusPanel" class="status hidden">
+                <span id="statusTitle" class="status-title"></span>
+                <p id="statusMessage" class="status-message"></p>
+                <div class="actions">
+                    <button type="button" id="statusCloseBtn" class="btn btn-ghost">Close</button>
+                </div>
+            </section>
+
+            <div id="formWrap">
+                <ol class="steps" id="steps">
+                    <li class="step active" data-step="1"><span class="num">1</span><span class="lbl">About you</span></li>
+                    <li class="step" data-step="2"><span class="num">2</span><span class="lbl">Your answers</span></li>
+                    <li class="step" data-step="3"><span class="num">3</span><span class="lbl">Review</span></li>
+                </ol>
+
+                <div id="banner" class="banner hidden" role="alert"></div>
+
+                <form id="applyForm" novalidate>
+                    <section class="pane" data-pane="1">
+                        <div class="row two">
+                            <div class="field">
+                                <label for="fullName">Full name</label>
+                                <input type="text" id="fullName" readonly />
+                            </div>
+                            <div class="field">
+                                <label for="dob">Date of birth</label>
+                                <input type="text" id="dob" readonly />
+                            </div>
+                        </div>
+                        <div class="row two">
+                            <div class="field" data-field="age">
+                                <label for="age">Age</label>
+                                <input type="number" id="age" min="1" max="120" />
+                                <span class="hint" id="ageHint"></span>
+                                <span class="err"></span>
+                            </div>
+                            <div class="field" data-field="discord">
+                                <label for="discord">Discord (optional)</label>
+                                <input type="text" id="discord" maxlength="60" placeholder="Your Discord name" />
+                                <span class="hint">We use the Discord linked to your account when we can.</span>
+                            </div>
+                        </div>
+                        <div class="field" data-field="availability">
+                            <label for="availability">Availability and timezone</label>
+                            <input type="text" id="availability" maxlength="300" placeholder="e.g. Weekday evenings, EST" />
+                            <div class="chips" id="availChips">
+                                <button type="button" class="chip" data-add="Weekday evenings">Weekday evenings</button>
+                                <button type="button" class="chip" data-add="Weekends">Weekends</button>
+                                <button type="button" class="chip" data-add="Mornings">Mornings</button>
+                                <button type="button" class="chip" data-add="Late nights">Late nights</button>
+                            </div>
+                            <span class="err"></span>
+                        </div>
+                    </section>
+
+                    <section class="pane hidden" data-pane="2">
+                        <div class="field" data-field="whyJoin">
+                            <label for="whyJoin">Why do you want to join the LSPD?</label>
+                            <textarea id="whyJoin" rows="4"></textarea>
+                            <div class="meta"><span class="count" id="whyJoinCount"></span><span class="err"></span></div>
+                        </div>
+                        <div class="field" data-field="priorExperience">
+                            <label for="priorExperience">Prior law enforcement or relevant roleplay experience (optional)</label>
+                            <textarea id="priorExperience" rows="3"></textarea>
+                        </div>
+                        <div class="field" data-field="scenarioAnswer">
+                            <label for="scenarioAnswer">Scenario: you witness a fellow officer using excessive force while off duty. What do you do?</label>
+                            <textarea id="scenarioAnswer" rows="4"></textarea>
+                            <div class="meta"><span class="count" id="scenarioAnswerCount"></span><span class="err"></span></div>
+                        </div>
+                    </section>
+
+                    <section class="pane hidden" data-pane="3">
+                        <p class="lead">Check your answers. You cannot edit an application after you submit it.</p>
+                        <dl class="review" id="review"></dl>
+                        <label class="confirm" data-field="confirm">
+                            <input type="checkbox" id="confirm" />
+                            <span>These answers are my own, and I have read and will follow the LSPD rules.</span>
+                        </label>
+                        <span class="err block"></span>
+                    </section>
+                </form>
+
+                <footer class="foot">
+                    <span class="draft" id="draftNote"></span>
+                    <div class="actions">
+                        <button type="button" id="backBtn" class="btn btn-ghost hidden">Back</button>
+                        <button type="button" id="nextBtn" class="btn btn-primary">Next</button>
+                        <button type="button" id="submitBtn" class="btn btn-primary hidden">Submit application</button>
+                    </div>
+                </footer>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

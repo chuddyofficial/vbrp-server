@@ -1,0 +1,23 @@
+html{font-size:calc(100vh/67.5)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:transparent;overflow:hidden;width:100%;height:100%;font-family:"Segoe UI",Arial,sans-serif;color:#e9edf5;user-select:none}
+:root{--pink:#ff4f9e;--red:#ff3b4f}
+
+.card{position:absolute;left:50%;top:5rem;transform:translateX(-50%);width:34rem;display:flex;gap:1rem;align-items:center;
+  padding:.9rem 1.1rem;border-radius:.8rem;background:rgba(12,15,24,.92);border:.1rem solid #3a2230;
+  box-shadow:0 .8rem 2rem rgba(0,0,0,.6),0 0 1.6rem rgba(255,59,79,.35);
+  transition:opacity .25s,transform .25s}
+.card.hidden{opacity:0;transform:translateX(-50%) translateY(-1.5rem);pointer-events:none}
+.card.flash{animation:pulse .6s ease-in-out 4}
+@keyframes pulse{0%,100%{box-shadow:0 .8rem 2rem rgba(0,0,0,.6),0 0 1.2rem rgba(255,59,79,.3)}50%{box-shadow:0 .8rem 2rem rgba(0,0,0,.6),0 0 2.6rem rgba(255,59,79,.9)}}
+.badge{width:3.2rem;height:3.2rem;object-fit:contain;flex:none}
+.body{flex:1;min-width:0}
+.tag{font-size:.8rem;letter-spacing:.18rem;font-weight:700;color:var(--red)}
+.line{display:flex;align-items:baseline;gap:.7rem;margin-top:.15rem;white-space:nowrap}
+.line b{font-size:1.5rem;letter-spacing:.04rem}
+.line span{font-size:1.05rem;color:#aab2c6;overflow:hidden;text-overflow:ellipsis}
+.hint{margin-top:.3rem;font-size:.85rem;color:#8b93a8}
+kbd{display:inline-block;min-width:1.5rem;text-align:center;padding:0 .4rem;border-radius:.3rem;background:var(--pink);color:#fff;font:inherit;font-weight:700}
+.bar{margin-top:.5rem;height:.3rem;border-radius:.2rem;background:#242838;overflow:hidden}
+.bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--pink),var(--red));transform-origin:left}
+.card.done .tag{color:#3dff8a}

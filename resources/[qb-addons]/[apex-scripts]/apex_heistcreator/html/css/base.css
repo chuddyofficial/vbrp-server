@@ -1,0 +1,183 @@
+/* ============================================================
+   APEX HEIST CREATOR, base.css
+   Apex Studio: reset, page shell, world capture layer,
+   scrollbars, focus ring and toasts, nothing else.
+   Every generic control core.js builds (btn / chip / kbd /
+   section / row / num / slider / seg / toggle / color) belongs
+   to panels.css; do not restate it here.
+   Consumes tokens.css, never redeclares a token.
+   ============================================================ */
+
+/* ==========================================================
+   1. RESET
+   ========================================================== */
+
+*, *::before, *::after{box-sizing:border-box}
+
+html, body, div, span, section, header, footer, nav, aside, p, h1, h2, h3, h4,
+button, input, textarea, select, label, ul, ol, li, kbd, img, svg, i, b{
+    margin:0;padding:0;border:0;background:none;
+    font:inherit;color:inherit;vertical-align:baseline
+}
+
+ul, ol{list-style:none}
+
+button{cursor:pointer;text-align:left;font-family:inherit;line-height:1;-webkit-appearance:none;appearance:none}
+button::-moz-focus-inner{border:0;padding:0}
+
+input, textarea, select{
+    font-family:inherit;line-height:1.2;-webkit-appearance:none;appearance:none;
+    background:none;border:0;outline:none
+}
+input::placeholder, textarea::placeholder{color:var(--text-5)}
+textarea{resize:none}
+
+img{display:block;max-width:100%;-webkit-user-drag:none;user-select:none}
+
+svg{display:block;flex:none}
+svg.ic{stroke:currentColor;fill:none}
+
+/* ==========================================================
+   2. PAGE
+   ========================================================== */
+
+html, body{width:100%;height:100%;overflow:hidden}
+
+body{
+    background:transparent;                 /* the game renders behind the page */
+    color:var(--text-1);
+    font-family:var(--font);
+    font-size:var(--fs-md);
+    font-weight:450;
+    line-height:1.4;
+    letter-spacing:-.005em;
+    user-select:none;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility
+}
+
+input, textarea{user-select:text}
+
+/* Lua drives the editor's visibility; nothing may paint or take a click
+   while the UI is closed or the player is stuck with a dead cursor.
+   Every chrome id is listed explicitly: shell.css sets `display` on the same
+   ids (#topbar{display:flex} …), and a bare `body.closed .ui` loses that
+   specificity duel, which left the whole editor painted over the game before
+   the player ever ran the command. */
+body.closed #capture,
+
+body.closed #hud,
+body.closed #topbar,
+body.closed #rail,
+body.closed #drawer,
+body.closed #panel,
+body.closed #status,
+body.closed #overlays,
+body.closed .ui{display:none}
+
+/* A label scrub owns the cursor for the whole gesture. */
+body.dragging{cursor:ew-resize}
+body.dragging *{cursor:inherit}
+
+::selection{background:var(--brand-a25)}
+
+/* ==========================================================
+   3. WORLD CAPTURE LAYER + MARQUEE
+   ========================================================== */
+
+#capture{
+    position:fixed;inset:0;z-index:var(--z-capture);
+    background:transparent;cursor:crosshair;touch-action:none
+}
+
+/* A drag that STARTED on the world must finish there, even if the hand
+   travels across a panel on the way. #capture sits behind the chrome, so
+   while a drag is running the chrome stops taking the pointer and the events
+   keep reaching it: the gizmo follows, the rubber band keeps growing and the
+   camera keeps turning instead of freezing at the edge of the panel.
+   core.js adds this class on mousedown over the world and removes it on
+   mouseup, on blur, and on the first move with no button held. */
+body.hc-drag .ui{pointer-events:none}
+
+/* Right-button freelook: the cursor still exists (Lua parks it in the
+   bottom-right corner every frame, where the game-drawn arrow hangs off the
+   screen). The game paints that cursor itself, so this rule cannot hide it,
+   the corner does; this only covers the CSS-rendered cursor for anything
+   that runs the page outside the game. The * matters: panels set their own. */
+body.hc-look, body.hc-look *{cursor:none !important}
+
+/* Tools declare their cursor in Lua (`def.cursor`); shell.js copies it to
+   this dataset, so the map below is the whole vocabulary. */
+#capture[data-cursor="default"]{cursor:default}
+#capture[data-cursor="crosshair"]{cursor:crosshair}
+#capture[data-cursor="pointer"]{cursor:pointer}
+#capture[data-cursor="move"]{cursor:move}
+#capture[data-cursor="grab"]{cursor:grab}
+#capture[data-cursor="grabbing"]{cursor:grabbing}
+#capture[data-cursor="pick"]{cursor:cell}
+#capture[data-cursor="erase"]{cursor:not-allowed}
+#capture[data-cursor="measure"]{cursor:crosshair}
+#capture[data-cursor="none"]{cursor:none}
+
+/* ==========================================================
+   4. SCROLLBARS, quiet furniture, never accent
+   ========================================================== */
+
+*{scrollbar-width:thin;scrollbar-color:var(--surface-4) transparent}
+
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-corner{background:transparent}
+::-webkit-scrollbar-thumb{
+    background:var(--surface-4);
+    border:2px solid transparent;
+    background-clip:padding-box;
+    border-radius:999px
+}
+::-webkit-scrollbar-thumb:hover{background:var(--line-4);background-clip:padding-box}
+::-webkit-scrollbar-thumb:active{background:var(--brand-a40);background-clip:padding-box}
+
+/* ==========================================================
+   5. FOCUS
+   ========================================================== */
+
+:focus{outline:none}
+:focus-visible{outline:2px solid var(--brand-a40);outline-offset:1px}
+input:focus-visible, textarea:focus-visible{outline-offset:0}
+
+/* ==========================================================
+   6. TOASTS  (#toasts, core.js A.toast)
+   ========================================================== */
+
+#toasts{
+    position:fixed;right:12px;bottom:calc(var(--status-h) + 12px);
+    z-index:var(--z-toast);
+    display:flex;flex-direction:column;align-items:flex-end;gap:6px;
+    pointer-events:none
+}
+
+.toast{
+    display:flex;align-items:center;gap:9px;
+    min-width:210px;max-width:400px;
+    padding:9px 12px 9px 11px;
+    background:var(--surface-3);
+    border:1px solid var(--line-2);
+    border-radius:var(--r-3);
+    box-shadow:var(--shadow-md), inset 2px 0 0 var(--info);
+    cursor:pointer;pointer-events:auto;
+    animation:slide-in-right var(--fast) var(--ease);
+    transition:opacity var(--fast) var(--ease), transform var(--fast) var(--ease)
+}
+.toast:hover{border-color:var(--line-3)}
+.toast.out{opacity:0;transform:translateX(8px)}
+
+.toast-i{display:flex;flex:none;color:var(--info)}
+.toast-t{font-size:12px;color:var(--text-1);line-height:1.35}
+
+.toast.success{box-shadow:var(--shadow-md), inset 2px 0 0 var(--green)}
+.toast.success .toast-i{color:var(--green)}
+.toast.warn{box-shadow:var(--shadow-md), inset 2px 0 0 var(--yellow)}
+.toast.warn .toast-i{color:var(--yellow)}
+.toast.error{box-shadow:var(--shadow-md), inset 2px 0 0 var(--red)}
+.toast.error .toast-i{color:var(--red)}
+.toast.error .toast-t{color:var(--text-1)}

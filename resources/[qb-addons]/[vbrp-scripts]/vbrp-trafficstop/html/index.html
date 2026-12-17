@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Traffic Stop</title>
+<style>
+html{font-size:calc(100vh/67.5)}
+*{box-sizing:border-box}
+body{margin:0;background:transparent;font-family:"Segoe UI",Arial,sans-serif;color:#e8ecf4;overflow:hidden}
+#root{display:none;position:fixed;inset:0;align-items:center;justify-content:center}
+#root.on{display:flex}
+.card{width:92rem;height:54rem;background:rgba(12,15,24,.92);border:1px solid rgba(255,79,158,.45);border-radius:1.4rem;box-shadow:0 0 3rem rgba(0,0,0,.6);display:flex;flex-direction:column;overflow:hidden}
+.head{display:flex;align-items:center;gap:1.2rem;padding:1.2rem 1.8rem;background:rgba(255,255,255,.04);border-bottom:1px solid rgba(255,255,255,.08)}
+.head img{width:3.6rem;height:3.6rem}
+.head h1{font-size:1.9rem;margin:0;letter-spacing:.1rem;color:#ff4f9e;flex:1}
+.head h1 small{display:block;font-size:1.15rem;color:#2fd8ee;letter-spacing:.05rem;margin-top:.2rem}
+.x{background:rgba(255,255,255,.08);border:0;color:#fff;font-size:1.6rem;width:3.4rem;height:3.4rem;border-radius:.8rem;cursor:pointer}
+.x:hover{background:#ff4f9e}
+.info{display:flex;gap:1.2rem;padding:1.2rem 1.8rem}
+.chip{flex:1;background:rgba(255,255,255,.05);border-radius:.9rem;padding:.8rem 1.1rem}
+.chip b{display:block;font-size:1rem;color:#8d97ad;font-weight:600;letter-spacing:.08rem;text-transform:uppercase}
+.chip span{font-size:1.5rem}
+.plate{font-family:Consolas,monospace;color:#2fd8ee;letter-spacing:.2rem}
+.steps{display:flex;gap:.8rem;padding:0 1.8rem 1rem}
+.steps button{flex:1;padding:1rem;font-size:1.4rem;background:rgba(255,255,255,.06);color:#cfd6e6;border:1px solid transparent;border-radius:.9rem;cursor:pointer}
+.steps button.act{background:rgba(255,79,158,.18);border-color:#ff4f9e;color:#fff}
+.steps button:hover{background:rgba(47,216,238,.15)}
+.body{flex:1;overflow:auto;padding:0 1.8rem 1rem}
+.row{display:flex;justify-content:space-between;align-items:center;padding:.9rem 1.2rem;margin-bottom:.6rem;background:rgba(255,255,255,.05);border-radius:.8rem;font-size:1.4rem;gap:1rem}
+.ok{color:#5ee08a}.bad{color:#ff5470}.warn{color:#ffc34f}
+.q{display:block;color:#8d97ad;font-size:1.15rem;margin-bottom:.2rem}
+.opts{display:grid;grid-template-columns:repeat(4,1fr);gap:.9rem;margin-bottom:1rem}
+.opts button{padding:1.2rem;font-size:1.4rem;border-radius:.9rem;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:#fff;cursor:pointer}
+.opts button.act{background:rgba(47,216,238,.2);border-color:#2fd8ee}
+.off{cursor:pointer}.off.sel{background:rgba(255,79,158,.2);outline:1px solid #ff4f9e}
+.foot{display:flex;align-items:center;gap:1.2rem;padding:1.2rem 1.8rem;border-top:1px solid rgba(255,255,255,.08);background:rgba(0,0,0,.2)}
+.foot input{flex:1;padding:.9rem 1.1rem;font-size:1.3rem;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:.8rem;color:#fff}
+.total{font-size:1.6rem;color:#ffc34f;min-width:14rem}
+.go{padding:1rem 2.4rem;font-size:1.5rem;font-weight:700;border-radius:.9rem;border:0;background:#ff4f9e;color:#fff;cursor:pointer}
+.go:disabled{opacity:.35;cursor:default}
+.hint{color:#8d97ad;font-size:1.2rem;padding:.4rem 0}
+</style></head><body>
+<div id="root"><div class="card">
+ <div class="head"><img src="badge.png" alt=""><h1 id="title">TRAFFIC STOP<small id="sub"></small></h1><button class="x" id="closeBtn">X</button></div>
+ <div id="stopView" style="display:flex;flex-direction:column;flex:1;min-height:0">
+  <div class="info">
+   <div class="chip"><b>Driver</b><span id="iName"></span></div>
+   <div class="chip"><b>Date of birth</b><span id="iDob"></span></div>
+   <div class="chip"><b>Vehicle</b><span id="iVeh"></span></div>
+   <div class="chip"><b>Plate</b><span id="iPlate" class="plate"></span></div>
+  </div>
+  <div class="steps" id="steps"></div>
+  <div class="body" id="body"></div>
+  <div class="foot"><input id="note" maxlength="150" placeholder="Officer note (optional)"><div class="total" id="total"></div><button class="go" id="go" disabled>Confirm</button></div>
+ </div>
+ <div id="logView" style="display:none;flex:1;min-height:0;flex-direction:column"><div class="body" id="logBody" style="padding-top:1.2rem"></div></div>
+</div></div>
+<script>
+var D=null,step='licence',outcome=null,sel={};
+var $=function(i){return document.getElementById(i)};
+function post(n,d){fetch('https://'+GetParentResourceName()+'/'+n,{method:'POST',body:JSON.stringify(d||{})})}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+var STEPS=[['licence','1. Licence'],['plate','2. Plate'],['ask','3. Questions'],['out','4. Outcome']];
+function renderSteps(){var s=$('steps');s.textContent='';STEPS.forEach(function(x){var b=el('button',x[0]===step?'act':'',x[1]);b.onclick=function(){step=x[0];render()};s.appendChild(b)})}
+function row(label,val,cls){var r=el('div','row');r.appendChild(el('span','',label));r.appendChild(el('span',cls||'',val));return r}
+function fineTotal(){var t=0;D.offences.forEach(function(o){if(sel[o.code])t+=o.fine});return t}
+function render(){
+ renderSteps();var b=$('body');b.textContent='';$('go').disabled=true;$('total').textContent='';
+ if(step==='licence'){
+  if(!D.licences.length)b.appendChild(el('div','hint','No ID available: driver did not identify themselves.'));
+  D.licences.forEach(function(l){b.appendChild(row(l.label,l.valid?'VALID':'NOT HELD',l.valid?'ok':'bad'))});
+  if(D.driver.gender)b.appendChild(row('Gender',D.driver.gender));
+ }else if(step==='plate'){
+  var p=D.plateInfo;
+  b.appendChild(row('Registered owner',p.owner,p.registered?'':'warn'));
+  b.appendChild(row('Registration / insurance',p.registered?'On file':'NOT REGISTERED',p.registered?'ok':'bad'));
+  b.appendChild(row('Reported stolen',p.stolen?'YES':'No',p.stolen?'bad':'ok'));
+  b.appendChild(row('Active BOLO on plate',p.bolo?'YES':'None',p.bolo?'bad':'ok'));
+  if(!D.npc)b.appendChild(row('Driver wanted / BOLO',D.driverBolo?'YES':'None',D.driverBolo?'bad':'ok'));
+  if(p.registered&&D.driver.cid)b.appendChild(row('Driver is owner',p.ownerIsDriver?'Yes':'No',p.ownerIsDriver?'ok':'warn'));
+ }else if(step==='ask'){
+  D.questions.forEach(function(q){var r=el('div','row');var s=el('span');s.appendChild(el('span','q',q.q));s.appendChild(document.createTextNode(q.a));r.appendChild(s);b.appendChild(r)});
+ }else{
+  var o=el('div','opts');
+  [['warning','Warning'],['citation','Citation'],['impound','Impound'],['arrest','Arrest hand-off']].forEach(function(x){
+   var bt=el('button',outcome===x[0]?'act':'',x[1]);bt.onclick=function(){outcome=x[0];render()};o.appendChild(bt)});
+  b.appendChild(o);
+  if(outcome==='citation'){
+   if(!D.offences.length)b.appendChild(el('div','hint','No citable offences are configured.'));
+   D.offences.forEach(function(of){var r=el('div','row off'+(sel[of.code]?' sel':''));r.appendChild(el('span','',of.label));r.appendChild(el('span','warn','$'+of.fine));
+    r.onclick=function(){if(sel[of.code])delete sel[of.code];else if(Object.keys(sel).length<D.maxCitations)sel[of.code]=1;render()};b.appendChild(r)});
+   var t=fineTotal();$('total').textContent='Total fine: $'+t;$('go').disabled=!t;
+  }else if(outcome){
+   var m={warning:'Verbal warning, logged against the plate. Driver is released.',impound:'Request impound ($'+D.impoundPrice+' depot fee). You will then place the vehicle in the impound.',arrest:'Logs an arrest hand-off and opens the cuff interaction on the driver.'};
+   b.appendChild(el('div','hint',m[outcome]));$('go').disabled=(outcome==='arrest'&&D.npc);
+   if(outcome==='arrest'&&D.npc)b.appendChild(el('div','hint','Arrest hand-off needs a player driver.'));
+  }else b.appendChild(el('div','hint','Choose an outcome.'));
+ }
+}
+$('go').onclick=function(){
+ if(!outcome)return;$('go').disabled=true;
+ post('outcome',{kind:outcome,detail:$('note').value,codes:Object.keys(sel)});
+};
+$('closeBtn').onclick=function(){post('close')};
+document.addEventListener('keydown',function(e){if(e.key==='Escape')post('close')});
+function showLog(rows,sup){
+ $('stopView').style.display='none';$('logView').style.display='flex';
+ $('title').firstChild.nodeValue=sup?'TRAFFIC STOP LOG (ALL OFFICERS)':'TRAFFIC STOP LOG (YOURS)';$('sub').textContent='';
+ var b=$('logBody');b.textContent='';if(!rows.length)b.appendChild(el('div','hint','No stops logged yet.'));
+ rows.forEach(function(r){var d=new Date(r.t*1000);var row=el('div','row');var s=el('span');
+  s.appendChild(el('span','q',d.toLocaleString()+'  -  '+r.officer_name));
+  s.appendChild(document.createTextNode(r.plate+'  |  '+(r.driver_name||'unknown')+(r.detail?'  |  '+r.detail:'')));
+  row.appendChild(s);row.appendChild(el('span',r.outcome==='release'||r.outcome==='warning'?'ok':'warn',String(r.outcome).toUpperCase()));b.appendChild(row)});
+}
+window.addEventListener('message',function(e){var m=e.data;
+ if(m.action==='open'){D=m.data;step='licence';outcome=null;sel={};$('note').value='';
+  $('stopView').style.display='flex';$('logView').style.display='none';
+  $('title').firstChild.nodeValue='TRAFFIC STOP';$('sub').textContent='Check licence, plate, ask questions, then choose an outcome';
+  $('iName').textContent=D.driver.name;$('iDob').textContent=D.driver.dob||'unknown';$('iVeh').textContent=m.data.vehName||'Vehicle';$('iPlate').textContent=D.plate;
+  $('root').className='on';render();}
+ else if(m.action==='log'){$('root').className='on';showLog(m.rows,m.supervisor)}
+ else if(m.action==='close'){$('root').className=''}
+});
+</script></body></html>

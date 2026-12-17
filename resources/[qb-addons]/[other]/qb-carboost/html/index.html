@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Boosting Tablet</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+    <div id="app" class="hidden">
+        <div class="tablet">
+            <div class="tablet-header">
+                <img class="badge" src="badge.png" alt="" />
+                <div class="titles">
+                    <div class="title">IGNITION SUITE</div>
+                    <div class="sub">VICE BEACH ROLEPLAY</div>
+                </div>
+                <div class="stage-counter" id="stageCounter"></div>
+            </div>
+
+            <div class="tablet-body">
+                <div class="target-row">
+                    <div>
+                        <div class="label">TARGET PLATE</div>
+                        <div class="plate" id="plateValue">-------</div>
+                    </div>
+                    <div class="pips" id="pips"></div>
+                </div>
+
+                <div class="status-line" id="statusLine">Establishing link to vehicle ECU...</div>
+
+                <div class="progress-track">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+
+                <div class="hack-panel hidden" id="hackPanel">
+                    <div class="hack-instructions" id="hackInstructions">Memorize the sequence</div>
+                    <div class="hack-timer-track">
+                        <div class="hack-timer-fill" id="hackTimerFill"></div>
+                    </div>
+                    <div class="hack-grid" id="hackGrid"></div>
+                </div>
+
+                <div class="log" id="log"></div>
+            </div>
+        </div>
+    </div>
+
+<script src="script.js"></script>
+</body>
+</html>

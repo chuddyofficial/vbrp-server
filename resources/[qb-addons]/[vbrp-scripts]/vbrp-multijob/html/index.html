@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Jobs</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+    <div id="app" class="hidden">
+        <div class="panel" id="panel">
+            <header class="top">
+                <div class="top-text">
+                    <span class="title">Employment</span>
+                    <span class="subtitle">Your jobs, your duty status, one place</span>
+                </div>
+                <button id="closeBtn" class="icon-btn" title="Close (Esc)" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+            </header>
+
+            <section class="hero" id="hero">
+                <div class="avatar" id="heroAvatar"></div>
+                <div class="hero-main">
+                    <span class="eyebrow">Working as</span>
+                    <span class="hero-name" id="heroName"></span>
+                    <div class="chips" id="heroChips"></div>
+                </div>
+                <div class="duty" id="dutyBox">
+                    <span class="duty-label" id="dutyLabel"></span>
+                    <button id="dutyBtn" class="switch" role="switch" aria-checked="false" aria-label="Toggle duty"><span class="knob"></span></button>
+                </div>
+            </section>
+
+            <section class="slots">
+                <span class="eyebrow">Saved jobs</span>
+                <div class="slots-right">
+                    <div class="pips" id="pips"></div>
+                    <span class="slots-text" id="slotsText"></span>
+                </div>
+            </section>
+
+            <div id="jobList" class="job-list"></div>
+
+            <footer class="foot">
+                <span><kbd>Esc</kbd> close</span>
+                <span id="hint"></span>
+            </footer>
+
+            <div id="confirm" class="confirm hidden">
+                <div class="confirm-box">
+                    <span class="confirm-title">Remove job</span>
+                    <p id="confirmText"></p>
+                    <div class="confirm-actions">
+                        <button id="confirmNo" class="btn btn-ghost">Cancel</button>
+                        <button id="confirmYes" class="btn btn-danger">Remove</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>

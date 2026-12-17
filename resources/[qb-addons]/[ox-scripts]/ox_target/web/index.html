@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free/css/all.min.css" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Rajdhani:wght@500;600;700&family=Oswald:wght@400;500;600&family=Nunito:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link href="style.css" rel="stylesheet" type="text/css" />
+  </head>
+  <body>
+    <!-- Targeting layer (eye + option cards). Hidden until targeting starts. -->
+    <div id="target-layer" class="hidden">
+      <div id="eye" class="eye eye-fixed" data-style="eye"></div>
+      <div id="options-wrapper"></div>
+    </div>
+
+    <!-- Target Studio (/oxtarget) is built here by js/studio.js on demand. -->
+    <div id="studio-root"></div>
+
+    <script defer type="module" src="js/main.js"></script>
+  </body>
+</html>

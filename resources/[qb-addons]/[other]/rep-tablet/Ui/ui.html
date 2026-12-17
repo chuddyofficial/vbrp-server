@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VBRP Tablet</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="./tablet.css">
+</head>
+<body>
+    <div id="stage" class="hidden">
+        <div id="tablet" class="tablet">
+            <div class="camera"></div>
+            <div id="screen" class="screen">
+                <div class="statusbar">
+                    <span id="sb-time" class="sb-time">12:00</span>
+                    <span id="sb-date" class="sb-date"></span>
+                    <span class="spacer"></span>
+                    <span id="sb-duty" class="sb-duty"></span>
+                    <span id="sb-weather" class="sb-weather"></span>
+                    <i class="fa-solid fa-wifi"></i>
+                    <i class="fa-solid fa-battery-full"></i>
+                </div>
+                <div id="viewport" class="viewport"></div>
+                <div id="toasts" class="toasts"></div>
+                <div id="request" class="request hidden"></div>
+                <button id="homebar" class="homebar" aria-label="Home"></button>
+            </div>
+        </div>
+    </div>
+    <script src="./tablet.js"></script>
+</body>
+</html>

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>apex_phone · PearOS 27 / Nova UI 8.5</title>
+<link rel="stylesheet" href="css/tokens.css?v=101">
+<link rel="stylesheet" href="css/system.css?v=101">
+<link rel="stylesheet" href="css/shell.css?v=101">
+<link rel="stylesheet" href="css/ui.css?v=101">
+<link rel="stylesheet" href="css/apps.css?v=101">
+<link rel="stylesheet" href="css/app-wallet.css?v=101">
+<link rel="stylesheet" href="css/app-social.css?v=101"><link rel="stylesheet" href="css/app-social-dm.css?v=101"><link rel="stylesheet" href="css/app-stories.css?v=101"><link rel="stylesheet" href="css/app-airdrop.css?v=101"><link rel="stylesheet" href="css/app-aichat.css?v=101"><link rel="stylesheet" href="css/app-facecall.css?v=101"><link rel="stylesheet" href="css/app-photoedit.css?v=101">
+<link rel="stylesheet" href="css/app-store.css?v=101">
+<link rel="stylesheet" href="css/app-marketplace.css?v=101">
+<link rel="stylesheet" href="css/app-onion.css?v=101">
+<link rel="stylesheet" href="css/app-garage.css?v=101">
+<link rel="stylesheet" href="css/app-match.css?v=101"><link rel="stylesheet" href="css/app-messages.css?v=101"><link rel="stylesheet" href="css/app-groups.css?v=101"><link rel="stylesheet" href="css/app-mail.css?v=101"><link rel="stylesheet" href="css/app-darkchat.css?v=101"><link rel="stylesheet" href="css/app-recado.css?v=101"><link rel="stylesheet" href="css/app-recado-chat.css?v=101"><link rel="stylesheet" href="css/app-recado-people.css?v=101"><link rel="stylesheet" href="css/app-recado-extras.css?v=101"><link rel="stylesheet" href="css/app-recado-updates.css?v=101"><link rel="stylesheet" href="css/app-recado-calls.css?v=101">
+<link rel="stylesheet" href="css/app-music.css?v=101">
+<link rel="stylesheet" href="css/app-eats.css?v=101">
+<link rel="stylesheet" href="css/app-games.css?v=101">
+<link rel="stylesheet" href="css/notify.css?v=101">
+<link rel="stylesheet" href="css/control.css?v=101">
+<link rel="stylesheet" href="css/lock.css?v=101">
+<link rel="stylesheet" href="css/lockgallery.css?v=101">
+<link rel="stylesheet" href="css/vera.css?v=101">
+<link rel="stylesheet" href="css/motion.css?v=101"><link rel="stylesheet" href="css/liquid27.css?v=101">
+<!-- ANDROID (NOVA S26 Ultra / Nova UI 8.5): so atuam com body.os-android; carregam DEPOIS de tudo para ganharem aos empates -->
+<link rel="stylesheet" href="css/oneui-fonts.css?v=101"> <link rel="stylesheet" href="css/oneui-tokens.css?v=101"> <link rel="stylesheet" href="css/oneui-sysui.css?v=101"> <link rel="stylesheet" href="css/oneui-lock.css?v=101"> <link rel="stylesheet" href="css/oneui-home.css?v=101"><link rel="stylesheet" href="css/oneui-widgets.css?v=101"> <link rel="stylesheet" href="css/oneui-panel.css?v=101"> <link rel="stylesheet" href="css/oneui-extras.css?v=101"> <link rel="stylesheet" href="css/oneui-ui.css?v=101"> <link rel="stylesheet" href="css/oneui-apps1.css?v=101"> <link rel="stylesheet" href="css/oneui-apps2.css?v=101"> <link rel="stylesheet" href="css/oneui-apps3.css?v=101"><link rel="stylesheet" href="css/earbuds.css?v=101"><link rel="stylesheet" href="css/app-capps.css?v=101"><link rel="stylesheet" href="css/admin.css?v=101"><link rel="stylesheet" href="css/shop.css?v=101"><link rel="stylesheet" href="css/app-esim.css?v=101">
+</head>
+<!-- `boot`: até o system.js dizer se estamos no jogo, o fundo fica TRANSPARENTE e o aparelho
+     invisível. Sem isto o NUI pintava 1920×1080 de #0B0B0F por cima do jogo durante todo o
+     arranque (o body só fica transparente com a classe `fivem`, posta em JS) e o telemóvel
+     aparecia um instante no canto antes de a animação de subir começar. -->
+<body class="boot">
+
+<div class="stage">
+  <div class="device frame-orange">
+    <div class="bezel">
+      <div class="screen locked" id="screen">
+        <div class="wallpaper custom"></div>
+        <div class="wallpaper wallpaper-lock custom"></div>
+        <div class="torch-glow"></div>
+        <div class="island"><div class="cam"></div></div>
+
+        <div class="statusbar">
+          <span class="sb-time" id="sbTime">9:41</span>
+          <span class="sb-right"></span>
+        </div>
+
+        <div class="layer" id="lock"></div>
+        <div class="layer" id="home"></div>
+        <div id="apps"></div>
+        <div id="setup"></div>
+        <div class="home-bar" id="homeBar"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="controls">
+  <button class="btn" id="btnLock">Bloquear</button>
+  <button class="btn" id="btnTheme">Claro / Escuro</button>
+  <span>PIN <code>1225</code></span>
+  <span>F7 switcher · F8 notificações · F9 Control Center · Esc fechar</span>
+  <span>PearPhone 18 Pro · 440 × 956 pt · PearOS 27</span>
+</div>
+
+<script src="js/store.js?v=101"></script>
+<script src="js/bridge.js?v=101"></script>
+<!-- localdb.js (38 KB) é o servidor de mentira do browser. DENTRO DO JOGO nunca é usado:
+     o bridge.js só lhe chama quando `!inFiveM`, e todos os `LocalDB.register(...)` das apps
+     estão guardados por `if (window.LocalDB && ...)`. Por isso só se carrega fora do jogo:
+     são 38 KB a menos para descarregar e analisar no arranque de CADA jogador.
+     document.write é de propósito: mantém a ORDEM de carregamento (tem de vir antes das apps). -->
+<script>if (typeof GetParentResourceName !== 'function') document.write('<scr' + 'ipt src="js/localdb.js?v=101"><\/scr' + 'ipt>');</script>
+<script src="js/sound.js?v=101"></script>
+<script src="js/wallpapers.js?v=101"></script>
+<script src="js/icons.js?v=101"></script>
+<script src="js/icons-android.js?v=101"></script>
+<script src="js/ui.js?v=101"></script>
+<script src="js/locales.js?v=101"></script>
+<script src="js/i18n.js?v=101"></script>
+<script src="js/i18n-en.js?v=101"></script>
+<script src="js/system.js?v=101"></script>
+<script src="js/shell/notify.js?v=101"></script>
+<script src="js/shell/island.js?v=101"></script>
+<script src="js/shell/lock.js?v=101"></script>
+<script src="js/shell/lockgallery.js?v=101"></script>
+<script src="js/shell/widgets.js?v=101"></script>
+<script src="js/shell/home.js?v=101"></script>
+<script src="js/shell/control.js?v=101"></script>
+<script src="js/shell/switcher.js?v=101"></script>
+<script src="js/shell/gestures.js?v=101"></script><script src="js/shell/dragscroll.js?v=101"></script>
+<script src="js/shell/keyboard.js?v=101"></script>
+<script src="js/shell/faceid.js?v=101"></script><script src="js/shell/setup.js?v=101"></script>
+<script src="js/shell/vera.js?v=101"></script><script src="js/shell/veravoice.js?v=101"></script>
+<script src="js/shell/permissions.js?v=101"></script>
+<script src="js/shell/posedit.js?v=101"></script>
+<script src="js/overlay.js?v=101"></script>
+<script src="js/admin.js?v=101"></script>
+<script src="js/shop.js?v=101"></script>
+<script src="js/shopviewer.js?v=101"></script>
+<script src="js/shell/hardware.js?v=101"></script>
+<!-- Android: barra de estado/navegacao/ilha (SysUI), painel rapido (QuickPanel), gaveta de apps e Edge (Drawer/EdgePanel) -->
+<script src="js/shell/android-sysui.js?v=101"></script><script src="js/shell/android-panel.js?v=101"></script><script src="js/shell/android-drawer.js?v=101"></script>
+<script src="js/apps/settings.js?v=101"></script>
+<script src="js/apps/clock.js?v=101"></script>
+<script src="js/apps/calculator.js?v=101"></script>
+<script src="js/apps/notes.js?v=101"></script>
+<script src="js/apps/calendar.js?v=101"></script>
+<script src="js/apps/phone.js?v=101"></script>
+<script src="js/apps/voicemsg.js?v=101"></script><script src="js/apps/groups.js?v=101"></script><script src="js/apps/messages.js?v=101"></script>
+<script src="js/apps/weather.js?v=101"></script>
+<!-- motor do visor da Câmara (vista do jogo dentro de uma <canvas>): TEM de vir antes de apps/photos.js -->
+<script src="js/gamerender.js?v=101"></script>
+<!-- a câmara em si (visor, cameraMode, disparo): partilhada pela app Câmara e pelo Instashot -->
+<script src="js/camview.js?v=101"></script>
+<script src="js/apps/photos.js?v=101"></script><script src="js/apps/airdrop.js?v=101"></script><script src="js/apps/photoedit.js?v=101"></script><script src="js/apps/aichat.js?v=101"></script><script src="js/apps/facecall.js?v=101"></script>
+<script src="js/apps/safari.js?v=101"></script>
+<script src="js/apps/music.js?v=101"></script>
+<script src="js/apps/mail.js?v=101"></script>
+<script src="js/apps/maps.js?v=101"></script>
+<script src="js/apps/store.js?v=101"></script>
+<script src="js/apps/wallet.js?v=101"></script>
+<script src="js/apps/billing.js?v=101"></script>
+<script src="js/apps/services.js?v=101"></script>
+<script src="js/apps/stories.js?v=101"></script>
+<script src="js/apps/instants.js?v=101"></script><script src="js/apps/social-dm.js?v=101"></script><script src="js/apps/social.js?v=101"></script>
+<script src="js/apps/darkchat.js?v=101"></script>
+<script src="js/apps/misc.js?v=101"></script>
+<script src="js/apps/marketplace.js?v=101"></script>
+<script src="js/apps/onion.js?v=101"></script>
+<script src="js/apps/eats.js?v=101"></script>
+<script src="js/apps/games.js?v=101"></script>
+<script src="js/apps/crypto.js?v=101"></script>
+<script src="js/apps/garage.js?v=101"></script>
+<script src="js/apps/match.js?v=101"></script><script src="js/apps/recado-extras.js?v=101"></script><script src="js/apps/recado-people.js?v=101"></script><script src="js/apps/recado-updates.js?v=101"></script><script src="js/apps/recado-calls.js?v=101"></script><script src="js/apps/recado-chat.js?v=101"></script><script src="js/apps/recado.js?v=101"></script>
+<script src="js/qr.js?v=101"></script>
+<script src="js/apps/esim.js?v=101"></script>
+<script src="js/apps/capps.js?v=101"></script>
+<script src="js/apps/thirdparty.js?v=101"></script>
+<script src="js/main.js?v=101"></script>
+</body>
+</html>

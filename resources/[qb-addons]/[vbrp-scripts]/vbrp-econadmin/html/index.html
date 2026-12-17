@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>VBRP Economy Admin</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="nui://vbrp-ui/html/vbrp.css">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<div class="vb-app" id="app" hidden>
+  <div class="vb-shell">
+    <header class="vb-header">
+      <img class="vb-logo" src="nui://vbrp-ui/html/img/vbrp_wordmark.png" alt="Vice Beach Roleplay">
+      <div><div class="vb-title">Economy Admin</div><div class="vb-sub">Every action here is audit-logged</div></div>
+      <div class="vb-spacer"></div>
+      <button class="vb-btn vb-btn--ghost vb-close" id="btn-close">Close <span class="vb-kbd">ESC</span></button>
+    </header>
+    <div class="vb-body">
+      <nav class="vb-nav vb-nav--vertical" id="nav">
+        <button class="vb-nav-item is-active" data-tab="players">Players</button>
+        <button class="vb-nav-item" data-tab="settings">Settings</button>
+        <button class="vb-nav-item" data-tab="shop">Shop prices</button>
+        <button class="vb-nav-item" data-tab="refinery">Refinery prices</button>
+        <button class="vb-nav-item" data-tab="logs">Logs and flags</button>
+      </nav>
+      <main class="vb-main" id="main"></main>
+    </div>
+  </div>
+</div>
+<script src="nui://vbrp-ui/html/vbrp.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

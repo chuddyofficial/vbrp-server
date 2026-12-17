@@ -1,0 +1,45 @@
+/* Solid panels only: backdrop-filter renders as black boxes in FiveM CEF. */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100vw; height: 100vh; overflow: hidden; background: transparent; font-family: 'Segoe UI', Arial, sans-serif; color: #e8ecf5; user-select: none; }
+.hidden { display: none !important; }
+
+#vitals {
+  position: absolute; left: 19.2vw; bottom: 1.6vh;
+  display: flex; gap: .45vw; align-items: stretch;
+}
+.stat, #voice {
+  background: rgba(14, 17, 26, .88); border: 1px solid rgba(255,255,255,.08); border-radius: .35vw;
+  padding: .4vh .5vw; min-width: 4.4vw; display: flex; flex-direction: column; gap: .3vh; justify-content: center;
+}
+.lbl { font-size: .62vw; letter-spacing: .08em; opacity: .65; font-weight: 600; }
+.stat b { font-size: .85vw; font-weight: 700; }
+.bar { height: .45vh; min-height: 3px; background: rgba(255,255,255,.12); border-radius: 3px; overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; background: #1f5eff; transition: width .25s; }
+#s-health i { background: #3ecf6e; }
+#s-armor i  { background: #3b82f6; }
+#s-hunger i { background: #f59e0b; }
+#s-thirst i { background: #38bdf8; }
+#s-stress i { background: #ef4444; }
+.stat.low i { background: #ef4444 !important; }
+.stat.low b { color: #ef4444; }
+.stat.off { display: none; }
+
+#voice { min-width: 3.6vw; flex-direction: row; align-items: center; gap: .4vw; }
+#voice .dot { width: .55vw; height: .55vw; border-radius: 50%; background: #5b6275; }
+#voice.talk .dot { background: #3ecf6e; box-shadow: 0 0 6px #3ecf6e; }
+#range { font-size: .62vw; letter-spacing: .08em; font-weight: 600; opacity: .8; }
+
+#speedo {
+  position: absolute; right: 2vw; bottom: 3vh; width: 9vw;
+  background: rgba(14, 17, 26, .88); border: 1px solid rgba(255,255,255,.08); border-radius: .5vw;
+  padding: .8vh .8vw; text-align: center;
+}
+#speed { font-size: 2.6vw; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+#unit { font-size: .65vw; letter-spacing: .15em; opacity: .6; margin-bottom: .6vh; }
+#speedo .row { display: flex; justify-content: space-between; font-size: .7vw; font-weight: 600; margin-bottom: .6vh; }
+#belt { color: #ef4444; }
+#belt.on { color: #3ecf6e; }
+#fuel.low { color: #ef4444; }
+.fuelbar { height: .5vh; }
+#fuelfill { background: #f59e0b; }
+#root.dead #vitals { opacity: .45; }

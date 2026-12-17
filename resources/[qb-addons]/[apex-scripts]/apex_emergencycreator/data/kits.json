@@ -1,0 +1,47 @@
+{
+ "version": 1,
+ "kits": [
+  { "id": "police", "name": "Patrol unit", "adaptive": true, "items": [
+   { "asset": "lightbar_slim" }, { "asset": "grille_six" }, { "asset": "siren_dual" }, { "asset": "pushbar" },
+   { "asset": "whip_antenna" }, { "asset": "deck_dual" }, { "asset": "spotlight_pillar" }
+  ] },
+  { "id": "unmarked", "name": "Unmarked unit", "adaptive": true, "items": [
+   { "asset": "visor_split" }, { "asset": "hideaway_round", "side": -1 }, { "asset": "hideaway_round", "side": 1 },
+   { "asset": "speaker_flat" }, { "asset": "license_bracket" }, { "asset": "sharkfin" }, { "asset": "dashcam" }
+  ] },
+  { "id": "ems", "name": "Medical response", "adaptive": true, "items": [
+   { "asset": "lightbar_split", "primary": "red", "secondary": "white" },
+   { "asset": "surface_oval", "side": -1, "primary": "red", "secondary": "white" },
+   { "asset": "surface_oval", "side": 1, "primary": "red", "secondary": "white" },
+   { "asset": "siren_dual" }, { "asset": "scene_flood" },
+   { "asset": "tailgate_bar", "primary": "red", "secondary": "white" }
+  ] },
+  { "id": "fire", "name": "Fire response", "adaptive": true, "items": [
+   { "asset": "lightbar_fire", "primary": "red", "secondary": "white", "relativeOffset": [0, 0.14, 0] },
+   { "asset": "airhorn_triple", "relativeOffset": [0, 0.22, 0] }, { "asset": "scene_quad", "relativeOffset": [-0.2, -0.15, 0] },
+   { "asset": "hose_reel" }, { "asset": "rescue_ladder", "relativeOffset": [0, -0.12, 0] },
+   { "asset": "surface_rect", "primary": "red", "secondary": "white" }
+  ] },
+  { "id": "tow", "name": "Recovery and towing", "adaptive": true, "items": [
+   { "asset": "lightbar_tow", "primary": "amber", "secondary": "amber" },
+   { "asset": "arrow_board" }, { "asset": "winch" }, { "asset": "recovery_hooks" },
+   { "asset": "bumper_scene" }, { "asset": "chevron_panel" }
+  ] },
+  { "id": "rescue", "name": "Rescue", "adaptive": true, "items": [
+   { "asset": "lightbar_mini", "primary": "red", "secondary": "white", "relativeOffset": [0, 0.14, 0] },
+   { "asset": "scene_mast", "relativeOffset": [0.2, -0.13, 0] }, { "asset": "roof_rack" },
+   { "asset": "winch" }, { "asset": "fog_combo", "side": -1 }, { "asset": "siren_horn", "side": 1 }
+  ] },
+  { "id": "airport", "name": "Airport operations", "adaptive": true, "items": [
+   { "asset": "beacon_amber", "relativeOffset": [-0.22, -0.05, 0] },
+   { "asset": "surface_oval", "primary": "amber", "secondary": "amber" },
+   { "asset": "runningboard_slim", "primary": "amber", "secondary": "amber" },
+   { "asset": "roof_floodbar", "relativeOffset": [0, 0.12, 0] }, { "asset": "chevron_panel" }, { "asset": "speaker_flat" }
+  ] },
+  { "id": "marine", "name": "Coastal patrol", "adaptive": true, "items": [
+   { "asset": "beacon_blue", "relativeOffset": [-0.25, 0, 0] },
+   { "asset": "spotlight_dual", "relativeOffset": [0, 0.14, 0] }, { "asset": "ptz_camera", "relativeOffset": [0.25, -0.1, 0] },
+   { "asset": "airhorn_triple", "relativeOffset": [0, 0.28, 0] }, { "asset": "whip_antenna" }
+  ] }
+ ]
+}

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Drug Management</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="app" class="hidden">
+        <div class="shell" role="dialog" aria-modal="true" aria-labelledby="orgTitle">
+            <aside class="side">
+                <div class="brand">
+                    <div class="brand-title">Drug Management</div>
+                    <div class="brand-sub" id="orgTitle"></div>
+                </div>
+                <nav id="nav" class="nav" aria-label="Sections"></nav>
+                <div class="side-foot">
+                    <div class="chip" id="rankChip"></div>
+                </div>
+            </aside>
+            <main class="main">
+                <header class="top">
+                    <div>
+                        <h1 id="sectionTitle" class="section-title"></h1>
+                        <div id="sectionSub" class="section-sub"></div>
+                    </div>
+                    <div class="top-actions">
+                        <button id="refreshBtn" class="btn ghost" type="button">Refresh</button>
+                        <button id="closeBtn" class="btn ghost" type="button" aria-label="Close menu">Close</button>
+                    </div>
+                </header>
+                <section id="content" class="content" tabindex="-1" aria-live="polite"></section>
+            </main>
+        </div>
+
+        <div id="modal" class="modal hidden" role="alertdialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalBody">
+            <div class="modal-card">
+                <h2 id="modalTitle" class="modal-title"></h2>
+                <p id="modalBody" class="modal-body"></p>
+                <div class="modal-actions">
+                    <button id="modalCancel" class="btn ghost" type="button">Cancel</button>
+                    <button id="modalOk" class="btn primary" type="button">Confirm</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="toasts" class="toasts" aria-live="polite"></div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>

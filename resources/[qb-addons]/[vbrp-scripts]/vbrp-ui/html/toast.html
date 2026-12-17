@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>VBRP Toasts</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="vbrp.css">
+<style>html,body{background:transparent!important;pointer-events:none;}</style>
+</head>
+<body>
+<div class="vb-toasts" id="toasts"></div>
+<script src="vbrp.js"></script>
+<script>
+  VB.onMessage('toast', function (d) { VB.toast(d.kind, d.title, d.msg, d.ms); });
+</script>
+</body>
+</html>

@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Apex Notify</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous">
+</head>
+<body>
+
+<!-- Notification container -->
+<div id="notify-container" class="notify-container pos-top-right" aria-live="polite"></div>
+
+<!-- Settings panel -->
+<div id="settings-overlay" class="settings-overlay" hidden>
+<div class="settings-panel">
+
+    <!-- Sidebar -->
+    <nav class="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                    <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                </svg>
+            </div>
+            <div class="brand-text">
+                <span class="brand-name">Apex <strong>Notify</strong></span>
+                <span class="brand-sub" data-i18n="sidebar_sub">Settings</span>
+            </div>
+        </div>
+
+        <div class="nav-items">
+            <button class="nav-item active" data-tab="types">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                <span data-i18n="nav_notifications">Notifications</span>
+            </button>
+            <button class="nav-item" data-tab="settings">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93A10 10 0 1 0 4.93 19.07"/></svg>
+                <span data-i18n="nav_settings">Settings</span>
+            </button>
+            <button class="nav-item" data-tab="designer">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                <span data-i18n="nav_designer">Designer</span>
+            </button>
+            <button class="nav-item" id="nav-broadcast" data-tab="broadcast" hidden>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 8.56V15a7 7 0 0 1-7 7H9a7 7 0 0 1-7-7V8.56"/><path d="M2 8.56A10 10 0 0 1 12 2a10 10 0 0 1 10 6.56"/><line x1="12" y1="12" x2="12" y2="19"/></svg>
+                <span data-i18n="nav_broadcaster">Broadcaster</span>
+            </button>
+        </div>
+
+    </nav>
+
+    <!-- Content area -->
+    <div class="content">
+
+        <!-- Topbar — shared across all tabs -->
+        <div class="content-topbar">
+            <div class="content-topbar-title" id="content-topbar-title" data-i18n="tab_title_types">Notifications</div>
+            <div class="content-topbar-actions">
+                <button class="btn-ghost btn-sm" id="btn-preview-send">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                    <span data-i18n="btn_preview">Test</span>
+                </button>
+                <button class="btn-ghost btn-sm" id="btn-reset">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4.95"/></svg>
+                    <span data-i18n="topbar_reset">Reset</span>
+                </button>
+                <button class="btn-primary btn-sm" id="btn-save">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span data-i18n="topbar_save">Save</span>
+                </button>
+                <button class="close-btn" id="settings-close-btn">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- ── TAB: SETTINGS (Position + Appearance merged) ── -->
+        <div class="tab-pane tab-pane-cards" id="tab-settings">
+
+            <!-- Col 1: Position -->
+            <div class="cards-col">
+                <div class="card">
+                    <div class="card-label" data-i18n="pos_preset_label">Default position</div>
+                    <div class="pos-grid" id="position-grid">
+                        <button class="pos-btn" data-pos="top-left">
+                            <i class="fa-solid fa-arrow-up-left pos-fa-icon"></i>
+                            <span class="pos-name" data-i18n="pos_top_left">Top Left</span>
+                        </button>
+                        <button class="pos-btn" data-pos="top-center">
+                            <i class="fa-solid fa-arrow-up pos-fa-icon"></i>
+                            <span class="pos-name" data-i18n="pos_top_center">Top Center</span>
+                        </button>
+                        <button class="pos-btn active" data-pos="top-right">
+                            <i class="fa-solid fa-arrow-up-right pos-fa-icon"></i>
+                            <span class="pos-name" data-i18n="pos_top_right">Top Right</span>
+                        </button>
+                        <button class="pos-btn" data-pos="bottom-left">
+                            <i class="fa-solid fa-arrow-down-left pos-fa-icon"></i>
+                            <span class="pos-name" data-i18n="pos_bot_left">Bot. Left</span>
+                        </button>
+                        <button class="pos-btn" data-pos="bottom-center">
+                            <i class="fa-solid fa-arrow-down pos-fa-icon"></i>
+                            <span class="pos-name" data-i18n="pos_bot_center">Bot. Center</span>
+                        </button>
+                        <button class="pos-btn" data-pos="bottom-right">
+                            <i class="fa-solid fa-arrow-down-right pos-fa-icon"></i>
+                            <span class="pos-name" data-i18n="pos_bot_right">Bot. Right</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-label" data-i18n="pos_free_label">Free position</div>
+                    <p class="card-hint" data-i18n="pos_free_hint">Close the panel and drag the notification to any position on screen.</p>
+                    <button class="btn-secondary" id="btn-drag-toggle">
+                        <i class="fa-solid fa-up-down-left-right"></i>
+                        <span data-i18n="pos_drag_btn">Enable drag mode</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Col 2: Animation + Volume + Stack -->
+            <div class="cards-col">
+                <div class="card">
+                    <div class="card-label" data-i18n="app_anim_label">Entry animation</div>
+                    <div class="pill-row" id="anim-grid">
+                        <button class="pill active" data-anim="slide" data-i18n="anim_slide">Slide</button>
+                        <button class="pill" data-anim="pop" data-i18n="anim_pop">Pop</button>
+                        <button class="pill" data-anim="glide" data-i18n="anim_glide">Glide</button>
+                        <button class="pill" data-anim="rise" data-i18n="anim_rise">Rise</button>
+                        <button class="pill" data-anim="fade" data-i18n="anim_fade">Fade</button>
+                        <button class="pill" data-anim="bounce" data-i18n="anim_bounce">Bounce</button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-label" data-i18n="app_volume_label">Sound volume</div>
+                    <div class="slider-row">
+                        <input type="range" id="setting-volume" class="slider" min="0" max="100" step="1" value="60">
+                        <span class="slider-val" id="setting-volume-val">60%</span>
+                    </div>
+                    <div class="sound-btns sound-btns-2col" style="margin-top:4px">
+                        <button class="btn-sound" data-sound="info"><i class="fa-solid fa-circle-info"></i> Info</button>
+                        <button class="btn-sound" data-sound="success"><i class="fa-solid fa-circle-check"></i> <span data-i18n="default_notify_title_success">Success</span></button>
+                        <button class="btn-sound" data-sound="warning"><i class="fa-solid fa-triangle-exclamation"></i> <span data-i18n="default_notify_title_warning">Warning</span></button>
+                        <button class="btn-sound" data-sound="error"><i class="fa-solid fa-circle-xmark"></i> <span data-i18n="default_notify_title_error">Error</span></button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-label" data-i18n="app_stack_label">Simultaneous notifications</div>
+                    <div class="slider-row">
+                        <input type="range" id="setting-stack" class="slider" min="1" max="10" step="1" value="5">
+                        <span class="slider-val" id="setting-stack-val">5</span>
+                    </div>
+                    <p class="card-hint" data-i18n="app_stack_hint">Maximum number of visible notifications at the same time.</p>
+                </div>
+            </div>
+
+            <!-- Col 3: Notification colours -->
+            <div class="cards-col">
+                <div class="card">
+                    <div class="card-label" data-i18n="app_colors_label">Notification colours</div>
+                    <div class="color-rows">
+                        <div class="color-row">
+                            <span class="color-dot" id="dot-info" style="background:var(--c-info)"></span>
+                            <span class="color-name">Info</span>
+                            <input type="color" class="color-pick type-color-pick" data-type="info" value="#4A90D9">
+                            <span class="color-hex-lbl" data-type="info">#4A90D9</span>
+                        </div>
+                        <div class="color-row">
+                            <span class="color-dot" id="dot-success" style="background:var(--c-success)"></span>
+                            <span class="color-name" data-i18n="default_notify_title_success">Success</span>
+                            <input type="color" class="color-pick type-color-pick" data-type="success" value="#3DBE6E">
+                            <span class="color-hex-lbl" data-type="success">#3DBE6E</span>
+                        </div>
+                        <div class="color-row">
+                            <span class="color-dot" id="dot-warning" style="background:var(--c-warning)"></span>
+                            <span class="color-name" data-i18n="default_notify_title_warning">Warning</span>
+                            <input type="color" class="color-pick type-color-pick" data-type="warning" value="#E8A33A">
+                            <span class="color-hex-lbl" data-type="warning">#E8A33A</span>
+                        </div>
+                        <div class="color-row">
+                            <span class="color-dot" id="dot-error" style="background:var(--c-error)"></span>
+                            <span class="color-name" data-i18n="default_notify_title_error">Error</span>
+                            <input type="color" class="color-pick type-color-pick" data-type="error" value="#D94A4A">
+                            <span class="color-hex-lbl" data-type="error">#D94A4A</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ── TAB: NOTIFICATIONS (types) ── -->
+        <div class="tab-pane" id="tab-types">
+
+            <div class="card">
+                <div class="card-label" data-i18n="types_builtin_label">Built-in types</div>
+                <div class="types-list" id="builtin-types-list"></div>
+            </div>
+
+            <div class="card">
+                <div class="card-label" data-i18n="types_custom_label">Custom types</div>
+                <div class="types-list" id="custom-types-list">
+                    <div class="empty-hint" data-i18n="types_empty">No custom types created.</div>
+                </div>
+                <div class="add-type-wrap" id="add-type-form" hidden>
+                    <div class="card-label" style="margin-bottom:10px" data-i18n="types_create_label">Create new type</div>
+                    <div class="add-type-grid">
+                        <div class="field">
+                            <label class="field-label" data-i18n="field_unique_id">Unique ID</label>
+                            <input type="text" id="new-type-id" class="apex-input" data-i18n-ph="field_id_ph" placeholder="e.g. vip" maxlength="32">
+                        </div>
+                        <div class="field">
+                            <label class="field-label" data-i18n="field_name">Name</label>
+                            <input type="text" id="new-type-name" class="apex-input" data-i18n-ph="field_name_ph" placeholder="e.g. VIP" maxlength="40">
+                        </div>
+                        <div class="field narrow">
+                            <label class="field-label" data-i18n="field_color">Colour</label>
+                            <input type="color" id="new-type-color" class="color-pick" value="#267ae8">
+                        </div>
+                    </div>
+                    <div class="field" style="margin-top:4px">
+                        <label class="field-label" data-i18n="field_icon">Icon — Font Awesome name (e.g. thumbs-up) or emoji</label>
+                        <input type="text" id="new-type-icon" class="apex-input" data-i18n-ph="field_icon_ph" placeholder="e.g. thumbs-up · star · shield · bolt · 🏆" maxlength="64">
+                    </div>
+                    <div class="add-type-actions">
+                        <button class="btn-primary" id="btn-add-type">
+                            <i class="fa-solid fa-plus"></i>
+                            <span data-i18n="btn_add_type">Add type</span>
+                        </button>
+                    </div>
+                </div>
+                <div id="admin-wall" hidden></div>
+            </div>
+
+        </div>
+
+        <!-- ── TAB: DESIGNER ── -->
+        <div class="tab-pane tab-pane-designer" id="tab-designer">
+
+            <!-- Left column: controls -->
+            <div class="designer-left">
+
+                <div class="card">
+                    <div class="card-label" data-i18n="des_content_label">Notification content</div>
+                    <div class="editor-grid">
+                        <div class="field">
+                            <label class="field-label" data-i18n="des_type_label">Type</label>
+                            <div class="custom-select-wrap" id="editor-type-wrap">
+                                <div class="custom-select-display" id="editor-type-display">
+                                    <span class="csd-icon" id="csd-icon">ℹ</span>
+                                    <span class="csd-label" id="csd-label">Info</span>
+                                    <svg class="csd-arrow" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg>
+                                </div>
+                                <div class="custom-select-dropdown" id="editor-type-dropdown" hidden></div>
+                            </div>
+                        </div>
+                        <div class="field">
+                            <label class="field-label" data-i18n="des_title_label">Title</label>
+                            <input type="text" id="editor-title" class="apex-input" data-i18n-ph="des_title_label" placeholder="Title" maxlength="60">
+                        </div>
+                        <div class="field full">
+                            <label class="field-label" data-i18n="des_message_label">Message</label>
+                            <input type="text" id="editor-message" class="apex-input" data-i18n-ph="bc_message_ph" placeholder="Message text..." maxlength="200">
+                        </div>
+                        <div class="field">
+                            <label class="field-label" data-i18n="des_duration_label">Duration (ms)</label>
+                            <input type="number" id="editor-duration" class="apex-input" value="5000" min="1000" max="30000" step="500">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-label" data-i18n="des_tpl_label">Visual template</div>
+                    <p class="card-hint" data-i18n="des_tpl_hint">Choose a base style. You can customise further below.</p>
+                    <div class="tpl-grid" id="tpl-grid">
+                        <button class="tpl-btn active" data-tpl="default">
+                            <div class="tpl-preview tpl-preview-default"></div>
+                            <span class="tpl-name" data-i18n="des_tpl_default">Default</span>
+                        </button>
+                        <button class="tpl-btn" data-tpl="glass">
+                            <div class="tpl-preview tpl-preview-glass"></div>
+                            <span class="tpl-name" data-i18n="des_tpl_glass">Glass</span>
+                        </button>
+                        <button class="tpl-btn" data-tpl="solid">
+                            <div class="tpl-preview tpl-preview-solid"></div>
+                            <span class="tpl-name" data-i18n="des_tpl_solid">Solid</span>
+                        </button>
+                        <button class="tpl-btn" data-tpl="minimal">
+                            <div class="tpl-preview tpl-preview-minimal"></div>
+                            <span class="tpl-name" data-i18n="des_tpl_minimal">Minimal</span>
+                        </button>
+                        <button class="tpl-btn" data-tpl="neon">
+                            <div class="tpl-preview tpl-preview-neon"></div>
+                            <span class="tpl-name" data-i18n="des_tpl_neon">Neon</span>
+                        </button>
+                        <button class="tpl-btn" data-tpl="soft">
+                            <div class="tpl-preview tpl-preview-soft"></div>
+                            <span class="tpl-name" data-i18n="des_tpl_soft">Soft</span>
+                        </button>
+                        <button class="tpl-btn" data-tpl="terminal">
+                            <div class="tpl-preview tpl-preview-terminal"></div>
+                            <span class="tpl-name" data-i18n="des_tpl_terminal">Terminal</span>
+                        </button>
+                        <button class="tpl-btn" data-tpl="toast">
+                            <div class="tpl-preview tpl-preview-toast"></div>
+                            <span class="tpl-name" data-i18n="des_tpl_toast">Toast</span>
+                        </button>
+                        <button class="tpl-btn" data-tpl="banner">
+                            <div class="tpl-preview tpl-preview-banner"></div>
+                            <span class="tpl-name" data-i18n="des_tpl_banner">Banner</span>
+                        </button>
+                        <button class="tpl-btn" data-tpl="pill">
+                            <div class="tpl-preview tpl-preview-pill"></div>
+                            <span class="tpl-name" data-i18n="des_tpl_pill">Pill</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-label" data-i18n="des_card_label">Card visual</div>
+                    <div class="card-visual-grid">
+                        <div class="field">
+                            <label class="field-label" data-i18n="des_background">Background</label>
+                            <div class="color-ctrl-row">
+                                <span class="color-dot" id="dot-notify-bg-d" style="background:var(--notify-bg)"></span>
+                                <input type="color" class="color-pick" id="pick-notify-bg" value="#161c2a">
+                                <span class="color-hex-lbl" id="hex-notify-bg">#161c2a</span>
+                            </div>
+                        </div>
+                        <div class="field">
+                            <label class="field-label" data-i18n="des_border_color">Border</label>
+                            <div class="color-ctrl-row">
+                                <span class="color-dot" id="dot-notify-border" style="background:#1F2638"></span>
+                                <input type="color" class="color-pick" id="pick-notify-border" value="#1F2638">
+                                <span class="color-hex-lbl" id="hex-notify-border">#1F2638</span>
+                            </div>
+                        </div>
+                        <div class="field">
+                            <label class="field-label"><span data-i18n="des_border_w">Border width</span> <span class="slider-val-inline" id="notify-border-w-val">1px</span></label>
+                            <input type="range" id="notify-border-w" class="slider" min="0" max="4" step="1" value="1">
+                        </div>
+                        <div class="field">
+                            <label class="field-label"><span data-i18n="des_bar_w">Bar width</span> <span class="slider-val-inline" id="notify-bar-w-val">3px</span></label>
+                            <input type="range" id="notify-bar-w" class="slider" min="0" max="8" step="1" value="3">
+                        </div>
+                        <div class="field">
+                            <label class="field-label"><span data-i18n="des_radius">Corner radius</span> <span class="slider-val-inline" id="notify-radius-val">10px</span></label>
+                            <input type="range" id="notify-radius" class="slider" min="0" max="20" step="1" value="10">
+                        </div>
+                        <div class="field">
+                            <label class="field-label"><span data-i18n="des_width">Width</span> <span class="slider-val-inline" id="notify-width-val">340px</span></label>
+                            <input type="range" id="notify-width" class="slider" min="200" max="500" step="10" value="340">
+                        </div>
+                    </div>
+                    <div style="margin-top:8px">
+                        <div class="field-label" data-i18n="des_shadow_label" style="margin-bottom:6px">Shadow</div>
+                        <div class="pill-row" id="notify-shadow-grid">
+                            <button class="pill active" data-shadow="1" data-i18n="des_shadow_on">Visible</button>
+                            <button class="pill" data-shadow="0" data-i18n="des_shadow_off">No shadow</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-label" data-i18n="des_layout_label">Layout</div>
+                    <div class="style-grid style-grid-compact">
+                        <div class="style-group">
+                            <span class="style-group-label" data-i18n="des_bar_side">Side bar</span>
+                            <div class="pill-row" id="bar-style-grid">
+                                <button class="pill active" data-bar="left" data-i18n="des_bar_left">Left</button>
+                                <button class="pill" data-bar="top" data-i18n="des_bar_top">Top</button>
+                                <button class="pill" data-bar="none" data-i18n="des_bar_none">None</button>
+                            </div>
+                        </div>
+                        <div class="style-group">
+                            <span class="style-group-label" data-i18n="des_icon">Icon</span>
+                            <div class="pill-row" id="icon-size-grid">
+                                <button class="pill" data-iconsize="sm" data-i18n="des_icon_sm">S</button>
+                                <button class="pill active" data-iconsize="md" data-i18n="des_icon_md">M</button>
+                                <button class="pill" data-iconsize="lg" data-i18n="des_icon_lg">L</button>
+                            </div>
+                        </div>
+                        <div class="style-group">
+                            <span class="style-group-label" data-i18n="des_layout">Layout</span>
+                            <div class="pill-row" id="layout-grid">
+                                <button class="pill active" data-layout="default" data-i18n="des_layout_default">Default</button>
+                                <button class="pill" data-layout="compact" data-i18n="des_layout_compact">Compact</button>
+                                <button class="pill" data-layout="wide" data-i18n="des_layout_wide">Wide</button>
+                            </div>
+                        </div>
+                        <div class="style-group">
+                            <span class="style-group-label" data-i18n="des_progress">Progress</span>
+                            <div class="pill-row" id="progress-grid">
+                                <button class="pill active" data-progress="show" data-i18n="des_progress_show">Visible</button>
+                                <button class="pill" data-progress="hide" data-i18n="des_progress_hide">Hidden</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="designer-btns">
+                    <button class="btn-primary" id="btn-apply-style">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                        <span data-i18n="btn_apply_global">Apply globally</span>
+                    </button>
+                </div>
+                <div class="apply-style-confirm" id="apply-style-confirm" hidden>
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span data-i18n="apply_confirm">Style applied to all notifications</span>
+                </div>
+
+                <div class="card">
+                    <div class="card-label" data-i18n="des_quick_label">Quick fire</div>
+                    <div class="quick-row" id="quick-row"></div>
+                </div>
+
+            </div><!-- /designer-left -->
+
+            <!-- Right column: sticky live preview -->
+            <div class="designer-right">
+                <div class="designer-preview-panel">
+                    <div class="designer-preview-label">
+                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                        <span data-i18n="des_preview_label">Live preview</span>
+                    </div>
+                    <div class="designer-preview-stage">
+                        <div id="style-preview-container"></div>
+                    </div>
+                </div>
+            </div>
+
+        </div><!-- /tab-designer -->
+
+        <!-- ── TAB: BROADCASTER ── -->
+        <div class="tab-pane" id="tab-broadcast">
+            <div class="two-col">
+                <div class="card">
+                    <div class="card-label" data-i18n="bc_dest_label">Destination</div>
+                    <div class="pill-row" id="bc-target-grid">
+                        <button class="pill active" data-target="all">
+                            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                            <span data-i18n="bc_all">All players</span>
+                        </button>
+                        <button class="pill" data-target="job">
+                            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+                            <span data-i18n="bc_job">Specific job</span>
+                        </button>
+                    </div>
+                    <div id="bc-job-row" hidden style="margin-top:10px">
+                        <div class="field">
+                            <label class="field-label" data-i18n="bc_job_label">Job name</label>
+                            <input type="text" id="bc-job" class="apex-input" data-i18n-ph="bc_job_ph" placeholder="e.g. police, ambulance..." maxlength="40">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-label" data-i18n="bc_duration_label">Duration</div>
+                    <div class="field">
+                        <label class="field-label" data-i18n="des_duration_label">Duration (ms)</label>
+                        <input type="number" id="bc-duration" class="apex-input" value="6000" min="1000" max="30000" step="500">
+                    </div>
+                    <div class="card-label" data-i18n="bc_type_label" style="margin-top:10px">Type</div>
+                    <div class="custom-select-wrap" id="bc-type-wrap">
+                        <div class="custom-select-display" id="bc-type-display">
+                            <span class="csd-icon" id="bc-csd-icon">ℹ</span>
+                            <span class="csd-label" id="bc-csd-label">Info</span>
+                            <svg class="csd-arrow" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg>
+                        </div>
+                        <div class="custom-select-dropdown" id="bc-type-dropdown" hidden></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-label" data-i18n="bc_msg_label">Message</div>
+                <div class="editor-grid">
+                    <div class="field full">
+                        <label class="field-label" data-i18n="bc_title_label">Title</label>
+                        <input type="text" id="bc-title" class="apex-input" data-i18n-ph="bc_title_ph" placeholder="Notification title" maxlength="60">
+                    </div>
+                    <div class="field full">
+                        <label class="field-label" data-i18n="bc_msg_label">Message</label>
+                        <input type="text" id="bc-message" class="apex-input" data-i18n-ph="bc_message_ph" placeholder="Message text..." maxlength="200">
+                    </div>
+                </div>
+            </div>
+
+            <div class="bc-bottom">
+                <div class="card bc-preview-card">
+                    <div class="card-label" data-i18n="bc_preview_label">Preview</div>
+                    <div id="bc-preview-container"></div>
+                </div>
+                <div class="bc-actions">
+                    <button class="btn-primary btn-bc-send" id="btn-bc-send">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 8.56V15a7 7 0 0 1-7 7H9a7 7 0 0 1-7-7V8.56"/><path d="M2 8.56A10 10 0 0 1 12 2a10 10 0 0 1 10 6.56"/><line x1="12" y1="12" x2="12" y2="19"/></svg>
+                        <span data-i18n="btn_send_bc">Send broadcast</span>
+                    </button>
+                    <div class="bc-sent-confirm" id="bc-sent-confirm" hidden>
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                        <span data-i18n="bc_sent_confirm">Broadcast sent</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div><!-- /content -->
+
+</div><!-- /settings-panel -->
+</div><!-- /settings-overlay -->
+
+<!-- Drag mode HUD -->
+<div id="drag-hud" hidden>
+    <div id="drag-hud-inner">
+        <span class="drag-hud-label">
+            <span class="dot-active"></span>
+            <span data-i18n="drag_hud_label">Drag the notification to the desired position</span>
+        </span>
+        <div class="drag-hud-btns">
+            <button class="btn-ghost" id="btn-drag-cancel" data-i18n="btn_drag_cancel">Cancel</button>
+            <button class="btn-primary" id="btn-drag-apply" data-i18n="btn_drag_apply">Apply position</button>
+        </div>
+    </div>
+</div>
+
+<script src="js/app.js"></script>
+</body>
+</html>

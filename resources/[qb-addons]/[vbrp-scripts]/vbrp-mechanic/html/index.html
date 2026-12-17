@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>VBRP Mechanic</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="nui://vbrp-ui/html/vbrp.css">
+<link rel="stylesheet" href="mechanic.css">
+</head>
+<body>
+<div class="vb-app" id="app" hidden>
+  <div class="vb-shell">
+    <header class="vb-header">
+      <img class="vb-logo" src="nui://vbrp-ui/html/img/vbrp_wordmark.png" alt="Vice Beach Roleplay">
+      <div><div class="vb-title" id="ttl">Mechanic</div><div class="vb-sub" id="sub">Service tablet</div></div>
+      <div class="vb-spacer"></div>
+      <div class="mx-lvl" id="lvl"></div>
+      <button class="vb-btn vb-btn--ghost vb-close" id="btn-close">Close <span class="vb-kbd">ESC</span></button>
+    </header>
+    <div class="vb-body">
+      <nav class="vb-nav vb-nav--vertical" id="nav"></nav>
+      <main class="vb-main" id="main"></main>
+    </div>
+  </div>
+</div>
+<div class="mx-work" id="work" hidden>
+  <div class="mx-work-t" id="work-t">Working</div>
+  <div class="vb-progress vb-progress--lg"><div class="vb-progress__bar" id="work-b" style="width:0%"></div></div>
+  <div class="mx-work-s" id="work-s"></div>
+</div>
+<script src="nui://vbrp-ui/html/vbrp.js"></script>
+<script src="mechanic.js"></script>
+</body>
+</html>

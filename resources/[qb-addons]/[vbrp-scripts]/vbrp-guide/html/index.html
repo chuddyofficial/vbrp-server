@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>VBRP Guide</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="popup" class="veil" hidden>
+  <div class="pop">
+    <img class="pop-badge" src="badge.png" alt="">
+    <div class="pop-eyebrow">NEW HERE?</div>
+    <h2 id="popTitle"></h2>
+    <p id="popText"></p>
+    <div class="pop-actions">
+      <button id="popOpen" class="btn primary">Open the guide</button>
+      <button id="popLater" class="btn">Maybe later</button>
+    </div>
+    <div class="pop-foot" id="popFoot"></div>
+  </div>
+</div>
+
+<div id="app" class="veil" hidden>
+  <div class="card">
+    <aside class="side">
+      <div class="brand">
+        <img src="badge.png" alt="">
+        <div><div class="brand-name" id="brandName">Vice Beach Roleplay</div><div class="brand-sub" id="brandSub">Player guide</div></div>
+      </div>
+      <nav id="nav"></nav>
+      <div class="side-foot"><span class="kbd">ESC</span> close</div>
+    </aside>
+    <main class="main">
+      <header class="top">
+        <h1 id="pageTitle">Welcome</h1>
+        <div class="search"><span class="search-ico"></span><input id="q" type="text" placeholder="Search the whole guide" autocomplete="off" maxlength="60"><button id="qx" class="qx" hidden>clear</button></div>
+        <button id="closeBtn" class="x" aria-label="Close">x</button>
+      </header>
+      <div id="body" class="body"></div>
+    </main>
+  </div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

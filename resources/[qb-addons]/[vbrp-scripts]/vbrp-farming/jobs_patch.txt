@@ -1,0 +1,9 @@
+-- ============================================================================
+--  vbrp-farming: jobs patch for qb-core/shared/jobs.lua  (NOT in fxmanifest.lua; owner applies by hand)
+--  The `vineyard` and `hotdog` jobs already exist. `vineyard` only has grade 0, but the career levels in
+--  config_vineyard.lua promote to grades 1-3 (when vbrp-careers is running). REPLACE the existing vineyard line with:
+--  (payment values are the base salary per grade; adjust to taste)
+--  `hotdog` needs no change (single grade 0 'Sales').
+-- ============================================================================
+
+	vineyard = { label = 'Vineyard', defaultDuty = true, offDutyPay = false, grades = { ['0'] = { name = 'Picker', payment = 50 }, ['1'] = { name = 'Cellar Hand', payment = 58 }, ['2'] = { name = 'Vintner', payment = 70 }, ['3'] = { name = 'Master Vintner', payment = 85 } } },

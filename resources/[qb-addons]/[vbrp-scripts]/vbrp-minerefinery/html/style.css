@@ -1,0 +1,58 @@
+/* vbrp-minerefinery page styles (on top of the shared vbrp-ui kit) */
+.rf-thumb { width: 2.4em; height: 2.4em; object-fit: contain; flex: none; background: var(--vb-panel-2); border: 1px solid var(--vb-line); border-radius: var(--vb-radius-sm); padding: 3px; }
+.rf-thumb--sm { width: 1.9em; height: 1.9em; }
+.rf-cell { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.rf-name { font-weight: 600; }
+
+/* recipe cards */
+.rf-recipes { display: grid; gap: var(--vb-gap); grid-template-columns: repeat(auto-fill, minmax(clamp(300px, 22vw, 440px), 1fr)); }
+.rf-recipe { background: var(--vb-panel); border: 1px solid var(--vb-line); border-radius: var(--vb-radius); padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.rf-recipe.is-locked { opacity: .55; }
+.rf-recipe__head { display: flex; align-items: center; gap: 10px; }
+.rf-recipe__head h3 { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rf-flow { display: flex; align-items: stretch; gap: 10px; }
+.rf-flow__col { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.rf-flow__arrow { align-self: center; color: var(--vb-dim); font-size: 1.4em; }
+.rf-line { display: flex; align-items: center; gap: 8px; font-size: .92em; }
+.rf-line .rf-qty { margin-left: auto; font-variant-numeric: tabular-nums; font-weight: 700; }
+.rf-line .rf-qty.is-ok { color: var(--vb-good); }
+.rf-line .rf-qty.is-missing { color: var(--vb-bad); }
+.rf-meta { display: flex; flex-wrap: wrap; gap: 6px; }
+.rf-foot { display: flex; align-items: center; gap: 10px; margin-top: auto; padding-top: 4px; }
+.rf-stepper { display: inline-flex; align-items: center; border: 1px solid var(--vb-line-2); border-radius: var(--vb-radius-sm); overflow: hidden; }
+.rf-stepper button { background: var(--vb-panel-2); color: var(--vb-text); border: 0; width: 2.2em; height: 2.2em; font: inherit; font-weight: 700; cursor: pointer; }
+.rf-stepper button:hover { background: var(--vb-panel-3); }
+.rf-stepper span { min-width: 2.4em; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+.rf-foot .vb-btn { margin-left: auto; }
+
+/* sell table */
+.rf-qtyinput { width: 5.2em; text-align: right; }
+.rf-up { color: var(--vb-good); }
+.rf-down { color: var(--vb-bad); }
+.rf-rowhave0 td { opacity: .45; }
+.rf-bar { position: sticky; bottom: calc(var(--vb-gap) * -1.4); z-index: 2; margin-top: 14px; display: flex; align-items: center; gap: 14px; background: var(--vb-panel); border: 1px solid var(--vb-line-2); border-radius: var(--vb-radius); padding: 12px 16px; }
+.rf-bar .vb-spacer { flex: 1; }
+
+/* contracts */
+.rf-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: calc(var(--vb-gap) * 1.4); align-items: start; }
+.rf-contract { background: var(--vb-panel); border: 1px solid var(--vb-line); border-radius: var(--vb-radius); padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; margin-bottom: var(--vb-gap); }
+.rf-contract.is-mine { border-color: var(--vb-accent-2); }
+.rf-contract.is-locked { opacity: .6; }
+.rf-contract__top { display: flex; align-items: center; gap: 12px; }
+.rf-contract__top h3 { flex: 1; min-width: 0; }
+.rf-rewards { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: .92em; }
+.rf-actions { display: flex; gap: 10px; align-items: center; }
+.rf-actions .vb-spacer { flex: 1; }
+
+/* stats */
+.rf-track { display: flex; flex-direction: column; gap: 8px; background: var(--vb-panel); border: 1px solid var(--vb-line); border-radius: var(--vb-radius); padding: 14px 16px; }
+.rf-track__head { display: flex; align-items: baseline; gap: 10px; }
+.rf-track__head .rf-lvl { font-size: 2em; font-weight: 800; color: var(--vb-accent); line-height: 1; }
+.rf-side-track { margin-bottom: 18px; }
+.rf-side-track h4 { margin-bottom: 8px; }
+.rf-hint { color: var(--vb-muted); font-size: .88em; }
+.rf-pad { display: flex; flex-direction: column; gap: 18px; }
+.rf-tiers { display: flex; gap: 8px; flex-wrap: wrap; }
+.rf-ms { display: flex; gap: 10px; flex-wrap: wrap; }
+.rf-ms .vb-badge { font-size: .9em; }
+@media (max-width: 1500px) { .rf-cols { grid-template-columns: minmax(0, 1fr); } }

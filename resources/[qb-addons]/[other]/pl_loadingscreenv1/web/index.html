@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vice Beach Roleplay</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Background: video with image fallback, gradient + vignette -->
+    <div class="bg" aria-hidden="true">
+        <img class="bg-fallback" id="bg-fallback" src="assets/background.jpg" alt="">
+        <video id="background-video" autoplay muted loop playsinline preload="auto">
+            <source src="assets/video/background.mp4" type="video/mp4">
+        </video>
+        <div class="bg-tint"></div>
+        <div class="bg-vignette"></div>
+        <canvas id="particles" class="bg-particles"></canvas>
+    </div>
+
+    <div class="screen">
+
+        <header class="top">
+            <div class="brand reveal" style="--d:0">
+                <img class="brand-badge" src="assets/logo/vbrp_badge.png" alt="Vice Beach Roleplay badge">
+                <div class="brand-text">
+                    <span class="brand-name" id="server-name">Vice Beach Roleplay</span>
+                    <span class="brand-sub">FiveM roleplay community</span>
+                </div>
+            </div>
+
+            <div class="chips reveal" style="--d:1">
+                <a href="#" class="chip chip-btn" id="discord-btn" title="Join our Discord" hidden>
+                    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm3 5v2h10V9H7Zm0 3.500v2h6v-2H7Z"/></svg>
+                    <span id="discord-label">Discord</span>
+                </a>
+                <span class="chip chip-status"><i class="pulse-dot"></i><span>Now loading</span></span>
+            </div>
+        </header>
+
+        <main class="main">
+            <section class="welcome reveal" style="--d:2">
+                <img class="wordmark" src="assets/logo/vbrp_wordmark.png" alt="Vice Beach Roleplay">
+                <p class="tagline" id="server-tagline">Serious roleplay on the Vice Beach strip</p>
+                <p class="description" id="welcome-description"></p>
+
+                <section class="panel ownership" id="ownership" aria-label="Ownership" hidden>
+                    <div class="panel-head">
+                        <h2 id="own-title">Ownership</h2>
+                        <span class="panel-note" id="own-note"></span>
+                    </div>
+                    <div class="own-owners" id="own-owners"></div>
+                    <div class="own-grid" id="own-grid"></div>
+                    <p class="panel-foot own-foot" id="own-foot"></p>
+                </section>
+            </section>
+
+            <aside class="panel updates reveal" style="--d:3" aria-label="City updates">
+                <div class="panel-head">
+                    <h2>City updates</h2>
+                    <span class="panel-note" id="updates-count"></span>
+                </div>
+                <div class="releases" id="updates-list"></div>
+                <p class="panel-foot">Full changelog in our Discord</p>
+            </aside>
+        </main>
+
+        <footer class="bottom reveal" style="--d:4">
+            <div class="tip" aria-live="polite">
+                <span class="tip-label">Tip</span>
+                <span class="tip-text" id="tip-text"></span>
+            </div>
+
+            <div class="progress-row">
+                <div class="status" id="loading-status">Initializing...</div>
+                <div class="percent" id="loading-percentage">0%</div>
+            </div>
+            <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar">
+                <div class="bar-fill" id="loading-progress-fill"></div>
+            </div>
+
+            <div class="player" id="music-player">
+                <div class="player-info">
+                    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M12 3v10.600A4 4 0 1 0 14 17V7h4V3h-6Z"/></svg>
+                    <span class="player-title" id="music-title">Music</span>
+                    <span class="player-artist" id="music-artist"></span>
+                </div>
+                <div class="player-controls">
+                    <button class="pbtn" id="music-prev" type="button" title="Previous track" aria-label="Previous track">
+                        <svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M6 5h2v14H6V5Zm3.500 7L19 5v14l-9.500-7Z"/></svg>
+                    </button>
+                    <button class="pbtn pbtn-main" id="music-play-pause" type="button" title="Play / pause (space)" aria-label="Play or pause">
+                        <svg class="ico-pause" viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M6 5h4v14H6V5Zm8 0h4v14h-4V5Z"/></svg>
+                        <svg class="ico-play" viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M7 4.500v15l13-7.500L7 4.500Z"/></svg>
+                    </button>
+                    <button class="pbtn" id="music-next" type="button" title="Next track" aria-label="Next track">
+                        <svg viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M16 5h2v14h-2V5ZM5 5l9.500 7L5 19V5Z"/></svg>
+                    </button>
+                    <button class="pbtn" id="volume-btn" type="button" title="Mute" aria-label="Mute or unmute">
+                        <svg class="ico-vol" viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M3 9v6h4l5 4V5L7 9H3Zm13.500 3a4.500 4.500 0 0 0-2.500-4v8a4.500 4.500 0 0 0 2.500-4ZM14 3.200v2.100a7 7 0 0 1 0 13.400v2.100a9 9 0 0 0 0-17.600Z"/></svg>
+                        <svg class="ico-mute" viewBox="0 0 24 24" width="16" height="16"><path fill="currentColor" d="M3 9v6h4l5 4V5L7 9H3Zm13.600 3 2.700-2.700-1.400-1.400-2.700 2.700-2.700-2.700-1.400 1.400 2.700 2.700-2.700 2.700 1.400 1.400 2.700-2.700 2.700 2.700 1.400-1.400-2.700-2.700Z"/></svg>
+                    </button>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script src="config.js"></script>
+    <script src="updates.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

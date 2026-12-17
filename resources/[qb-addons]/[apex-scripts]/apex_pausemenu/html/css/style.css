@@ -1,0 +1,1907 @@
+/* ============================================================
+   apex_pausemenu — Advanced Pause Menu — Design System
+   Brand: #1F5EFF · No backdrop-filter ANYWHERE (avoids CEF
+   transparency bugs that produce solid black squares).
+
+   LAYOUT MODEL (AAA redesign): the menu is FULL-BLEED. It spans the
+   whole screen and sits OVER the (Lua-blurred) game world, which
+   stays visible THROUGH the open areas — like a GTA-V / premium-RP
+   pause menu. There is NO centered opaque window and NO bordered
+   card chrome. Readability comes from layered CSS gradient SCRIMS
+   (a left-weighted darkening + top/bottom vignette + a subtle brand
+   glow) — NOT an opaque fill and NEVER backdrop-filter (CEF bug).
+   Chrome is hairline dividers + soft translucent surfaces over the
+   world. The shell is a 3-row grid (header / stage / footer); each
+   view fills its area while scroll regions scroll internally, so
+   negative space reads as the cinematic world, never "empty".
+
+   The :root token block, reset, scrollbars and base keyframes are
+   copied VERBATIM from apex_banking so the pause menu matches the
+   rest of the Apex suite pixel-for-pixel. Component aesthetics
+   (.btn / .card / tabs / badges / inputs / switch) are replicated
+   to the same padding / radius / border / hover feel.
+   ============================================================ */
+:root {
+    --brand-50:  #EBEFFF;
+    --brand-100: #D6DEFF;
+    --brand-200: #ADBDFF;
+    --brand-300: #859BFF;
+    --brand-400: #5C7AFF;
+    --brand-500: #1F5EFF;
+    --brand-600: #0048F0;
+    --brand-700: #003BC4;
+    --brand-800: #002F99;
+    --brand-900: #00226E;
+
+    --brand-a05: rgba(31,94,255,.05);
+    --brand-a08: rgba(31,94,255,.08);
+    --brand-a12: rgba(31,94,255,.12);
+    --brand-a18: rgba(31,94,255,.18);
+    --brand-a25: rgba(31,94,255,.25);
+    --brand-a40: rgba(31,94,255,.40);
+
+    --surface-0: #0A0A0B;
+    --surface-1: #131314;
+    --surface-2: #1A1A1B;
+    --surface-3: #232325;
+    --surface-4: #2D2D30;
+    --surface-5: #38383C;
+
+    --line-1: #1F1F21;
+    --line-2: #2A2A2D;
+    --line-3: #3A3A3E;
+    --line-4: #4D4D52;
+
+    --text-1: #F4F4F5;
+    --text-2: #A8A8AD;
+    --text-3: #7C7C82;
+    --text-4: #565659;
+
+    /* Semantic money colours — green = in, red = out. Generic UI
+       accents stay on the brand via --blue. */
+    --green:  #34C77B;
+    --green-a: rgba(52,199,123,.12);
+    --yellow: #FFC53D;
+    --yellow-a: rgba(255,197,61,.12);
+    --red:    #F0556D;
+    --red-a:  rgba(240,85,109,.12);
+    --blue:   var(--brand-400);
+    --blue-a: var(--brand-a12);
+    --loss:   #E98A99;
+
+    --s-1: 4px;  --s-2: 8px;  --s-3: 12px; --s-4: 16px;
+    --s-5: 20px; --s-6: 24px; --s-8: 32px; --s-10: 40px;
+    --s-12: 48px; --s-16: 64px;
+
+    --fs-xs: 10.5px; --fs-sm: 11.5px; --fs-base: 13px;
+    --fs-md: 14px;   --fs-lg: 16px;   --fs-xl: 19px;
+    --fs-2xl: 24px;  --fs-3xl: 32px;  --fs-4xl: 44px;
+    --fs-5xl: 56px;
+
+    --r-1: 4px;  --r-2: 6px;  --r-3: 8px;
+    --r-4: 10px; --r-5: 14px; --r-6: 20px; --r-7: 28px;
+
+    --shadow-sm: 0 2px 8px rgba(0,0,0,.35);
+    --shadow-md: 0 6px 18px rgba(0,0,0,.45);
+    --shadow-lg: 0 16px 40px rgba(0,0,0,.55);
+    --shadow-xl: 0 28px 70px rgba(0,0,0,.65);
+
+    --ease-base: cubic-bezier(.22,.61,.36,1);
+    --ease-emph: cubic-bezier(.16,1,.3,1);
+    --dur-fast: 120ms; --dur-base: 200ms; --dur-slow: 320ms;
+}
+
+/* ============================================================
+   LIGHT THEME — re-maps surface / line / text tokens to a light
+   palette while keeping the brand ramp intact. Applied by
+   toggling [data-theme="light"] on the shell (and mirrored on
+   <body> so the modal overlays inherit it too). Dark is default.
+   The brand ramp itself is recomputed by JS from the accent hex,
+   so we only override the neutral scale here.
+   ============================================================ */
+[data-theme="light"] {
+    /* SOFT light palette — gentle, slightly cool off-whites instead of pure
+       #FFFFFF glare. Surfaces step in calm warm-grey tones; the brightest
+       surface is an off-white (#FBFBFD), never pure white, so nothing blinds.
+       Hairlines are soft and low-contrast; shadows are feather-soft. */
+    --surface-0: #E9EAEF;   /* deepest backdrop tone */
+    --surface-1: #F3F4F7;   /* app/footer base */
+    --surface-2: #FBFBFD;   /* "card" / brightest surface — off-white, not #FFF */
+    --surface-3: #F0F1F5;   /* inputs / chips */
+    --surface-4: #E7E9EF;   /* hover / track */
+    --surface-5: #DBDDE5;
+
+    --line-1: #E7E8EE;
+    --line-2: #DEE0E7;
+    --line-3: #CDD0DA;
+    --line-4: #B4B8C4;
+
+    /* Lower-contrast but readable ink — a soft graphite, not near-black. */
+    --text-1: #25272E;   /* primary — calm graphite */
+    --text-2: #565963;   /* secondary */
+    --text-3: #7E828D;   /* tertiary / labels */
+    --text-4: #A6AAB5;   /* faint */
+
+    /* Feather-soft shadows tinted toward cool ink so they read as gentle
+       depth, never hard drop-shadows. */
+    --shadow-sm: 0 2px 8px rgba(28,32,52,.06);
+    --shadow-md: 0 6px 18px rgba(28,32,52,.09);
+    --shadow-lg: 0 16px 40px rgba(28,32,52,.12);
+    --shadow-xl: 0 28px 70px rgba(28,32,52,.16);
+}
+
+/* ── Reset (verbatim from apex_banking) ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0 }
+[hidden] { display: none !important }
+html, body {
+    width: 100vw; height: 100vh;
+    overflow: hidden;
+    background: transparent;
+    color: var(--text-1);
+    font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    font-size: var(--fs-base);
+    line-height: 1.45;
+    font-feature-settings: 'cv11','ss03';
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+    letter-spacing: -.005em;
+}
+.mono { font-family: 'JetBrains Mono', 'SF Mono', Consolas, monospace; font-feature-settings: 'tnum' }
+button { font: inherit; cursor: pointer; border: 0; background: none; color: inherit; padding: 0 }
+input, select, textarea { font: inherit; color: inherit; outline: none }
+
+/* ── Custom scrollbars (verbatim) ── */
+::-webkit-scrollbar { width: 8px; height: 8px }
+::-webkit-scrollbar-track { background: transparent }
+::-webkit-scrollbar-thumb { background: var(--line-3); border-radius: 8px }
+::-webkit-scrollbar-thumb:hover { background: var(--line-4) }
+
+/* ── Base keyframes (verbatim) ── */
+@keyframes fadeIn  { from { opacity: 0 } to { opacity: 1 } }
+@keyframes scaleIn { from { opacity: 0; transform: scale(.97) translateY(8px) } to { opacity: 1; transform: none } }
+@keyframes slideIn { from { opacity: 0; transform: translateX(12px) } to { opacity: 1; transform: none } }
+@keyframes shake   { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+@keyframes barFill { from { width: 0% } to { width: 100% } }
+@keyframes panelIn { from { opacity: 0; transform: scale(.965) translateY(14px) } to { opacity: 1; transform: none } }
+@keyframes viewIn  { from { opacity: 0; transform: translateY(6px) } to { opacity: 1; transform: none } }
+
+/* Full-bleed entrance choreography — regions slide in from the edges
+   they hug (header from top, rail from left, main + news from below)
+   so the open feels like a cinematic game pause menu, not a popup. */
+@keyframes regionDown  { from { opacity: 0; transform: translateY(-16px) } to { opacity: 1; transform: none } }
+@keyframes regionLeft  { from { opacity: 0; transform: translateX(-26px) } to { opacity: 1; transform: none } }
+@keyframes regionUp    { from { opacity: 0; transform: translateY(22px) }  to { opacity: 1; transform: none } }
+@keyframes scrimIn     { from { opacity: 0 } to { opacity: 1 } }
+@keyframes mainSwap    { from { opacity: 0; transform: translateX(18px) } to { opacity: 1; transform: none } }
+
+/* ============================================================
+   GENERIC OVERLAY (confirm / prompt modals) — transparent host
+   that flex-centers a panel and lays a soft dim scrim behind it.
+   The panels inside carry their own solid background.
+   ============================================================ */
+.solid-overlay {
+    position: fixed; inset: 0;
+    background:
+        radial-gradient(120% 120% at 50% 42%, rgba(0,0,0,.25), rgba(0,0,0,.46) 70%);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 9800;
+    pointer-events: auto;
+    animation: fadeIn 200ms var(--ease-base) both;
+}
+.solid-overlay > * { pointer-events: auto }
+
+/* ============================================================
+   NOTIFY (fallback) — verbatim component aesthetic
+   ============================================================ */
+.notify-container { position: fixed; z-index: 9000; display: flex; flex-direction: column; gap: var(--s-2); pointer-events: none }
+.pos-top-right    { top: var(--s-4); right: var(--s-4); align-items: flex-end }
+.pos-top-left     { top: var(--s-4); left: var(--s-4);  align-items: flex-start }
+.pos-bottom-right { bottom: var(--s-4); right: var(--s-4); align-items: flex-end; flex-direction: column-reverse }
+.pos-bottom-left  { bottom: var(--s-4); left: var(--s-4);  align-items: flex-start; flex-direction: column-reverse }
+.notify-card {
+    width: 320px;
+    background: var(--surface-2);
+    border: 1px solid var(--line-2);
+    border-radius: var(--r-3);
+    box-shadow: var(--shadow-lg);
+    overflow: hidden; pointer-events: all; position: relative;
+    animation: slideIn 220ms var(--ease-emph) both;
+}
+.notify-card.info    { --_c: var(--blue)   }
+.notify-card.success { --_c: var(--green)  }
+.notify-card.warning { --_c: var(--yellow) }
+.notify-card.error   { --_c: var(--red)    }
+.notify-card::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--_c, var(--brand-500)) }
+.notify-header { display: flex; align-items: center; gap: var(--s-2); padding: 10px 14px 4px }
+.notify-icon { color: var(--_c) }
+.notify-title { font-size: var(--fs-sm); font-weight: 700; flex: 1 }
+.notify-body { padding: 2px 14px 12px 34px; color: var(--text-2) }
+.notify-progress { height: 2px; background: rgba(255,255,255,.04) }
+.notify-progress-bar { height: 100%; transform-origin: left; background: var(--_c) }
+
+/* ============================================================
+   BUTTONS / INPUTS — shared (verbatim aesthetic)
+   ============================================================ */
+.btn {
+    display: inline-flex; align-items: center; gap: 8px; justify-content: center;
+    padding: 9px 14px; border-radius: var(--r-2);
+    font-size: var(--fs-base); font-weight: 600;
+    transition: all var(--dur-fast) var(--ease-base);
+    border: 1px solid transparent;
+    white-space: nowrap; line-height: 1;
+}
+.btn:disabled { opacity: .4; cursor: not-allowed }
+.btn-primary { background: var(--brand-500); color: #fff; border-color: var(--brand-500) }
+.btn-primary:hover { background: var(--brand-400); border-color: var(--brand-400) }
+.btn-primary:active { background: var(--brand-600); border-color: var(--brand-600) }
+.btn-ghost { background: var(--surface-3); color: var(--text-1); border-color: var(--line-2) }
+.btn-ghost:hover { background: var(--surface-4); border-color: var(--line-3) }
+.btn-danger { background: var(--red); color: #fff; border-color: var(--red) }
+.btn-danger:hover { filter: brightness(1.08) }
+/* Save-button feedback: ✓ "Saved" (green) on success, brief red shake on fail. */
+.btn.saved { background: var(--green) !important; border-color: var(--green) !important; color: #fff !important }
+.btn.save-fail { background: var(--red) !important; border-color: var(--red) !important; color: #fff !important; animation: shake 320ms var(--ease-base) }
+.btn-sm { padding: 6px 11px; font-size: var(--fs-sm) }
+.btn-lg { padding: 13px 22px; font-size: var(--fs-md) }
+.btn-block { width: 100%; }
+
+.icon-btn {
+    width: 32px; height: 32px;
+    display: inline-flex; align-items: center; justify-content: center;
+    border-radius: var(--r-2); color: var(--text-3);
+    transition: all var(--dur-fast);
+}
+.icon-btn:hover { color: var(--text-1); background: rgba(127,127,135,.14) }
+.icon-btn:active { transform: scale(.92) }
+.close-btn {
+    width: 28px; height: 28px;
+    display: inline-flex; align-items: center; justify-content: center;
+    border-radius: var(--r-2); color: var(--text-3);
+}
+.close-btn:hover { background: var(--surface-3); color: var(--text-1) }
+
+.form-row { display: flex; flex-direction: column; gap: 6px; margin-bottom: var(--s-3) }
+.form-row:last-child { margin-bottom: 0 }
+.form-row label { font-size: 10.5px; color: var(--text-3); text-transform: uppercase; letter-spacing: .08em; font-weight: 700 }
+.apex-input, .apex-select {
+    background: var(--surface-3);
+    border: 1px solid var(--line-2);
+    border-radius: var(--r-2);
+    padding: 11px 13px;
+    font-size: var(--fs-base);
+    color: var(--text-1);
+    width: 100%;
+    transition: all var(--dur-fast);
+}
+.apex-input:focus, .apex-select:focus {
+    border-color: var(--brand-500);
+    background: var(--surface-2);
+    box-shadow: 0 0 0 2px var(--brand-a18);
+}
+
+/* ── Dropdowns (<select>) — custom chevron, dark option list ── */
+select.apex-input, select.apex-select, .apex-select {
+    --chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%237C7C82' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    appearance: none; -webkit-appearance: none; -moz-appearance: none;
+    cursor: pointer;
+    padding-right: 36px;
+    background-image: var(--chev);
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 14px;
+    text-overflow: ellipsis;
+    width: auto; min-width: 150px;
+}
+select.apex-input:focus, select.apex-select:focus, .apex-select:focus {
+    background-color: var(--surface-2);
+    background-image: var(--chev);
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 14px;
+}
+select.apex-input:hover, select.apex-select:hover, .apex-select:hover {
+    border-color: var(--line-3);
+}
+select.apex-input option, select.apex-select option, .apex-select option {
+    background: var(--surface-2);
+    color: var(--text-1);
+}
+
+/* ── Cards / sections / shared text ── */
+.card {
+    background: var(--surface-2);
+    border: 1px solid var(--line-2);
+    border-radius: var(--r-4);
+    padding: var(--s-5);
+}
+.card h3 { font-size: var(--fs-md); font-weight: 700; letter-spacing: -.01em }
+.section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--s-3); gap: var(--s-3) }
+.section-head h3 { margin: 0 }
+.muted { color: var(--text-3); font-size: var(--fs-sm) }
+
+/* ── Reusable switch (verbatim) ── */
+.apex-switch { display: inline-flex; align-items: center; cursor: pointer }
+.apex-switch input { display: none }
+.apex-switch-track {
+    width: 36px; height: 20px;
+    background: var(--surface-4);
+    border-radius: 999px;
+    position: relative;
+    transition: background var(--dur-fast);
+}
+.apex-switch-thumb {
+    position: absolute; top: 2px; left: 2px;
+    width: 16px; height: 16px;
+    background: var(--text-1);
+    border-radius: 50%;
+    transition: transform var(--dur-fast) var(--ease-emph);
+}
+.apex-switch input:checked + .apex-switch-track { background: var(--brand-500) }
+.apex-switch input:checked + .apex-switch-track .apex-switch-thumb { transform: translateX(16px); background: #fff }
+
+/* ── Setting rows (verbatim) ── */
+.setting-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: var(--s-4) 0;
+    gap: var(--s-3);
+}
+.setting-row + .setting-row { border-top: 1px solid var(--line-1) }
+.setting-row strong { display: block; font-weight: 700 }
+.setting-row .muted { display: block; font-size: var(--fs-xs); margin-top: 2px }
+
+/* ── Badges (verbatim) ── */
+.badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 10px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: .08em;
+}
+.badge-admin {
+    background: var(--brand-a12);
+    color: var(--brand-300);
+    border: 1px solid var(--brand-a25);
+}
+
+/* ── Theme colour controls (verbatim) ── */
+.iban-chip {
+    font-family: 'JetBrains Mono';
+    background: var(--brand-a08); color: var(--brand-300);
+    border: 1px solid var(--brand-a25);
+    padding: 4px 10px; border-radius: var(--r-2);
+    font-size: 12px; letter-spacing: .04em;
+}
+.color-pick { display: inline-flex; align-items: center; gap: 8px }
+.color-swatch-big {
+    width: 32px; height: 32px;
+    border-radius: var(--r-2);
+    background: var(--brand-500);
+    border: 1px solid var(--line-3);
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+}
+.color-swatch-big input[type="color"] {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    opacity: 0; cursor: pointer; border: 0; background: transparent;
+}
+.color-presets {
+    display: grid; grid-template-columns: repeat(10, 1fr);
+    gap: 6px; margin: 10px 0 0;
+}
+.preset-swatch {
+    height: 36px;
+    border-radius: var(--r-2);
+    background: var(--_c);
+    border: 1.5px solid transparent;
+    cursor: pointer;
+    transition: transform .12s, border-color .12s;
+}
+.preset-swatch:hover { transform: scale(1.08); border-color: rgba(160,160,170,.35) }
+.preset-swatch.active { border-color: var(--text-1) }
+
+/* ── Info note (verbatim) ── */
+.info-note {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 11px 13px;
+    background: var(--brand-a08);
+    border: 1px solid var(--brand-a25);
+    border-radius: var(--r-3);
+    color: var(--text-2); font-size: var(--fs-xs); line-height: 1.55;
+}
+.info-note i { color: var(--brand-300); margin-top: 2px; flex-shrink: 0 }
+
+/* ── Confirm / prompt modals (verbatim) ── */
+.alert-panel, .input-panel {
+    background: var(--surface-2);
+    border: 1px solid var(--line-2);
+    border-radius: var(--r-5);
+    box-shadow: var(--shadow-xl);
+    overflow: hidden;
+    animation: scaleIn 220ms var(--ease-emph) both;
+    z-index: 9900;
+}
+.alert-panel { width: 420px }
+.input-panel { width: 460px }
+.alert-title { padding: var(--s-5) var(--s-5) var(--s-2); font-size: var(--fs-md); font-weight: 700 }
+.alert-content { padding: 0 var(--s-5) var(--s-5); color: var(--text-2); line-height: 1.6 }
+.alert-actions, .input-actions {
+    display: flex; gap: var(--s-2); justify-content: flex-end;
+    padding: var(--s-3) var(--s-5);
+    border-top: 1px solid var(--line-1);
+    background: var(--surface-1);
+}
+.menu-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: var(--s-4) var(--s-5);
+    border-bottom: 1px solid var(--line-1);
+}
+.menu-title { font-size: var(--fs-md); font-weight: 700 }
+.input-fields { padding: var(--s-4) var(--s-5); display: flex; flex-direction: column; gap: var(--s-3) }
+
+/* ============================================================
+   ESC OVERLAY — the FULL-BLEED host. Spans the whole viewport.
+   Body stays transparent so the Lua-blurred world shows; the
+   cinematic darkening is done entirely by the gradient SCRIM
+   layers below (NO opaque fill, NO backdrop-filter — CEF bug).
+   ============================================================ */
+#esc-overlay {
+    position: fixed; inset: 0;
+    z-index: 9700;
+    overflow: hidden;
+    animation: fadeIn 220ms var(--ease-base) both;
+}
+
+/* ─── CINEMATIC SCRIM — layered gradients only (no backdrop-filter).
+       (1) left-weighted darkening: heavy on the left where the rail +
+           nav live, fading to near-transparent on the right so the
+           world reads through the open main area.
+       (2) a soft top + bottom vignette to anchor header & footer text.
+       The world stays visible — that openness IS the design. ───── */
+.esc-scrim {
+    position: absolute; inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background:
+        linear-gradient(90deg,
+            rgba(0,0,0,.94) 0%,
+            rgba(0,0,0,.86) 28%,
+            rgba(0,0,0,.78) 55%,
+            rgba(0,0,0,.72) 80%,
+            rgba(0,0,0,.67) 100%),
+        linear-gradient(180deg,
+            rgba(0,0,0,.45) 0%,
+            rgba(0,0,0,0) 24%,
+            rgba(0,0,0,0) 68%,
+            rgba(0,0,0,.45) 100%);
+    animation: scrimIn 260ms var(--ease-base) both;
+}
+/* A subtle brand-tinted glow accent — tasteful, bottom-left, behind
+   the identity rail; reads premium without looking like a panel. */
+.esc-glow {
+    position: absolute; inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background:
+        radial-gradient(60% 70% at 4% 88%, var(--brand-a18), transparent 60%),
+        radial-gradient(48% 52% at 0% 0%, var(--brand-a08), transparent 58%);
+    animation: scrimIn 360ms var(--ease-base) both;
+    /* Cursor parallax — opposite direction to the aurora for layered depth. */
+    transform: translate3d(calc(var(--par-x, 0) * -10px), calc(var(--par-y, 0) * -8px), 0);
+    transition: transform 220ms var(--ease-base);
+    will-change: transform;
+}
+[data-theme="light"] .esc-scrim {
+    /* SOFTER light wash — a gentle frosted-light brightening (warm off-white,
+       not stark white) that lets the world read through more than before. The
+       left side stays a touch denser for rail/nav legibility, fading to a soft
+       veil on the right. Lower alphas than before = calmer, less blinding. */
+    background:
+        linear-gradient(90deg,
+            rgba(249,250,252,.88) 0%,
+            rgba(249,250,252,.80) 30%,
+            rgba(249,250,252,.70) 58%,
+            rgba(249,250,252,.62) 82%,
+            rgba(249,250,252,.56) 100%),
+        linear-gradient(180deg,
+            rgba(249,250,252,.36) 0%,
+            rgba(249,250,252,0) 26%,
+            rgba(249,250,252,0) 72%,
+            rgba(249,250,252,.36) 100%);
+}
+[data-theme="light"] .esc-glow {
+    /* Whisper-soft brand tint in light mode so the wash stays calm. */
+    background:
+        radial-gradient(60% 70% at 4% 88%, var(--brand-a08), transparent 62%);
+}
+
+/* ════════════════════════════════════════════════════════════
+   AMBIENT BRAND AURORA — slow-drifting, low-opacity brand blobs behind
+   the panel. Cinematic + alive without distraction. Pure CSS keyframes
+   (NO backdrop-filter — CEF bug). The whole layer also shifts a few px
+   with the cursor via --par-x / --par-y (set in app.js). The blobs are
+   soft radial gradients; they are subtle (low opacity) so they never
+   hurt readability over the scrim.
+   ════════════════════════════════════════════════════════════ */
+.esc-aurora {
+    position: absolute; inset: -10%;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+    opacity: .9;
+    /* Cursor parallax — a gentle whole-layer shift. */
+    transform: translate3d(calc(var(--par-x, 0) * 14px), calc(var(--par-y, 0) * 12px), 0);
+    transition: transform 220ms var(--ease-base);
+    animation: scrimIn 600ms var(--ease-base) both;
+    will-change: transform;
+}
+.esc-aurora-blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(40px);                              /* blur on the element itself, NOT backdrop-filter */
+    opacity: .5;
+    will-change: transform;
+}
+/* Three blobs at different sizes / drifts so the motion never loops obviously. */
+.esc-aurora-blob.b1 {
+    width: 46vw; height: 46vw; left: -8vw; bottom: -12vw;
+    background: radial-gradient(circle at 50% 50%, var(--brand-a40), transparent 66%);
+    animation: auroraDrift1 26s ease-in-out infinite;
+}
+.esc-aurora-blob.b2 {
+    width: 38vw; height: 38vw; left: 18vw; top: -14vw;
+    background: radial-gradient(circle at 50% 50%, var(--brand-a25), transparent 68%);
+    animation: auroraDrift2 34s ease-in-out infinite;
+}
+.esc-aurora-blob.b3 {
+    width: 30vw; height: 30vw; right: -6vw; top: 28vh;
+    background: radial-gradient(circle at 50% 50%, var(--brand-a18), transparent 70%);
+    animation: auroraDrift3 30s ease-in-out infinite;
+}
+@keyframes auroraDrift1 {
+    0%,100% { transform: translate3d(0,0,0) scale(1) }
+    50%     { transform: translate3d(7vw,-4vh,0) scale(1.12) }
+}
+@keyframes auroraDrift2 {
+    0%,100% { transform: translate3d(0,0,0) scale(1.05) }
+    50%     { transform: translate3d(-6vw,5vh,0) scale(.92) }
+}
+@keyframes auroraDrift3 {
+    0%,100% { transform: translate3d(0,0,0) scale(1) }
+    50%     { transform: translate3d(-4vw,-6vh,0) scale(1.15) }
+}
+/* Light theme — keep the aurora present but fainter so it doesn't muddy the
+   bright scrim. */
+[data-theme="light"] .esc-aurora { opacity: .5 }
+[data-theme="light"] .esc-aurora-blob { opacity: .35 }
+
+/* ── AMBIENT PARTICLES — tiny brand motes drifting slowly upward behind
+      the panel. Very low opacity; premium, calm, never distracting. ── */
+.esc-particles { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0 }
+.esc-particle {
+    position: absolute; bottom: -14px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--brand-300), transparent 72%);
+    opacity: 0;
+    filter: blur(.4px);
+    will-change: transform, opacity;
+    animation-name: floatUp;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+}
+@keyframes floatUp {
+    0%   { transform: translate3d(0, 0, 0); opacity: 0 }
+    12%  { opacity: .5 }
+    85%  { opacity: .4 }
+    100% { transform: translate3d(var(--drift, 0), -106vh, 0); opacity: 0 }
+}
+[data-theme="light"] .esc-particles { opacity: .55 }
+[data-theme="light"] .esc-particle { background: radial-gradient(circle, var(--brand-500), transparent 72%) }
+
+/* ── HEADER ENV — in-game clock + location, subtle mono readout. ── */
+.esc-env { display: inline-flex; align-items: center; gap: 14px; margin-right: 4px; min-width: 0; color: var(--text-3); font-size: 12px; font-weight: 600 }
+.esc-env-item { display: inline-flex; align-items: center; gap: 6px; min-width: 0 }
+.esc-env-item i { color: var(--brand-400); font-size: 11px }
+.esc-env-time { color: var(--text-2); letter-spacing: .02em }
+.esc-env-loc span:last-child { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+@media (max-width: 1180px) { .esc-env-loc { display: none } }
+@media (max-width: 980px)  { .esc-env { display: none } }
+
+/* ============================================================
+   ESC SHELL — the FULL-BLEED STAGE (was a centered window).
+   Still .esc-shell + [data-theme] so every app.js hook resolves.
+   A 3-row grid (header / stage / footer) that fills the screen.
+   No surface fill, no border, no shadow box — it's chrome ON the
+   world, layered above the scrims. Padding scales with the viewport.
+   ============================================================ */
+.esc-shell {
+    position: absolute; inset: 0;
+    z-index: 1;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    padding: clamp(18px, 3.2vh, 38px) clamp(24px, 4vw, 72px);
+    gap: clamp(12px, 2vh, 24px);
+    color: var(--text-1);
+}
+
+/* ─── HEADER BAND — clean bar on the world, hairline under it ─── */
+.esc-topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: var(--s-5);
+    padding: 0 0 clamp(12px, 1.8vh, 20px);
+    border-bottom: 1px solid var(--line-2);
+    animation: regionDown 420ms var(--ease-emph) both;
+}
+/* The brand area is a button now (click → HOME). Reset button chrome and
+   add a subtle hover so it reads as interactive without becoming a box. */
+.esc-topbar-left {
+    display: flex; align-items: center; gap: var(--s-3); min-width: 0;
+    background: none; border: 0;
+    padding: 6px 10px; margin: -6px -10px;          /* keep visual position; pad the hit area */
+    border-radius: var(--r-3);
+    cursor: pointer;
+    transition: background var(--dur-fast) var(--ease-base);
+    /* Wordmark/brand-mark drift a few px with the cursor (parallax). */
+    transform: translate3d(calc(var(--par-x, 0) * 4px), calc(var(--par-y, 0) * 3px), 0);
+    will-change: transform;
+}
+.esc-topbar-left:hover { background: rgba(255,255,255,.05) }
+.esc-topbar-left:hover .esc-wordmark { color: #fff }
+.esc-topbar-left:active { transform: translate3d(0,0,0) scale(.99) }
+.esc-brand-mark {
+    width: 40px; height: 40px; flex-shrink: 0;
+    border-radius: var(--r-3);
+    background: linear-gradient(160deg, var(--brand-400), var(--brand-600));
+    color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px;
+    box-shadow: 0 8px 22px var(--brand-a40), inset 0 1px 0 rgba(255,255,255,.25);
+    overflow: hidden;
+}
+/* When a brand logo image is set (Config.brand.logo) drop the gradient box
+   so transparent logos sit cleanly; the image fills the 40×40 mark. */
+.esc-brand-mark.has-logo { background: none; box-shadow: none; }
+.esc-brand-img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.esc-wordmark {
+    font-size: clamp(15px, 1.5vw, 19px); font-weight: 900;
+    letter-spacing: .08em; text-transform: uppercase; line-height: 1;
+    color: var(--text-1); white-space: nowrap;
+    text-shadow: 0 2px 12px rgba(0,0,0,.45);
+}
+.esc-wordmark .wm-accent { color: var(--brand-400) }
+
+/* Horizontal nav — text items with a brand underline + glow on active
+   (no pill-box). Sits centered on the header band. NO horizontal scroll:
+   the bar clips (overflow:hidden) and the gap/font shrink via clamp so the
+   ~7 items always fit the full-bleed header without a scrollbar. */
+.esc-nav {
+    display: flex; align-items: center; gap: clamp(2px, .5vw, 10px);
+    flex: 1; min-width: 0; justify-content: center;
+    overflow: hidden;
+    align-self: stretch;
+}
+.esc-nav-item {
+    position: relative;
+    display: inline-flex; align-items: center; gap: clamp(5px, .5vw, 8px);
+    padding: 6px clamp(3px, .35vw, 6px);
+    color: var(--text-2);
+    font-size: clamp(10.5px, .82vw, 13px); font-weight: 700;
+    letter-spacing: clamp(.04em, .12vw, .1em); text-transform: uppercase;
+    transition: color var(--dur-fast) var(--ease-base),
+                transform var(--dur-fast) var(--ease-base);
+    white-space: nowrap;
+    text-shadow: 0 1px 8px rgba(0,0,0,.4);
+}
+.esc-nav-item i { font-size: 12px; opacity: .8; transition: color var(--dur-fast) }
+.esc-nav-item::after {
+    content: ''; position: absolute;
+    left: 4px; right: 4px; bottom: -2px; height: 2px;
+    background: var(--brand-500); border-radius: 2px;
+    transform: scaleX(0); transform-origin: center;
+    opacity: 0;
+    transition: transform var(--dur-base) var(--ease-emph), opacity var(--dur-base);
+    box-shadow: 0 0 12px var(--brand-a40);
+}
+.esc-nav-item:hover { color: var(--text-1); transform: translateY(-1px) }
+.esc-nav-item:hover i { color: var(--brand-300) }
+.esc-nav-item:hover::after { transform: scaleX(.55); opacity: .5 }
+.esc-nav-item:active { transform: translateY(0) }
+.esc-nav-item.active { color: var(--text-1) }
+.esc-nav-item.active i { color: var(--brand-400); opacity: 1 }
+.esc-nav-item.active::after { transform: scaleX(1); opacity: 1 }
+
+.esc-topbar-right { display: flex; align-items: center; gap: var(--s-2); min-width: 0; justify-content: flex-end }
+.esc-theme-toggle {
+    width: 36px; height: 36px;
+    border: 1px solid var(--line-2);
+    background: rgba(255,255,255,.04);
+    color: var(--text-2);
+}
+.esc-theme-toggle:hover { border-color: var(--line-3); color: var(--text-1); background: rgba(255,255,255,.08) }
+.esc-theme-toggle:active { transform: scale(.94) }
+.esc-quit { letter-spacing: .06em; font-weight: 800 }
+.esc-quit:hover { box-shadow: 0 6px 18px var(--red-a) }
+.esc-quit:active { transform: scale(.98) }
+
+/* ─── STAGE: identity rail + main area ──────────────────
+       No panel chrome — two columns floating on the world. The rail
+       is narrower than the main area; the right edge stays open so
+       the blurred world reads through. ───────────────────────── */
+.esc-body {
+    display: grid;
+    grid-template-columns: clamp(280px, 24vw, 360px) minmax(0, 1fr);
+    gap: clamp(28px, 5vw, 88px);
+    min-height: 0;
+    overflow: hidden;
+}
+
+/* ─── LEFT IDENTITY RAIL — floats over the dark-left scrim. No box:
+       avatar + big name, subtle mono ids, info as hairline-separated
+       key→value LINES, socials pinned at the bottom. ───────────── */
+.esc-sidebar {
+    display: flex; flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+    animation: regionLeft 480ms 60ms var(--ease-emph) both;
+}
+.esc-profile {
+    display: flex; align-items: center; gap: var(--s-4);
+    padding-bottom: clamp(16px, 2.4vh, 26px);
+    border-bottom: 1px solid var(--line-2);
+    flex-shrink: 0;
+}
+.esc-avatar {
+    position: relative;
+    width: clamp(56px, 4.4vw, 72px); height: clamp(56px, 4.4vw, 72px); flex-shrink: 0;
+    border-radius: 50%;
+    background: radial-gradient(120% 120% at 30% 25%, var(--brand-400), var(--brand-600));
+    color: #fff; font-size: clamp(22px, 1.9vw, 28px);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 6px 16px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.16);
+    overflow: hidden;
+}
+/* Soft shine sweep across the avatar on open (one pass), then idle. */
+.esc-avatar::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.35) 48%, transparent 62%);
+    transform: translateX(-120%);
+    animation: avatarShine 1100ms 360ms var(--ease-emph) 1 both;
+    pointer-events: none;
+}
+@keyframes avatarShine { to { transform: translateX(120%) } }
+/* Character headshot fills the avatar circle (captured via screenshot-basic). */
+.esc-avatar.has-face { background: var(--surface-3); }
+.esc-avatar-img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
+.esc-profile-meta { min-width: 0; display: flex; flex-direction: column; gap: 7px }
+.esc-pname {
+    font-size: clamp(20px, 1.9vw, 28px); font-weight: 800;
+    letter-spacing: -.015em; line-height: 1.05; color: var(--text-1);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    text-shadow: 0 2px 14px rgba(0,0,0,.5);
+}
+/* ID / CID — premium chips. ID is a brand-tinted pill ("ID #1"); CID is a
+   neutral mono pill that TRUNCATES with ellipsis (max-width) and exposes its
+   full value via the title attr (set in app.js). Chips wrap if both are wide. */
+.esc-pids { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; max-width: 100% }
+/* inline-block (not flex) so text-overflow:ellipsis actually applies to the
+   chip's text — flex containers don't ellipsis a bare text node reliably.
+   line-height does the vertical centering; no fixed height needed. */
+.esc-chip {
+    display: inline-block;
+    padding: 0 9px;
+    border-radius: 999px;
+    font-size: 10.5px; font-weight: 700; letter-spacing: .06em;
+    line-height: 21px; white-space: nowrap;
+    border: 1px solid transparent;
+    vertical-align: top;
+}
+.esc-chip-id {
+    background: var(--brand-a12); color: var(--brand-300);
+    border-color: var(--brand-a25);
+    flex-shrink: 0;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.06);
+}
+.esc-chip-cid {
+    background: rgba(255,255,255,.05); color: var(--text-3);
+    border-color: var(--line-2);
+    max-width: 100%;
+    padding-right: 4px;                             /* room for the inner copy button */
+    display: inline-flex; align-items: center; gap: 5px;
+    overflow: hidden;
+    cursor: help;                                   /* signals the title tooltip */
+    transition: color var(--dur-fast), border-color var(--dur-fast), background var(--dur-fast);
+}
+.esc-chip-cid:hover { color: var(--text-2); border-color: var(--line-3); background: rgba(255,255,255,.07) }
+/* Truncating CID text — the copy button sits to its right, inside the chip. */
+.esc-cid-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0 }
+/* CID COPY — a small icon-button beside the CID chip. Copies the FULL cid
+   (the chip only shows a truncated value). It sits in the .esc-pids flow and
+   hides together with the chips under the charId gate (JS sets display:none
+   on .esc-pids). Brief .copied state recolours it to the success green. */
+.esc-cid-copy {
+    flex-shrink: 0;
+    width: 16px; height: 16px;
+    display: inline-flex; align-items: center; justify-content: center;
+    border-radius: var(--r-1);
+    background: transparent;
+    border: 0;
+    color: var(--text-4);
+    font-size: 9.5px; line-height: 1;
+    transition: color var(--dur-fast) var(--ease-base),
+                background var(--dur-fast) var(--ease-base),
+                transform var(--dur-fast) var(--ease-emph);
+}
+.esc-cid-copy:hover { color: var(--brand-300); background: var(--brand-a12) }
+.esc-cid-copy:active { transform: scale(.88) }
+.esc-cid-copy.copied { color: var(--green); background: transparent }
+.esc-ptag { font-size: var(--fs-xs); color: var(--text-3); line-height: 1.4 }
+
+/* Info LINES — key→value, separated by hairlines (no boxed rows).
+   Scrolls internally if it ever overflows; spacer pins socials low. */
+.esc-info-rows {
+    display: flex; flex-direction: column;
+    padding: clamp(8px, 1.4vh, 16px) 0;
+    overflow-y: auto; overflow-x: hidden;
+    min-height: 0;
+    flex: 0 1 auto;
+}
+.esc-info-row {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: var(--s-3);
+    padding: clamp(9px, 1.4vh, 14px) 10px;
+    margin: 0 -10px;                                 /* full-bleed hover within the rail */
+    border-radius: var(--r-2);
+    position: relative;
+    transition: background var(--dur-fast) var(--ease-base);
+}
+/* Hairline between rows, drawn as a pseudo so the row-hover background can sit
+   flush over it without a visible gap. */
+.esc-info-row + .esc-info-row::before {
+    content: ''; position: absolute; left: 10px; right: 10px; top: 0;
+    height: 1px; background: var(--line-2);
+}
+.esc-info-row:hover { background: rgba(255,255,255,.04) }
+.esc-info-row:hover .esc-ir-left { color: var(--text-2) }
+.esc-ir-left {
+    display: inline-flex; align-items: center; gap: 11px;
+    color: var(--text-3); font-size: 10.5px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: .1em;
+    transition: color var(--dur-fast);
+}
+.esc-ir-left i { width: 16px; text-align: center; color: var(--brand-400); font-size: 12px }
+.esc-ir-val {
+    font-weight: 700; font-size: var(--fs-md); color: var(--text-1);
+    text-align: right; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    letter-spacing: -.005em;
+}
+.esc-ir-val.money { color: var(--green); font-family: 'JetBrains Mono'; font-weight: 700; font-variant-numeric: tabular-nums; font-size: var(--fs-base); letter-spacing: 0 }
+.esc-ir-val.mono { font-family: 'JetBrains Mono'; font-variant-numeric: tabular-nums; font-size: var(--fs-base); letter-spacing: 0 }
+
+/* Flex spacer — eats leftover height so socials sit at the bottom. */
+.esc-sidebar-spacer { flex: 1 1 auto; min-height: var(--s-3) }
+
+/* Socials — minimal icon buttons pinned to the bottom of the rail. */
+.esc-socials {
+    flex-shrink: 0;
+    padding-top: clamp(14px, 2vh, 22px);
+    border-top: 1px solid var(--line-2);
+}
+.esc-socials-head { display: flex; flex-direction: column; gap: 3px; margin-bottom: var(--s-3) }
+.esc-socials-title { font-size: 10.5px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--text-3) }
+.esc-socials-desc { font-size: var(--fs-xs); color: var(--text-4) }
+/* Socials rail — minimal icon buttons that WRAP cleanly to multiple rows
+   no matter how many are configured (5, 8, 12…), so the rail never breaks. */
+.esc-socials-row { display: flex; flex-wrap: wrap; gap: 8px }
+.esc-social-btn {
+    width: 38px; height: 38px;
+    flex: 0 0 auto;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: rgba(255,255,255,.05); border: 1px solid var(--line-2);
+    border-radius: var(--r-3);
+    color: var(--text-2);
+    position: relative; overflow: hidden;
+    transition: background var(--dur-base) var(--ease-base),
+                border-color var(--dur-base) var(--ease-base),
+                color var(--dur-base) var(--ease-base),
+                transform var(--dur-base) var(--ease-emph);
+}
+/* The injected social buttons carry a <span> label (from app.js).
+   In the icon-button rail we keep the markup but hide the text so the
+   look stays minimal — the label still serves screen readers/title. */
+.esc-social-btn span { display: none }
+.esc-social-btn i { font-size: 15px; color: var(--text-2); transition: color var(--dur-base); position: relative; z-index: 1 }
+/* Brand wash that fills on hover (no layout shift). */
+.esc-social-btn::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(120% 120% at 50% 120%, var(--brand-a25), transparent 70%);
+    opacity: 0; transition: opacity var(--dur-base);
+}
+.esc-social-btn:hover { border-color: var(--brand-500); color: var(--text-1); transform: translateY(-2px) }
+.esc-social-btn:hover::before { opacity: 1 }
+.esc-social-btn:hover i { color: var(--brand-300) }
+.esc-social-btn:active { transform: translateY(0) }
+
+/* ─── MAIN AREA — immersive content over the world ─────── */
+.esc-main { min-height: 0; min-width: 0; overflow: hidden; display: flex; flex-direction: column;
+    animation: regionUp 520ms 120ms var(--ease-emph) both; }
+/* Every view is a flex column that fills the main area exactly. The
+   panel views cross-fade/slide in when nav switches (mainSwap). */
+.esc-view {
+    flex: 1; min-height: 0; min-width: 0;
+    display: flex; flex-direction: column;
+    gap: clamp(18px, 2.6vh, 32px);
+    /* Small top breathing room so a tile's hover-lift (translateY) is never
+       clipped by .esc-body's overflow:hidden — otherwise the top edge/border
+       of MAP / GAME SETTINGS disappears on hover. */
+    padding-top: 6px;
+    animation: mainSwap 300ms var(--ease-emph) both;
+}
+
+/* ─── HOME HERO — personalised welcome banner at the top. ───── */
+.esc-hero {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: var(--s-4); flex-shrink: 0;
+    padding-bottom: clamp(2px, .6vh, 8px);
+}
+.esc-hero-text { display: flex; flex-direction: column; gap: 2px; min-width: 0 }
+.esc-hero-greet {
+    font-size: var(--fs-sm); font-weight: 700; color: var(--text-3);
+    text-transform: uppercase; letter-spacing: .14em;
+}
+.esc-hero-name {
+    font-size: clamp(22px, 2.1vw, 32px); font-weight: 900; letter-spacing: -.02em;
+    line-height: 1.04; color: var(--text-1);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    text-shadow: 0 2px 16px rgba(0,0,0,.5);
+}
+.esc-hero-sub { font-size: var(--fs-sm); color: var(--text-2); font-weight: 600 }
+
+/* ─── PAGES CAROUSEL — auto-rotating page summaries (pauses on hover).
+       One slide visible at a time; the track slides sideways. Each slide
+       has a "See more" that opens the full page. ─────────────────────── */
+.esc-pcar { flex-shrink: 0; display: flex; flex-direction: column; gap: var(--s-3) }
+.esc-pcar-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3) }
+.esc-pcar-head h3 {
+    font-size: var(--fs-md); font-weight: 800; letter-spacing: .12em;
+    text-transform: uppercase; color: var(--text-2);
+}
+.esc-pcar-dots { display: inline-flex; align-items: center; gap: 6px }
+.esc-pcar-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--line-4); padding: 0;
+    transition: background var(--dur-base) var(--ease-base), width var(--dur-base) var(--ease-emph);
+}
+.esc-pcar-dot.active { background: var(--brand-400); width: 18px; border-radius: 4px }
+.esc-pcar-viewport { overflow: hidden; border-radius: var(--r-5) }
+.esc-pcar-track { display: flex; transition: transform var(--dur-slow) var(--ease-emph); will-change: transform }
+.esc-pcar-slide { flex: 0 0 100%; min-width: 0 }
+.esc-pcar-card {
+    display: flex; align-items: center; gap: var(--s-4); min-width: 0;
+    padding: clamp(14px, 1.5vw, 20px) clamp(16px, 1.6vw, 22px);
+    background: linear-gradient(160deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+    border: 1px solid var(--line-3); border-radius: var(--r-5);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.05);
+}
+.esc-pcar-ic {
+    width: 46px; height: 46px; flex-shrink: 0;
+    border-radius: var(--r-4);
+    background: var(--brand-a12); color: var(--brand-300);
+    border: 1px solid var(--brand-a25);
+    display: flex; align-items: center; justify-content: center; font-size: 19px;
+}
+.esc-pcar-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px }
+.esc-pcar-title {
+    font-size: var(--fs-md); font-weight: 800; letter-spacing: -.01em; color: var(--text-1);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.esc-pcar-text {
+    font-size: var(--fs-sm); color: var(--text-2); line-height: 1.5;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.esc-pcar-more { flex-shrink: 0; align-self: center }
+[data-theme="light"] .esc-pcar-card { background: linear-gradient(160deg, rgba(28,32,52,.045), rgba(28,32,52,.015)) }
+@media (max-width: 1100px) { .esc-pcar-text { -webkit-line-clamp: 1 } }
+
+/* ─── HOME — console-style tiles (auto) + NEWS (flex:1, scrolls) +
+       admin bar (auto). Fills the whole main area. ─────────────── */
+.esc-launch-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(16px, 1.6vw, 26px); flex-shrink: 0 }
+/* When PROJECT NEWS is disabled there is no flex:1 child to fill the Home
+   area, so we let the tile grid grow and stretch the tiles to occupy the
+   full height — two tall tiles instead of a blank lower region. */
+.esc-view[data-view="home"].news-off .esc-launch-grid {
+    flex: 1 1 auto; min-height: 0;
+    grid-auto-rows: minmax(0, 1fr);
+}
+.esc-view[data-view="home"].news-off .esc-launch-card { height: 100% }
+
+/* Tiles: soft translucent gradient panels (NOT hard-bordered boxes),
+   hairline edge, console-menu hover lift + glow.
+   overflow:hidden is needed for the rounded corners + the ::after glow
+   wash. The icon's bottom border/shadow used to clip against that because
+   the row was centered with only the cross-axis to spare; we now guarantee
+   the content always fits the box (min-height = icon + both paddings) and
+   the icon can never be cross-axis-squashed (align-self:center + its own
+   min-height), so the icon renders fully on EVERY state. */
+.esc-launch-card {
+    position: relative; overflow: hidden;
+    display: flex; align-items: center; gap: clamp(14px, 1.4vw, 22px);
+    padding: clamp(18px, 2vw, 28px) clamp(20px, 2.2vw, 30px);
+    min-height: calc(clamp(52px, 4vw, 64px) + 2 * clamp(18px, 2vw, 28px));
+    background:
+        linear-gradient(160deg, rgba(255,255,255,.085), rgba(255,255,255,.03) 60%, rgba(255,255,255,.015));
+    border: 1px solid var(--line-3);
+    border-radius: var(--r-5);
+    text-align: left;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.05);
+    transition: transform var(--dur-base) var(--ease-base),
+                border-color var(--dur-base) var(--ease-base),
+                box-shadow var(--dur-base) var(--ease-base),
+                background var(--dur-base) var(--ease-base);
+}
+.esc-launch-card::after {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(120% 130% at 100% 0%, var(--brand-a18), transparent 62%);
+    opacity: 0; transition: opacity var(--dur-base);
+    pointer-events: none;
+}
+/* Cursor-follow spotlight — a soft brand glow that tracks the mouse over the
+   tile (--mx/--my set by app.js). Clipped by the card's overflow:hidden. */
+.esc-launch-card::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), var(--brand-a18), transparent 55%);
+    opacity: 0; transition: opacity var(--dur-base);
+    pointer-events: none;
+}
+.esc-launch-card:hover::before { opacity: 1 }
+.esc-launch-card:hover {
+    border-color: var(--brand-400);
+    transform: translateY(-3px);
+    box-shadow: 0 18px 38px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.12);
+    background: linear-gradient(160deg, rgba(255,255,255,.13), rgba(255,255,255,.05) 60%, rgba(255,255,255,.022));
+}
+.esc-launch-card:hover::after { opacity: 1 }
+.esc-launch-card:hover .esc-launch-ic {
+    border-color: var(--brand-400); color: var(--brand-200);
+    background: var(--brand-a25);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 6px 16px var(--brand-a25);
+}
+.esc-launch-card:active { transform: translateY(-1px) scale(.995) }
+.esc-launch-ic {
+    width: clamp(52px, 4vw, 64px); height: clamp(52px, 4vw, 64px);
+    flex: 0 0 auto; align-self: center;
+    min-height: clamp(52px, 4vw, 64px);             /* never cross-axis squashed */
+    border-radius: var(--r-4);
+    background: var(--brand-a18); color: var(--brand-300);
+    border: 1px solid var(--brand-a25);
+    display: flex; align-items: center; justify-content: center;
+    font-size: clamp(22px, 1.8vw, 27px);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.08);
+    transition: background var(--dur-base) var(--ease-base),
+                border-color var(--dur-base) var(--ease-base),
+                color var(--dur-base) var(--ease-base),
+                box-shadow var(--dur-base) var(--ease-base);
+}
+.esc-launch-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px }
+.esc-launch-body strong {
+    font-size: clamp(15px, 1.3vw, 19px); font-weight: 800;
+    letter-spacing: .02em; text-transform: uppercase; color: var(--text-1);
+}
+.esc-launch-body small { font-size: var(--fs-sm); color: var(--text-3); line-height: 1.45; overflow: hidden; text-overflow: ellipsis }
+.esc-launch-go {
+    flex-shrink: 0; color: var(--text-3); font-size: 16px;
+    transition: transform var(--dur-base) var(--ease-emph), color var(--dur-base);
+}
+.esc-launch-card:hover .esc-launch-go { color: var(--brand-300); transform: translateX(5px) }
+
+/* ─── PROJECT NEWS — elegant overlaid editorial section (no box).
+       Header is fixed, the body scrolls. Composed to fill. ────── */
+.esc-news {
+    flex: 1; min-height: 0; min-width: 0;
+    display: flex; flex-direction: column;
+    gap: 0; padding: 0;
+    overflow: hidden;
+}
+.esc-news .section-head {
+    margin: 0;
+    padding: 0 0 clamp(12px, 1.6vh, 18px);
+    border-bottom: 1px solid var(--line-2);
+    flex-shrink: 0;
+}
+.esc-news .section-head h3 {
+    font-size: clamp(13px, 1vw, 15px); font-weight: 800;
+    letter-spacing: .14em; text-transform: uppercase; color: var(--text-2);
+}
+.esc-news-ctl { display: flex; align-items: center; gap: 6px }
+.esc-news-count { font-size: var(--fs-sm); color: var(--text-3); min-width: 36px; text-align: center }
+.esc-news-add { color: var(--brand-400) }
+.esc-news-add:hover { background: var(--brand-a12) }
+.esc-news-stage {
+    flex: 1; min-height: 0; min-width: 0; overflow-y: auto; overflow-x: hidden;
+    display: flex; flex-direction: column; gap: var(--s-4);
+    padding: clamp(16px, 2.2vh, 26px) 0 var(--s-2);
+}
+.esc-news-card { animation: fadeIn 260ms var(--ease-base) both; display: flex; flex-direction: column; gap: var(--s-4) }
+.esc-news-top { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s-3); min-width: 0 }
+.esc-news-headline { display: flex; flex-direction: column; gap: 8px; min-width: 0 }
+.esc-news-title {
+    font-size: clamp(24px, 2.6vw, 40px); font-weight: 800; letter-spacing: -.02em;
+    color: var(--text-1); line-height: 1.05;
+    text-shadow: 0 2px 16px rgba(0,0,0,.45);
+    overflow-wrap: anywhere; min-width: 0;
+}
+.esc-news-date {
+    display: inline-flex; align-items: center; gap: 7px;
+    font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--brand-400);
+}
+.esc-news-admin-ctl { display: flex; gap: 4px }
+.esc-news-img {
+    width: 100%; max-height: clamp(180px, 30vh, 280px); object-fit: cover;
+    border-radius: var(--r-5); border: 1px solid var(--line-2);
+}
+.esc-news-body { color: var(--text-2); line-height: 1.7; font-size: var(--fs-md); max-width: 70ch; overflow-wrap: anywhere }
+.esc-news-gps { align-self: flex-start }
+.esc-empty {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: var(--s-3);
+    color: var(--text-3); text-align: center;
+    margin: auto; padding: var(--s-10) var(--s-8);
+    max-width: 44ch;
+    font-size: var(--fs-sm); font-style: italic; line-height: 1.6;
+    animation: scaleIn 360ms var(--ease-emph) both;
+}
+/* A soft decorative icon mark before empty-state copy — seated in a faint
+   ringed disc so the empty state reads as intentional, not just missing copy. */
+.esc-empty::before {
+    content: '\f0eb';                                 /* fa lightbulb */
+    font-family: 'Font Awesome 6 Free'; font-weight: 400;
+    font-size: 22px; font-style: normal;
+    color: var(--brand-300); opacity: .85;
+    width: 54px; height: 54px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 50%;
+    background: var(--brand-a08);
+    border: 1px solid var(--brand-a18);
+    margin-bottom: var(--s-1);
+}
+
+/* NOTE: the old HOME admin-bar (#esc-admin-bar / .esc-admin-hint) was removed —
+   the ADMIN MODE toggle now lives in a floating FAB (.esc-admin-fab, styled
+   near the footer section below) pinned to the overlay's bottom-right so it's
+   reachable on every view. */
+
+/* Admin-only chrome hidden until admin mode is on */
+.admin-only { display: none !important }
+.esc-shell.admin-on .admin-only:not([hidden]) { display: inline-flex !important }
+.esc-shell.admin-on .esc-news-admin-ctl.admin-only { display: flex !important }
+
+/* ============================================================
+   PANEL VIEWS (RULES / PAGES / KEYBINDS / UI SETTINGS)
+   Each is .esc-view.esc-panel: a fixed head + a scroll region that
+   fills the rest (flex:1; min-height:0). No blank lower half.
+   ============================================================ */
+.esc-panel { gap: 0 }
+.esc-panel-head {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    gap: var(--s-3);
+    padding: 0 0 clamp(14px, 2vh, 22px);
+    border-bottom: 1px solid var(--line-2);
+    flex-shrink: 0;
+}
+.esc-panel-eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 11px; text-transform: uppercase; letter-spacing: .26em;
+    color: var(--brand-400); font-weight: 800;
+}
+.esc-panel-title {
+    font-size: clamp(26px, 2.6vw, 40px); font-weight: 800;
+    letter-spacing: -.02em; margin-top: 8px;
+    text-shadow: 0 2px 16px rgba(0,0,0,.45);
+}
+.esc-panel-actions { display: flex; align-items: center; gap: 8px }
+
+/* Scrollable body — fills all remaining height. Used for RULES /
+   KEYBINDS / UI SETTINGS (the simple stacked panels). */
+.esc-panel-body {
+    flex: 1; min-height: 0; min-width: 0; overflow-y: auto; overflow-x: hidden;
+    display: flex; flex-direction: column; gap: var(--s-3);
+    padding: clamp(16px, 2.2vh, 26px) 2px var(--s-2);
+}
+
+/* ── RULES — translucent surfaces over the world, not solid cards ── */
+.esc-rule {
+    background: linear-gradient(135deg, rgba(255,255,255,.05), rgba(255,255,255,.015));
+    border: 1px solid var(--line-2);
+    border-radius: var(--r-4);
+    overflow: hidden;
+    transition: border-color var(--dur-fast) var(--ease-base),
+                background var(--dur-fast) var(--ease-base);
+    flex-shrink: 0;
+}
+.esc-rule:hover { border-color: var(--line-3); background: linear-gradient(135deg, rgba(255,255,255,.07), rgba(255,255,255,.022)) }
+.esc-rule.open { border-color: var(--brand-a25) }
+.esc-rule.dragging { opacity: .5; border-style: dashed; border-color: var(--brand-500) }
+.esc-rule.drag-over { border-color: var(--brand-500); box-shadow: 0 0 0 2px var(--brand-a18) }
+.esc-rule-head {
+    display: flex; align-items: center; gap: var(--s-3);
+    padding: var(--s-4);
+    cursor: pointer;
+}
+.esc-rule-grip {
+    color: var(--text-4); cursor: grab; font-size: 13px;
+    width: 18px; text-align: center;
+}
+.esc-rule-grip:active { cursor: grabbing }
+.esc-rule-num {
+    width: 28px; height: 28px; flex-shrink: 0;
+    border-radius: var(--r-2);
+    background: var(--brand-a12); color: var(--brand-300);
+    border: 1px solid var(--brand-a25);
+    display: inline-flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: var(--fs-sm); font-family: 'JetBrains Mono';
+}
+.esc-rule-title { flex: 1; font-size: var(--fs-md); font-weight: 700; color: var(--text-1) }
+.esc-rule-chev { color: var(--text-3); transition: transform var(--dur-fast) }
+.esc-rule.open .esc-rule-chev { transform: rotate(90deg) }
+.esc-rule-content {
+    padding: 0 var(--s-4) var(--s-4) calc(var(--s-4) + 40px);
+    display: none;
+    flex-direction: column; gap: var(--s-3);
+}
+.esc-rule.open .esc-rule-content { display: flex }
+.esc-rich { color: var(--text-2); line-height: 1.65; font-size: var(--fs-base); overflow-wrap: anywhere; min-width: 0 }
+.esc-rich p { margin: 0 0 8px } .esc-rich p:last-child { margin-bottom: 0 }
+.esc-rich h3 { font-size: var(--fs-md); color: var(--text-1); margin: 6px 0 4px }
+.esc-rich h4 { font-size: var(--fs-base); color: var(--text-1); margin: 4px 0 }
+.esc-rich ul, .esc-rich ol { margin: 4px 0 8px 20px }
+.esc-rich li { margin: 3px 0 }
+.esc-rich a { color: var(--brand-300); text-decoration: underline; cursor: pointer }
+.esc-rich img { max-width: 100%; border-radius: var(--r-3); border: 1px solid var(--line-2); margin: 6px 0; display: block }
+
+/* Subpoints */
+.esc-sub {
+    background: var(--surface-3);
+    border: 1px solid var(--line-2);
+    border-radius: var(--r-3);
+    padding: var(--s-3) var(--s-4);
+}
+.esc-sub.drag-over { border-color: var(--brand-500); box-shadow: 0 0 0 2px var(--brand-a18) }
+.esc-sub-head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px }
+.esc-sub-grip { color: var(--text-4); cursor: grab; font-size: 11px }
+.esc-sub-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--brand-400); flex-shrink: 0 }
+.esc-sub-title { flex: 1; font-weight: 700; font-size: var(--fs-sm); color: var(--text-1) }
+.esc-row-actions { display: flex; gap: 4px; opacity: 0; transition: opacity var(--dur-fast) }
+.esc-rule-head:hover .esc-row-actions,
+.esc-sub-head:hover .esc-row-actions,
+.esc-shell.admin-on .esc-row-actions { opacity: 1 }
+.esc-mini-btn {
+    width: 26px; height: 26px;
+    display: inline-flex; align-items: center; justify-content: center;
+    border-radius: var(--r-1); color: var(--text-3);
+    background: var(--surface-2); border: 1px solid var(--line-2);
+    font-size: 11px; transition: all var(--dur-fast);
+}
+.esc-mini-btn:hover { color: var(--text-1); border-color: var(--line-3) }
+.esc-mini-btn.danger:hover { color: var(--red); border-color: var(--red); background: var(--red-a) }
+.esc-mini-btn.add:hover { color: var(--brand-300); border-color: var(--brand-500); background: var(--brand-a12) }
+
+/* Editable title input (admin) */
+.esc-edit-title {
+    flex: 1;
+    background: var(--surface-3); border: 1px solid var(--line-2);
+    border-radius: var(--r-2); padding: 7px 10px;
+    color: var(--text-1); font-weight: 700; font-size: var(--fs-md);
+}
+.esc-edit-title.sm { font-size: var(--fs-sm) }
+.esc-edit-title:focus { border-color: var(--brand-500); box-shadow: 0 0 0 2px var(--brand-a18) }
+
+/* ── Rich-text editor (contenteditable + toolbar) ─────── */
+.esc-editor { display: flex; flex-direction: column; gap: 8px }
+.esc-toolbar {
+    display: flex; flex-wrap: wrap; gap: 4px;
+    padding: 6px;
+    background: var(--surface-3);
+    border: 1px solid var(--line-2);
+    border-radius: var(--r-2) var(--r-2) 0 0;
+    border-bottom: 0;
+}
+.esc-tool {
+    width: 30px; height: 30px;
+    display: inline-flex; align-items: center; justify-content: center;
+    border-radius: var(--r-1); color: var(--text-2);
+    border: 1px solid transparent; font-size: 12px;
+    transition: all var(--dur-fast);
+}
+.esc-tool:hover { background: var(--surface-4); color: var(--text-1) }
+.esc-tool.active { background: var(--brand-a12); color: var(--brand-300); border-color: var(--brand-a25) }
+.esc-tool-sep { width: 1px; align-self: stretch; background: var(--line-2); margin: 2px 4px }
+.esc-ce {
+    min-height: 96px; max-height: 240px; overflow-y: auto; overflow-x: hidden;
+    background: var(--surface-3);
+    border: 1px solid var(--line-2);
+    border-radius: 0 0 var(--r-2) var(--r-2);
+    padding: 12px 14px;
+    color: var(--text-1); line-height: 1.6; font-size: var(--fs-base);
+    user-select: text; overflow-wrap: anywhere;
+}
+.esc-ce:focus { border-color: var(--brand-500); box-shadow: 0 0 0 2px var(--brand-a18) }
+.esc-ce:empty::before { content: attr(data-ph); color: var(--text-4) }
+.esc-ce p { margin: 0 0 8px } .esc-ce ul, .esc-ce ol { margin: 4px 0 8px 20px }
+.esc-ce a { color: var(--brand-300); text-decoration: underline }
+.esc-ce img { max-width: 100%; border-radius: var(--r-3); margin: 6px 0 }
+
+/* ── PAGES — list + detail two-column layout that fills the area.
+       The list is a hairline-separated index; the detail is a soft
+       translucent reading surface — not a hard bordered box. ────── */
+.esc-pages-layout {
+    flex: 1; min-height: 0;
+    display: grid; grid-template-columns: clamp(220px, 20vw, 300px) minmax(0, 1fr);
+    gap: clamp(24px, 3vw, 48px);
+    overflow: hidden;
+    padding-top: clamp(16px, 2.2vh, 26px);
+}
+.esc-pages-list {
+    display: flex; flex-direction: column; gap: 2px;
+    overflow-y: auto; overflow-x: hidden; min-height: 0; min-width: 0;
+    padding-right: 4px;
+}
+.esc-page-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 12px;
+    background: transparent;
+    border: 0; border-left: 2px solid transparent;
+    border-radius: var(--r-2);
+    text-align: left;
+    transition: all var(--dur-fast);
+    flex-shrink: 0;
+}
+.esc-page-item i { width: 18px; text-align: center; color: var(--brand-400); font-size: 14px }
+.esc-page-item span { flex: 1; font-size: var(--fs-md); font-weight: 600; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.esc-page-item:hover { background: rgba(255,255,255,.05); border-left-color: var(--line-3) }
+.esc-page-item.active { background: var(--brand-a12); border-left-color: var(--brand-500) }
+.esc-page-item.active:hover { border-left-color: var(--brand-400) }
+.esc-page-item.active span { color: var(--text-1) }
+.esc-page-item.active i { color: var(--brand-300) }
+.esc-page-item .esc-row-actions { opacity: 0 }
+.esc-page-item:hover .esc-row-actions { opacity: 1 }
+
+.esc-pages-detail {
+    overflow-y: auto; overflow-x: hidden; min-height: 0; min-width: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,.05), rgba(255,255,255,.015));
+    border: 1px solid var(--line-2);
+    border-radius: var(--r-5);
+    padding: clamp(20px, 2.4vw, 32px);
+    display: flex; flex-direction: column; gap: var(--s-4);
+    overflow-wrap: anywhere;
+}
+.esc-page-head { display: flex; align-items: center; gap: var(--s-4); padding-bottom: var(--s-4); border-bottom: 1px solid var(--line-2); flex-shrink: 0 }
+.esc-page-icon {
+    width: 44px; height: 44px; flex-shrink: 0;
+    border-radius: var(--r-3);
+    background: var(--brand-a12); color: var(--brand-400);
+    border: 1px solid var(--brand-a25);
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 18px;
+}
+.esc-page-icon.editable { cursor: pointer }
+.esc-page-icon.editable:hover { background: var(--brand-a25) }
+.esc-page-h { flex: 1; font-size: var(--fs-xl); font-weight: 800; letter-spacing: -.01em; color: var(--text-1) }
+
+/* ── KEYBINDS — hairline-separated lines, not bordered rows ────── */
+.esc-keys-group { display: flex; flex-direction: column; gap: 0; flex-shrink: 0; margin-bottom: var(--s-4) }
+.esc-keys-cat {
+    font-size: 10px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase;
+    color: var(--brand-400); padding: var(--s-3) 2px 6px;
+}
+.esc-key-row {
+    display: flex; align-items: center; gap: var(--s-3);
+    padding: clamp(10px, 1.5vh, 14px) 4px;
+    border-bottom: 1px solid var(--line-2);
+    transition: background var(--dur-fast);
+}
+.esc-key-row:hover { background: rgba(255,255,255,.04) }
+.esc-key-label { flex: 1; font-size: var(--fs-md); font-weight: 600; color: var(--text-1) }
+.esc-key-cat-tag {
+    font-size: 9.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+    color: var(--text-3); padding: 3px 8px;
+    background: var(--surface-3); border: 1px solid var(--line-2);
+    border-radius: 999px;
+}
+.esc-key-chip {
+    min-width: 48px; text-align: center;
+    font-family: 'JetBrains Mono'; font-weight: 700; font-size: var(--fs-sm);
+    padding: 6px 12px;
+    background: linear-gradient(180deg, var(--surface-4), var(--surface-3));
+    border: 1px solid var(--line-3); border-top-color: var(--line-4);
+    border-radius: var(--r-2); color: var(--text-1);
+    box-shadow: 0 2px 0 var(--line-2), inset 0 1px 0 rgba(255,255,255,.08);
+    transition: all var(--dur-fast) var(--ease-base);
+}
+.esc-shell.admin-on .esc-key-chip { cursor: pointer }
+.esc-shell.admin-on .esc-key-chip:hover { border-color: var(--brand-500); color: var(--brand-300) }
+.esc-key-chip.capturing {
+    border-color: var(--brand-500); color: var(--brand-300);
+    background: var(--brand-a12);
+    animation: shake .4s infinite alternate;
+}
+.esc-key-edit-label {
+    flex: 1;
+    background: var(--surface-3); border: 1px solid var(--line-2);
+    border-radius: var(--r-2); padding: 7px 10px;
+    color: var(--text-1); font-size: var(--fs-base);
+}
+.esc-key-edit-label:focus { border-color: var(--brand-500); box-shadow: 0 0 0 2px var(--brand-a18) }
+.esc-key-cat-input {
+    width: 120px;
+    background: var(--surface-3); border: 1px solid var(--line-2);
+    border-radius: var(--r-2); padding: 7px 10px;
+    color: var(--text-2); font-size: var(--fs-sm);
+}
+/* Row currently awaiting a key (admin assign flow) — its chip pulses. */
+.esc-key-row.selecting { background: var(--brand-a08); border-radius: var(--r-2) }
+.esc-key-row.selecting .esc-key-chip { border-color: var(--brand-500); color: var(--brand-300); background: var(--brand-a12) }
+
+/* ════════════════════════════════════════════════════════════
+   3D KEYBOARD PICKER — a tactile, perspective-tilted peripheral.
+   Lives BELOW the (scrolling) keybind list inside the KEYBINDS
+   panel; it never scrolls and shrinks to fit via clamp()/transform.
+   Depth comes from layered box-shadows + a pseudo side wall on each
+   keycap — NO backdrop-filter (CEF). Accent = brand for highlights.
+   ──────────────────────────────────────────────────────────── */
+/* The panel becomes: head (fixed) → list (scroll, flex:1) → keyboard
+   (fixed). The body keeps flex:1 so the list owns the slack; the deck
+   sits under it and shrinks but never overflows the view. */
+.esc-keys-layout { flex: 1 1 auto; min-height: 0 }
+
+.esc-kbd-wrap {
+    flex-shrink: 0;
+    margin-top: clamp(8px, 1.4vh, 16px);
+    padding-top: clamp(10px, 1.6vh, 18px);
+    border-top: 1px solid var(--line-2);
+    display: flex; flex-direction: column; align-items: center;
+    gap: clamp(6px, 1vh, 12px);
+    /* A self-contained scale knob: shrink the whole peripheral on short
+       viewports so it always fits without clipping. */
+    --kbd-u: clamp(26px, 3.0vw, 40px);   /* base 1-unit keycap size */
+    animation: regionUp 520ms 120ms var(--ease-emph) both;
+}
+.esc-kbd-status {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: var(--fs-xs); color: var(--text-3);
+    letter-spacing: .02em;
+}
+.esc-kbd-status i { color: var(--brand-400) }
+.esc-kbd-wrap.selecting .esc-kbd-status { color: var(--brand-300) }
+.esc-kbd-wrap.selecting .esc-kbd-status i { color: var(--brand-400) }
+
+/* The 3D scene: perspective + a slight forward tilt on the deck. The wide
+   deck must never produce a horizontal scrollbar — clip it (overflow:hidden)
+   and let the keyboard scale to fit via the --kbd-u clamp instead. */
+.esc-kbd-scene {
+    perspective: 1100px;
+    width: 100%; min-width: 0;
+    display: flex; justify-content: center;
+    max-height: clamp(150px, 30vh, 320px);
+    overflow: hidden;
+}
+.esc-kbd-deck {
+    position: relative;
+    display: flex; align-items: flex-start;
+    gap: calc(var(--kbd-u) * .55);
+    padding: calc(var(--kbd-u) * .5) calc(var(--kbd-u) * .55);
+    border-radius: calc(var(--kbd-u) * .42);
+    /* Anodised aluminium deck — a cool metallic ramp + a thin top bezel
+       light + a recessed inner well so the caps read as seated INTO it. */
+    background:
+        linear-gradient(180deg, var(--surface-4) 0%, var(--surface-2) 46%, var(--surface-1) 78%, var(--surface-0) 100%);
+    border: 1px solid var(--line-3);
+    box-shadow:
+        0 calc(var(--kbd-u) * .6) calc(var(--kbd-u) * 1.05) rgba(0,0,0,.55),
+        0 2px 0 rgba(255,255,255,.04),
+        inset 0 1px 0 rgba(255,255,255,.08),
+        inset 0 calc(var(--kbd-u) * -.16) calc(var(--kbd-u) * .22) rgba(0,0,0,.5);
+    transform: rotateX(19deg);
+    transform-origin: center bottom;
+    transition: transform var(--dur-slow) var(--ease-emph),
+                border-color var(--dur-slow) var(--ease-base),
+                box-shadow var(--dur-slow) var(--ease-base);
+}
+/* A subtle inner well rim so the keys look recessed into the deck. */
+.esc-kbd-deck::before {
+    content: ''; position: absolute; inset: calc(var(--kbd-u) * .28);
+    border-radius: calc(var(--kbd-u) * .3);
+    box-shadow: inset 0 1px calc(var(--kbd-u) * .16) rgba(0,0,0,.45);
+    pointer-events: none;
+}
+.esc-kbd-wrap.selecting .esc-kbd-deck {
+    transform: rotateX(12deg);
+    border-color: var(--brand-a40);
+    box-shadow:
+        0 calc(var(--kbd-u) * .6) calc(var(--kbd-u) * 1.05) rgba(0,0,0,.55),
+        0 0 0 1px var(--brand-a25),
+        0 0 calc(var(--kbd-u) * .8) var(--brand-a18),
+        inset 0 1px 0 rgba(255,255,255,.09),
+        inset 0 calc(var(--kbd-u) * -.16) calc(var(--kbd-u) * .22) rgba(0,0,0,.5);
+}
+.esc-kbd-matrix { position: relative; z-index: 1; display: flex; flex-direction: column; gap: calc(var(--kbd-u) * .14) }
+.esc-kbd-row    { display: flex; gap: calc(var(--kbd-u) * .14) }
+
+/* Arrow cluster — inverted-T, bottom-aligned with the deck. */
+.esc-kbd-arrows {
+    position: relative; z-index: 1;
+    display: flex; flex-direction: column; gap: calc(var(--kbd-u) * .14);
+    align-self: flex-end;
+}
+.esc-kbd-arrow-row { display: flex; gap: calc(var(--kbd-u) * .14); justify-content: center }
+.esc-keycap-spacer { width: var(--kbd-u); height: var(--kbd-u) }
+
+/* ── KEYCAP — a raised cap with a real side wall (::after) + a glossy
+      top highlight (::before). Pressing depresses it (translateY +
+      flattened shadow) for tactile feedback. ───────────────────── */
+.esc-keycap {
+    position: relative;
+    width: var(--kbd-u); height: var(--kbd-u);
+    flex: 0 0 auto;
+    border: 1px solid var(--line-3);
+    border-top-color: var(--line-4);                 /* lit top edge */
+    border-radius: calc(var(--kbd-u) * .22);
+    /* Sculpted cap: a brighter dished top fading to a darker base so the
+       cap reads as a real moulded keycap, not a flat tile. */
+    background:
+        linear-gradient(180deg, var(--surface-5) 0%, var(--surface-4) 38%, var(--surface-2) 100%);
+    color: var(--text-2);
+    font-family: 'JetBrains Mono'; font-weight: 700;
+    font-size: clamp(8px, calc(var(--kbd-u) * .3), 13px);
+    display: flex; align-items: center; justify-content: center;
+    cursor: default;
+    /* The "depth": a stacked bottom shadow reads as the keycap thickness,
+       plus a soft contact shadow on the deck + a crisp top gloss inset. */
+    box-shadow:
+        0 calc(var(--kbd-u) * .15) 0 var(--surface-0),
+        0 calc(var(--kbd-u) * .15) calc(var(--kbd-u) * .14) rgba(0,0,0,.55),
+        inset 0 1px 0 rgba(255,255,255,.14),
+        inset 0 calc(var(--kbd-u) * -.1) calc(var(--kbd-u) * .12) rgba(0,0,0,.28);
+    transition: transform var(--dur-fast) var(--ease-base),
+                box-shadow var(--dur-fast) var(--ease-base),
+                background var(--dur-fast), color var(--dur-fast),
+                border-color var(--dur-fast);
+}
+/* Glossy top highlight — a soft dished sheen across the upper face. */
+.esc-keycap::before {
+    content: ''; position: absolute; inset: 1px 1px auto 1px; height: 46%;
+    border-radius: calc(var(--kbd-u) * .2) calc(var(--kbd-u) * .2) 70% 70%;
+    background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.02) 70%, rgba(255,255,255,0));
+    pointer-events: none;
+}
+.esc-keycap-face {
+    position: relative; z-index: 1; line-height: 1; pointer-events: none;
+    text-shadow: 0 1px 0 rgba(0,0,0,.35);
+}
+
+/* Keycap size variants (width multiples of the base unit). */
+.esc-keycap.k-15x  { width: calc(var(--kbd-u) * 1.5) }
+.esc-keycap.k-175x { width: calc(var(--kbd-u) * 1.75) }
+.esc-keycap.k-2x   { width: calc(var(--kbd-u) * 2) }
+.esc-keycap.k-225x { width: calc(var(--kbd-u) * 2.25) }
+.esc-keycap.k-275x { width: calc(var(--kbd-u) * 2.75) }
+.esc-keycap.k-6x   { width: calc(var(--kbd-u) * 6) }
+.esc-keycap.k-arrow{ width: var(--kbd-u); height: calc(var(--kbd-u) * .92) }
+
+/* Hover (admin, selecting) — lift higher + brand edge + brand glow. */
+.esc-kbd-wrap.selecting .esc-keycap { cursor: pointer }
+.esc-kbd-wrap.selecting .esc-keycap:not(.in-use):hover {
+    color: var(--text-1);
+    border-color: var(--brand-500);
+    border-top-color: var(--brand-400);
+    background: linear-gradient(180deg, var(--surface-5), var(--surface-3));
+    transform: translateY(calc(var(--kbd-u) * -.06));
+    box-shadow:
+        0 calc(var(--kbd-u) * .2) 0 var(--surface-0),
+        0 calc(var(--kbd-u) * .22) calc(var(--kbd-u) * .24) rgba(0,0,0,.6),
+        0 0 0 1px var(--brand-a40),
+        0 0 calc(var(--kbd-u) * .5) var(--brand-a25),
+        inset 0 1px 0 rgba(255,255,255,.2);
+}
+/* Pressed — fully depress the cap onto the deck (kills the thickness shadow). */
+.esc-kbd-wrap.selecting .esc-keycap:not(.in-use):active {
+    transform: translateY(calc(var(--kbd-u) * .12));
+    border-top-color: var(--line-3);
+    box-shadow:
+        0 1px 0 var(--surface-0),
+        0 2px 4px rgba(0,0,0,.5),
+        inset 0 calc(var(--kbd-u) * .08) calc(var(--kbd-u) * .12) rgba(0,0,0,.45);
+}
+
+/* BOUND (read-only map) — subtle brand tint so the board doubles as a
+   visual map of all current binds even when not assigning. */
+.esc-keycap.bound {
+    color: var(--brand-300);
+    border-color: var(--brand-a40);
+    border-top-color: var(--brand-a40);
+    background: linear-gradient(180deg, var(--surface-5), var(--surface-3) 42%, var(--surface-2));
+}
+.esc-keycap.bound::after {
+    content: ''; position: absolute;
+    bottom: calc(var(--kbd-u) * .1); right: calc(var(--kbd-u) * .1);
+    width: 4px; height: 4px; border-radius: 50%;
+    background: var(--brand-500); box-shadow: 0 0 6px var(--brand-a40);
+}
+
+/* ACTIVE — the currently-selected bind's OWN key (highlighted, still
+   selectable to keep it). Brand-filled cap with a real lit thickness. */
+.esc-keycap.active {
+    color: #fff;
+    border-color: var(--brand-400);
+    border-top-color: var(--brand-300);
+    background: linear-gradient(180deg, var(--brand-300), var(--brand-500) 55%, var(--brand-600));
+    box-shadow:
+        0 calc(var(--kbd-u) * .15) 0 var(--brand-800),
+        0 calc(var(--kbd-u) * .17) calc(var(--kbd-u) * .18) rgba(0,0,0,.5),
+        0 0 calc(var(--kbd-u) * .5) var(--brand-a40),
+        inset 0 1px 0 rgba(255,255,255,.38);
+}
+.esc-keycap.active .esc-keycap-face { text-shadow: 0 1px 2px rgba(0,0,0,.4) }
+
+/* IN-USE — taken by ANOTHER bind while assigning: dimmed + brand outline
+   + dot, click blocked (handled in JS with a warning toast). */
+.esc-keycap.in-use {
+    color: var(--text-4);
+    opacity: .55;
+    border-color: var(--brand-a25);
+    cursor: not-allowed;
+}
+.esc-keycap.in-use::after {
+    content: ''; position: absolute;
+    top: calc(var(--kbd-u) * .1); right: calc(var(--kbd-u) * .1);
+    width: 4px; height: 4px; border-radius: 50%;
+    background: var(--brand-400);
+}
+
+/* ── Light-theme keyboard tuning ─────────────────────────── */
+[data-theme="light"] .esc-kbd-deck {
+    background: linear-gradient(180deg, var(--surface-5), var(--surface-3) 60%, var(--surface-2));
+    box-shadow:
+        0 calc(var(--kbd-u) * .6) calc(var(--kbd-u) * 1.05) rgba(28,32,52,.18),
+        inset 0 1px 0 rgba(255,255,255,.7),
+        inset 0 calc(var(--kbd-u) * -.16) calc(var(--kbd-u) * .22) rgba(28,32,52,.08);
+}
+[data-theme="light"] .esc-kbd-deck::before {
+    box-shadow: inset 0 1px calc(var(--kbd-u) * .16) rgba(28,32,52,.1);
+}
+[data-theme="light"] .esc-keycap {
+    /* Off-white caps (no pure #FFF glare) with a feather-soft drop + a
+       gentle dished top so they keep their moulded look on light. */
+    background: linear-gradient(180deg, #FCFCFE 0%, #F4F5F8 50%, var(--surface-3) 100%);
+    color: var(--text-2);
+    border-top-color: #FFFFFF;
+    box-shadow:
+        0 calc(var(--kbd-u) * .13) 0 var(--surface-5),
+        0 calc(var(--kbd-u) * .13) calc(var(--kbd-u) * .11) rgba(28,32,52,.14),
+        inset 0 1px 0 rgba(255,255,255,.8),
+        inset 0 calc(var(--kbd-u) * -.1) calc(var(--kbd-u) * .12) rgba(28,32,52,.05);
+}
+[data-theme="light"] .esc-keycap .esc-keycap-face { text-shadow: none }
+[data-theme="light"] .esc-keycap.active {
+    color: #fff;
+    border-top-color: var(--brand-300);
+}
+[data-theme="light"] .esc-keycap.active .esc-keycap-face { text-shadow: 0 1px 2px rgba(0,0,0,.25) }
+[data-theme="light"] .esc-kbd-wrap.selecting .esc-keycap:not(.in-use):hover {
+    background: linear-gradient(180deg, #FFFFFF, var(--surface-3));
+}
+
+/* ── Short viewport: shrink the keyboard scale so it never clips ── */
+@media (max-height: 820px) { .esc-kbd-wrap { --kbd-u: clamp(22px, 2.4vw, 32px) } }
+@media (max-height: 680px) { .esc-kbd-wrap { --kbd-u: clamp(18px, 2.0vw, 26px) } }
+
+/* ── UI SETTINGS — hairline-separated setting groups (no card boxes).
+       Each group is a translucent block split from the next by space;
+       the info-note pins to the bottom of the scroll body. ───────── */
+.esc-ui-body { gap: 0 }
+.esc-setting-group {
+    flex-shrink: 0;
+    padding: clamp(14px, 2vh, 22px) 0;
+    border-bottom: 1px solid var(--line-2);
+}
+.esc-setting-group:first-child { padding-top: 0 }
+.esc-setting-group .section-head { margin-bottom: var(--s-3) }
+.esc-setting-group .setting-row:first-child { padding-top: 0 }
+.esc-setting-group .setting-row:last-child { padding-bottom: 0 }
+.esc-ui-body .info-note { flex-shrink: 0; margin-top: auto }
+
+/* Segmented control */
+.esc-seg {
+    display: inline-flex; gap: 3px;
+    background: var(--surface-3); border: 1px solid var(--line-2);
+    border-radius: var(--r-2); padding: 3px;
+}
+.esc-seg-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 14px; border-radius: var(--r-1);
+    color: var(--text-3); font-size: var(--fs-sm); font-weight: 600;
+    transition: all var(--dur-fast) var(--ease-base);
+}
+.esc-seg-btn:hover { color: var(--text-1); background: rgba(127,127,135,.12) }
+.esc-seg-btn.active { background: var(--brand-500); color: #fff; box-shadow: 0 2px 8px var(--brand-a40) }
+.esc-seg-btn.active:hover { background: var(--brand-400) }
+.esc-seg-btn.active i { color: #fff }
+
+/* ─── FOOTER — slim status line ON the world (hairline top, no box) ── */
+.esc-footer {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: var(--s-3);
+    padding: clamp(10px, 1.4vh, 16px) 0 0;
+    border-top: 1px solid var(--line-2);
+    font-size: var(--fs-xs);
+    color: var(--text-3);
+    animation: regionUp 560ms 200ms var(--ease-emph) both;
+}
+.esc-footer-left, .esc-footer-right { display: inline-flex; align-items: center; gap: 8px }
+.esc-footer-left i { color: var(--brand-400) }
+.esc-footer kbd {
+    font-family: 'JetBrains Mono'; font-size: 9.5px; font-weight: 700;
+    padding: 2px 6px; border-radius: var(--r-1);
+    background: rgba(255,255,255,.05); border: 1px solid var(--line-2);
+    color: var(--text-2);
+}
+.esc-footer-ver { font-family: 'JetBrains Mono'; letter-spacing: .04em }
+.esc-footer-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green) }
+
+/* ════════════════════════════════════════════════════════════
+   ADMIN MODE — FLOATING FAB PILL (bottom-right of the overlay).
+   Moved out of the top bar so it floats over EVERY view, clear of
+   the footer band + the QUIT button. It's fixed to the overlay, so
+   the bottom offset clears the footer (shell bottom padding + footer
+   height). Idle = sleek translucent pill; ON = solid brand accent.
+   NO backdrop-filter (CEF bug) — translucent fill + soft shadow only.
+   ──────────────────────────────────────────────────────────── */
+.esc-admin-fab {
+    position: absolute;
+    right: clamp(24px, 4vw, 72px);
+    bottom: clamp(58px, 8vh, 92px);          /* clears the footer hairline band */
+    z-index: 3;
+    display: inline-flex; align-items: center; gap: 9px;
+    padding: 11px 17px;
+    border-radius: 999px;
+    font-size: var(--fs-sm); font-weight: 800;
+    letter-spacing: .07em; text-transform: uppercase; line-height: 1;
+    color: var(--text-1);
+    background: linear-gradient(160deg, rgba(255,255,255,.10), rgba(255,255,255,.04));
+    border: 1px solid var(--line-3);
+    box-shadow:
+        0 10px 26px rgba(0,0,0,.42),
+        inset 0 1px 0 rgba(255,255,255,.08);
+    transition: transform var(--dur-base) var(--ease-emph),
+                border-color var(--dur-base) var(--ease-base),
+                background var(--dur-base) var(--ease-base),
+                box-shadow var(--dur-base) var(--ease-base),
+                color var(--dur-base) var(--ease-base);
+    animation: regionUp 560ms 240ms var(--ease-emph) both;
+}
+.esc-admin-fab i {
+    font-size: 13px; color: var(--brand-300);
+    transition: color var(--dur-base) var(--ease-base);
+}
+.esc-admin-fab:hover {
+    border-color: var(--brand-400);
+    color: #fff;
+    transform: translateY(-2px);
+    background: linear-gradient(160deg, rgba(255,255,255,.14), rgba(255,255,255,.06));
+    box-shadow:
+        0 16px 34px rgba(0,0,0,.5),
+        0 0 0 1px var(--brand-a25),
+        inset 0 1px 0 rgba(255,255,255,.12);
+}
+.esc-admin-fab:active { transform: translateY(0) scale(.98) }
+/* ON state — solid brand accent so the live editing state is unmistakable. */
+.esc-admin-fab.active {
+    color: #fff;
+    background: linear-gradient(160deg, var(--brand-400), var(--brand-600));
+    border-color: var(--brand-400);
+    box-shadow:
+        0 12px 30px var(--brand-a40),
+        0 0 0 1px var(--brand-a25),
+        inset 0 1px 0 rgba(255,255,255,.25);
+}
+.esc-admin-fab.active i { color: #fff }
+.esc-admin-fab.active:hover {
+    background: linear-gradient(160deg, var(--brand-300), var(--brand-500));
+    border-color: var(--brand-300);
+}
+/* Light theme — soft off-white idle pill, brand fill when active. */
+[data-theme="light"] .esc-admin-fab {
+    background: linear-gradient(160deg, rgba(251,251,253,.92), rgba(251,251,253,.72));
+    border-color: var(--line-3);
+    box-shadow: var(--shadow-md), inset 0 1px 0 rgba(255,255,255,.6);
+}
+[data-theme="light"] .esc-admin-fab:hover {
+    background: linear-gradient(160deg, rgba(251,251,253,.98), rgba(251,251,253,.82));
+    color: var(--text-1);
+}
+[data-theme="light"] .esc-admin-fab.active { color: #fff }
+/* On short viewports tuck it a touch closer to the corner. */
+@media (max-height: 760px) {
+    .esc-admin-fab { bottom: clamp(50px, 7vh, 78px); padding: 9px 15px }
+}
+
+/* ── Reduced motion: kill slides + ambient motion, keep a 1ms entrance ──
+   The WOW layers (aurora drift, avatar shine) are disabled entirely and the
+   parallax transforms are zeroed (JS also skips binding mousemove + count-up
+   tweening when reduced-motion is set, so values render at their final state). */
+@media (prefers-reduced-motion: reduce) {
+    #esc-overlay, .esc-scrim, .esc-glow, .esc-aurora,
+    .esc-shell, .esc-topbar, .esc-sidebar, .esc-main, .esc-footer,
+    .esc-view, .esc-news-card, .esc-admin-fab,
+    .alert-panel, .input-panel, .notify-card { animation-duration: 1ms !important }
+    .esc-launch-card:hover { transform: none }
+    /* Stop the ambient aurora drift + avatar shine; pin parallax to center. */
+    .esc-aurora-blob { animation: none !important }
+    /* Ambient particles: JS already skips building them under reduced-motion;
+       hide the host as a belt-and-braces fallback. */
+    .esc-particles { display: none !important }
+    .esc-avatar::after { animation: none !important; display: none }
+    .esc-aurora, .esc-glow, .esc-topbar-left {
+        transform: none !important; transition: none !important;
+    }
+}
+
+/* ── Compact tiles for short / laptop viewports ───────── */
+@media (max-height: 760px) {
+    .esc-launch-card { padding: var(--s-4) var(--s-5); min-height: calc(48px + 2 * var(--s-4)) }
+    .esc-launch-ic { width: 48px; height: 48px; min-height: 48px; font-size: 20px }
+    .esc-news-stage { padding-top: var(--s-4) }
+}
+@media (max-width: 1024px) {
+    .esc-body { grid-template-columns: clamp(240px, 26vw, 300px) minmax(0, 1fr); gap: clamp(20px, 4vw, 48px) }
+}
+
+/* ── Light-theme fine-tuning ───────────────────────────
+   The full-bleed chrome reads over a BRIGHTER cinematic scrim (set
+   above). Translucent white overlays would wash out on light, so we
+   swap them for low-alpha INK and drop dark text-shadows. ───────── */
+[data-theme="light"] .esc-key-chip { box-shadow: none }
+[data-theme="light"] .notify-progress { background: rgba(0,0,0,.05) }
+[data-theme="light"] .icon-btn:hover { background: rgba(0,0,0,.05) }
+
+[data-theme="light"] .esc-wordmark,
+[data-theme="light"] .esc-nav-item,
+[data-theme="light"] .esc-pname,
+[data-theme="light"] .esc-news-title,
+[data-theme="light"] .esc-panel-title { text-shadow: none }
+
+[data-theme="light"] .esc-theme-toggle,
+[data-theme="light"] .esc-social-btn,
+[data-theme="light"] .esc-footer kbd { background: rgba(20,24,40,.04) }
+[data-theme="light"] .esc-launch-card {
+    /* Soft off-white tiles — gentler than near-opaque white so the world still
+       reads through softly and nothing glares. */
+    background: linear-gradient(135deg, rgba(251,251,253,.78), rgba(251,251,253,.5) 60%, rgba(251,251,253,.32));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.5);
+}
+[data-theme="light"] .esc-launch-card:hover {
+    background: linear-gradient(135deg, rgba(251,251,253,.9), rgba(251,251,253,.62) 60%, rgba(251,251,253,.42));
+    box-shadow: var(--shadow-md), inset 0 1px 0 rgba(255,255,255,.6);
+}
+[data-theme="light"] .esc-rule,
+[data-theme="light"] .esc-pages-detail {
+    background: linear-gradient(135deg, rgba(251,251,253,.78), rgba(251,251,253,.52));
+}
+[data-theme="light"] .esc-rule:hover {
+    background: linear-gradient(135deg, rgba(251,251,253,.9), rgba(251,251,253,.64));
+}
+[data-theme="light"] .esc-key-row:hover,
+[data-theme="light"] .esc-page-item:hover { background: rgba(28,32,52,.035) }
+[data-theme="light"] .esc-social-btn:hover { background: var(--brand-a18) }
+
+/* Light mode: translucent-white hovers/surfaces wash out on a bright base,
+   so swap them for soft low-alpha INK (calmer than the dark-mode whites). */
+[data-theme="light"] .esc-info-row:hover { background: rgba(28,32,52,.035) }
+[data-theme="light"] .esc-topbar-left:hover { background: rgba(28,32,52,.045) }
+[data-theme="light"] .esc-topbar-left:hover .esc-wordmark { color: var(--text-1) }
+[data-theme="light"] .esc-chip-cid { background: rgba(28,32,52,.04) }
+[data-theme="light"] .esc-chip-cid:hover { background: rgba(28,32,52,.06) }
+[data-theme="light"] .esc-cid-copy { background: transparent }
+[data-theme="light"] .esc-cid-copy:hover { background: var(--brand-a12) }
+[data-theme="light"] .esc-theme-toggle:hover { background: rgba(28,32,52,.07) }

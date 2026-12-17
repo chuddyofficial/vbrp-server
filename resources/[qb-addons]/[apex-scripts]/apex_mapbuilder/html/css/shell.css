@@ -1,0 +1,529 @@
+/* ============================================================
+   APEX MAPBUILDER, shell.css
+   Apex Studio: the workstation chrome, layout frame, #topbar,
+   #rail, #status, the #drawer shell and the rail/topbar
+   popovers (.pop).
+   Markup comes from shell.js; the drawer's contents belong to
+   library.js, the right panel's to panels.css.
+   ============================================================ */
+
+/* ==========================================================
+   0. UI MODE. SIMPLE / ADVANCED
+   The whole mechanism is here, and it is pure CSS: core.js puts
+   `mode-simple` or `mode-advanced` on <body> and nothing rebuilds.
+   Switching mode is one class change, so no state is lost and no
+   panel is re-rendered.
+
+   SIMPLE is the default, including the frames before the first
+   settings push arrives, hence `:not(.mode-advanced)` rather than
+   `.mode-simple`: an unlabelled body is a simple body.
+
+   TAGGING CONTRACT (read by every module):
+     .mbx-adv      this element exists only in ADVANCED, the class
+                   A.adv(node) writes, and what A.section({adv:true})
+                   and the adv flag on A.row put on their node
+     .simple-only  this element exists only in SIMPLE
+   `.adv-only`, `.u-adv` and `data-adv` are accepted aliases so a
+   module can tag markup by hand without importing anything.
+
+   core.js ships a copy of the first rule in its injected baseline so
+   a tagged control is hidden even against a stale stylesheet; this is
+   its home. `!important` because a tagged element is often a flex or
+   grid child whose own rule sets `display` at a higher specificity, hiding must never lose that duel.
+
+   ADVANCED is not only "more controls". It also splits the right
+   column into three pages. TOOL · OBJECT · SCENE, behind a pill
+   strip, so the extra controls arrive one page at a time instead
+   of as one endless scroll. shell.js owns which page is up (it hangs
+   `data-tab` on #panel); panels.css §01c owns how the strip reads.
+   SIMPLE never sees it: there, the column is short enough to be one
+   scroll, and it stays exactly the scroll it is now.
+   ========================================================== */
+
+body:not(.mode-advanced) .mbx-adv,
+body:not(.mode-advanced) .adv-only,
+body:not(.mode-advanced) .u-adv,
+body:not(.mode-advanced) [data-adv]:not([data-adv="0"]):not([data-adv="false"]){
+    display:none!important
+}
+
+body.mode-advanced .simple-only{display:none!important}
+
+/* ==========================================================
+   1. LAYOUT FRAME
+   The five chrome surfaces are fixed to the viewport edges and
+   reserve the world's working area between them.
+   ========================================================== */
+
+#topbar{
+    position:fixed;top:0;left:0;right:0;height:var(--topbar-h);
+    z-index:var(--z-chrome)
+}
+
+#rail{
+    position:fixed;top:var(--topbar-h);bottom:var(--status-h);left:0;
+    width:var(--rail-w);
+    z-index:var(--z-chrome)
+}
+
+#panel{
+    position:fixed;top:var(--topbar-h);bottom:var(--status-h);right:0;
+    width:var(--panel-w);
+    z-index:var(--z-chrome);
+    transition:transform var(--med) var(--ease)
+}
+
+#status{
+    position:fixed;left:0;right:0;bottom:0;height:var(--status-h);
+    z-index:var(--z-chrome)
+}
+
+#drawer{
+    position:fixed;top:var(--topbar-h);bottom:var(--status-h);left:var(--rail-w);
+    width:var(--drawer-w);
+    z-index:var(--z-drawer)
+}
+
+/* Collapsed: slides out of the way, keeps the world unobstructed.
+   shell.js `togglePanel` owns the class, this is the only rule for it. */
+body.panel-off #panel{transform:translateX(100%);opacity:0;pointer-events:none}
+
+/* ==========================================================
+   2. TOPBAR
+   ========================================================== */
+
+#topbar{
+    display:flex;align-items:center;gap:12px;
+    padding:0 10px 0 12px;
+    background:var(--panel-bg);
+    border-bottom:1px solid var(--line-1)
+}
+
+#tb-left{display:flex;align-items:center;gap:12px;min-width:0;flex:0 1 auto}
+#tb-center{display:flex;align-items:center;justify-content:center;flex:1 1 auto;min-width:0}
+#tb-right{display:flex;align-items:center;gap:4px;flex:0 0 auto}
+
+/* ── wordmark ── */
+.tb-brand{display:flex;align-items:center;gap:8px;flex:none}
+/* Apex tile: flat blue, white glyph, rounded, never a corner cut. */
+.tb-mark{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:26px;height:26px;align-self:center;flex:none;
+    background:var(--brand-500);color:var(--brand-ink);
+    border-radius:var(--r-3)
+}
+.tb-mark svg{stroke:var(--brand-ink)}
+.tb-name{font-family:var(--disp);font-weight:600;font-size:13.5px;letter-spacing:-.01em;color:var(--text-1)}
+.tb-ver{font-size:10.5px;color:var(--text-4);align-self:center;margin-top:2px}
+
+/* ── map chip ──
+   min-width:0 so the name is what gives way when the bar is tight.
+   The left cluster now also carries the mode switch, and that switch
+   is flex:none, without this the chip refused to shrink and pushed
+   the counters out of the middle instead. */
+.tb-map{
+    display:flex;align-items:center;gap:7px;
+    height:30px;min-width:0;max-width:240px;padding:0 11px;
+    background:var(--surface-2);
+    border:1px solid var(--line-1);
+    border-radius:var(--r-2);
+    color:var(--text-2);
+    transition:border-color var(--fast) var(--ease), color var(--fast) var(--ease),
+               background var(--fast) var(--ease)
+}
+.tb-map:hover{border-color:var(--line-2);background:var(--surface-3);color:var(--text-1)}
+.tb-map.open{border-color:var(--brand-a40);color:var(--text-1)}
+.tb-map-i{display:flex;flex:none;color:var(--text-4)}
+.tb-map:hover .tb-map-i{color:var(--brand-400)}
+.tb-map-name{
+    font-size:12px;min-width:0;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap
+}
+.tb-map-dot{
+    flex:none;width:6px;height:6px;border-radius:999px;
+    background:var(--line-3);
+    transition:background var(--fast) var(--ease)
+}
+/* Unsaved state is a colour change, not a pulse. */
+.tb-map.dirty{color:var(--text-1)}
+.tb-map.dirty .tb-map-dot{background:var(--yellow)}
+
+/* ── SIMPLE | ADVANCED switch ──────────────────────────────
+   shell.js builds it as the shared segmented control (`.seg.sm`)
+   with the `tb-mode` class, sitting right after the map chip.
+   A pill: hairline capsule, the active half is a raised fill.
+   Never the brand blue. SAVE is the only blue thing on the bar.
+
+   The #topbar prefix is deliberate: `.seg.sm .seg-b` in panels.css
+   and the baseline copy core.js injects both sit at (0,2,0)-(0,3,0)
+   and one of them is appended after every <link>. One id lifts these
+   above both without an !important. */
+
+#topbar .seg.tb-mode{
+    flex:none;
+    width:138px;
+    height:24px;
+    padding:2px;
+    gap:2px;
+    background:var(--surface-2);
+    border:1px solid var(--line-1);
+    border-radius:999px;
+    overflow:hidden;
+    transition:border-color var(--fast) var(--ease)
+}
+#topbar .seg.tb-mode:hover{border-color:var(--line-2)}
+#topbar .seg.tb-mode:focus-within{border-color:var(--brand-a40)}
+
+#topbar .seg.tb-mode .seg-b{
+    padding:0 6px;
+    border:0;
+    border-radius:999px;
+    font-family:var(--mono);
+    font-size:8.5px;
+    font-weight:500;
+    letter-spacing:.1em;
+    color:var(--text-4);
+    white-space:nowrap
+}
+#topbar .seg.tb-mode .seg-b:hover{background:var(--surface-3);color:var(--text-2)}
+
+#topbar .seg.tb-mode .seg-b.active{
+    background:var(--surface-5);
+    color:var(--text-1);
+    box-shadow:none
+}
+
+/* ── counters + pool meter ── */
+.tb-meter{display:flex;flex-direction:column;gap:5px;width:260px;max-width:100%}
+.tb-counts{display:flex;align-items:center;justify-content:space-between;gap:10px}
+
+.tb-count{display:flex;align-items:center;gap:6px;min-width:0}
+.tb-count-i{display:flex;flex:none;color:var(--text-4)}
+.tb-count-l{font-size:8.5px;color:var(--text-4)}
+.tb-count-v{font-size:11.5px;color:var(--text-1)}
+.tb-count.warn .tb-count-v, .tb-count.warn .tb-count-i{color:var(--yellow)}
+.tb-count.hot .tb-count-v, .tb-count.hot .tb-count-i{color:var(--red)}
+
+.tb-pool{position:relative;height:3px;border-radius:999px;background:var(--surface-4);overflow:hidden}
+.tb-pool-fill{
+    display:block;height:100%;width:0;border-radius:999px;
+    background:var(--brand-500);
+    transition:width var(--med) var(--ease), background var(--fast) var(--ease)
+}
+.tb-pool.warn .tb-pool-fill{background:var(--yellow)}
+.tb-pool.hot .tb-pool-fill{background:var(--red)}
+
+/* ── action cluster ── */
+.tb-sep{flex:none;width:1px;height:18px;background:var(--line-2);margin:0 4px}
+
+.tb-hist{display:flex;align-items:center;gap:2px}
+
+.btn.tb-b{min-width:30px;padding:0 7px}
+.btn.tb-pub{padding:0 11px;letter-spacing:.06em}
+.btn.tb-save{padding:0 13px 0 11px}
+.tb-save-k{display:inline-flex;margin-left:3px}
+
+.tb-caret{
+    display:flex;align-items:center;justify-content:center;
+    width:16px;height:var(--field-h);
+    color:var(--text-4);
+    border-radius:var(--r-1);
+    transition:color var(--fast) var(--ease)
+}
+.tb-caret:hover{color:var(--text-1)}
+.tb-caret.open{color:var(--brand-400)}
+
+.btn.tb-exit:hover{background:var(--red);border-color:var(--red);color:#FFFFFF}
+.btn.tb-exit:hover svg{stroke:#FFFFFF}
+
+/* ==========================================================
+   3. RAIL
+   ========================================================== */
+
+/* ONE surface for the whole rail: full height, edge to edge. The
+   buttons are rounded tiles floating inside it with real margins, so
+   the column reads as a toolbar and not as a strip of table cells. */
+#rail{
+    display:flex;flex-direction:column;justify-content:space-between;
+    background:var(--panel-bg);
+    border-right:1px solid var(--line-1)
+}
+
+#rail-tools, #rail-foot{
+    background:transparent;
+    border:0
+}
+
+#rail-tools{display:flex;flex-direction:column;gap:4px;padding:8px 7px;overflow:visible}
+#rail-foot{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 7px 10px}
+
+/* ── tool buttons ── */
+.rail-b{
+    position:relative;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    width:100%;height:46px;
+    background:transparent;border:0;
+    border-radius:var(--r-3);
+    color:var(--text-3);
+    transition:color var(--fast) var(--ease), background var(--fast) var(--ease)
+}
+.rail-b:hover{color:var(--text-1);background:var(--surface-3)}
+
+/* Active tool: the flat blue tile. White glyph, white index, the one
+   filled element in the whole left edge. */
+.rail-b.active{
+    color:var(--brand-ink);
+    background:var(--brand-500);
+    box-shadow:none
+}
+
+.rail-i{display:flex}
+.rail-x{font-size:8px;color:var(--text-5);letter-spacing:.06em}
+.rail-b:hover .rail-x{color:var(--text-4)}
+.rail-b.active .rail-x{color:rgba(255,255,255,.72)}
+
+/* ── tooltips ── */
+/* ⚠ visibility, não só opacity. Os oito tooltips vivem todos no DOM ao
+   mesmo tempo; com apenas opacity:0 o CEF pode pintá-los à mesma num
+   contexto de composição. visibility:hidden não é composta, portanto
+   não há como aparecerem. */
+.rail-t{
+    position:absolute;left:calc(100% + 10px);top:50%;
+    display:flex;align-items:center;gap:7px;
+    height:28px;padding:0 10px;
+    background:var(--surface-3);
+    border:1px solid var(--line-2);
+    border-radius:var(--r-3);
+    box-shadow:var(--shadow-md);
+    white-space:nowrap;
+    visibility:hidden;
+    opacity:0;pointer-events:none;
+    transform:translate(-4px, -50%);
+    transition:opacity var(--fast) var(--ease), transform var(--fast) var(--ease),
+               visibility 0s linear var(--fast);
+    z-index:5
+}
+.rail-b:hover .rail-t{
+    visibility:visible;
+    opacity:1;transform:translate(0, -50%);
+    transition-delay:0s
+}
+.rail-t-l{font-size:11.5px;color:var(--text-1)}
+
+/* ── option cluster ── */
+.rail-sep{width:26px;height:1px;background:var(--line-1);margin:5px auto}
+
+.rail-o{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+    width:50px;height:38px;
+    background:transparent;
+    border:1px solid transparent;
+    border-radius:var(--r-3);
+    color:var(--text-3);
+    transition:color var(--fast) var(--ease), background var(--fast) var(--ease),
+               border-color var(--fast) var(--ease)
+}
+.rail-o:hover{color:var(--text-1);background:var(--surface-3)}
+.rail-o.on{color:var(--brand-400);background:var(--brand-a10);border-color:var(--brand-a25)}
+.rail-o.open{color:var(--text-1);background:var(--surface-3);border-color:var(--line-2)}
+.rail-o-i{display:flex}
+.rail-o-v{font-size:7.5px;color:var(--text-5);letter-spacing:.06em}
+.rail-o.on .rail-o-v{color:var(--brand-400)}
+.rail-o:hover .rail-o-v{color:var(--text-4)}
+
+/* ==========================================================
+   4. STATUS BAR
+   ========================================================== */
+
+#status{
+    display:flex;align-items:center;gap:12px;
+    padding:0 12px;
+    background:var(--panel-bg);
+    border-top:1px solid var(--line-1)
+}
+
+#st-left{display:flex;align-items:center;flex:0 1 auto;min-width:0}
+#st-center{display:flex;align-items:center;justify-content:center;flex:1 1 auto;min-width:0;overflow:hidden}
+#st-right{display:flex;align-items:center;flex:0 0 auto}
+
+/* zones separate their items with hairlines, never with shadow */
+#st-left > * + *, #st-right > * + *{
+    margin-left:12px;padding-left:12px;
+    border-left:1px solid var(--line-1)
+}
+
+.st-coords{display:flex;align-items:center;gap:10px;flex:none}
+.st-axis{display:flex;align-items:baseline;gap:4px}
+
+/* The bar is one line and must stay one line. At the larger type the readouts
+   started wrapping ("DIST 16.00" then a lonely "M" underneath), which is worse
+   than losing the item, so they refuse to break and the bar drops whole items
+   from the end instead. */
+.st-item{display:flex;align-items:center;gap:5px;min-width:0;white-space:nowrap;flex:none}
+.st-i{display:flex;flex:none;color:var(--text-5)}
+.st-k{font-size:10px;color:var(--text-5);white-space:nowrap}
+.st-v{font-size:12px;color:var(--text-2);white-space:nowrap}
+#st-left{overflow:hidden}
+
+.st-model .st-v{max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st-item.off .st-v, #st-left.off .st-v{color:var(--text-5)}
+.st-sel:not(.off) .st-v{color:var(--brand-400)}
+.st-grid:not(.off) .st-v{color:var(--text-1)}
+
+.st-hint{display:flex;align-items:center;gap:9px;min-width:0}
+.st-tool{
+    flex:none;font-size:10.5px;color:var(--brand-400);
+    padding-right:9px;border-right:1px solid var(--line-2)
+}
+.st-hint-t{
+    font-size:11.5px;color:var(--text-3);
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap
+}
+
+/* ==========================================================
+   5. DRAWER SHELL  (contents belong to library.js)
+   ========================================================== */
+
+#drawer{
+    display:flex;flex-direction:column;
+    background:var(--panel-bg);
+    border-right:1px solid var(--line-1);
+    box-shadow:var(--shadow-lg);
+    transform:translateX(calc(-100% - var(--rail-w)));
+    opacity:0;pointer-events:none;
+    transition:transform var(--med) var(--ease), opacity var(--fast) var(--ease)
+}
+#drawer.open{transform:translateX(0);opacity:1;pointer-events:auto}
+
+/* pick mode is a live request for input, the top seam says so */
+#drawer.picking{box-shadow:var(--shadow-lg), inset 0 2px 0 var(--brand-500)}
+
+#drawer-head{flex:none;border-bottom:1px solid var(--line-1)}
+#drawer-body{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden}
+
+/* ==========================================================
+   6. POPOVERS  (rail foot + topbar history)
+   ========================================================== */
+
+.pop{
+    display:flex;flex-direction:column;
+    min-width:216px;max-width:308px;max-height:72vh;
+    background:var(--surface-2);
+    border:1px solid var(--line-2);
+    border-radius:var(--r-4);
+    box-shadow:var(--shadow-lg);
+    overflow:hidden;
+    z-index:var(--z-overlay);
+    animation:rise-in var(--fast) var(--ease)
+}
+
+.pop-head{
+    flex:none;display:flex;align-items:center;
+    height:30px;padding:0 12px;
+    font-family:var(--mono);
+    font-size:var(--fs-xs);letter-spacing:var(--track-label);text-transform:uppercase;
+    color:var(--text-4);
+    background:var(--surface-1);
+    border-bottom:1px solid var(--line-1)
+}
+
+.pop-body{
+    flex:1 1 auto;min-height:0;
+    overflow-y:auto;overflow-x:hidden;
+    padding:6px
+}
+
+.pop-item{
+    display:flex;align-items:center;gap:9px;
+    width:100%;height:30px;padding:0 8px;
+    background:transparent;border:0;
+    border-radius:var(--r-2);
+    color:var(--text-2);
+    transition:background var(--fast) var(--ease), color var(--fast) var(--ease)
+}
+.pop-item:hover{background:var(--surface-3);color:var(--text-1)}
+.pop-item.active{
+    color:var(--text-1);background:var(--brand-a10);
+    box-shadow:inset 2px 0 0 var(--brand-500)
+}
+.pop-item.danger{color:var(--red)}
+.pop-item.danger:hover{background:var(--red-a)}
+.pop-item.disabled{opacity:.34;pointer-events:none}
+
+.pop-i{display:flex;flex:none;color:var(--text-4)}
+.pop-item:hover .pop-i{color:var(--text-2)}
+.pop-item.active .pop-i{color:var(--brand-400)}
+.pop-l{flex:1 1 auto;min-width:0;font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pop-v{flex:none;font-size:var(--fs-xs);color:var(--text-4)}
+.pop-item.active .pop-v{color:var(--brand-400)}
+
+.pop-sep{height:1px;background:var(--line-1);margin:5px 4px}
+
+.pop-lab{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    padding:8px 8px 4px;
+    font-family:var(--mono);
+    font-size:var(--fs-xs);letter-spacing:var(--track-label);text-transform:uppercase;
+    color:var(--text-4)
+}
+.pop-seg{height:22px}
+.pop-clock{font-family:var(--disp);font-weight:600;font-size:var(--fs-xl);color:var(--text-1);letter-spacing:0}
+
+.pop-body > .row{padding:3px 8px}
+.pop-body > .slider{padding:2px 8px 8px}
+
+/* ── camera bookmarks ── */
+.pop-marks{display:grid;grid-template-columns:repeat(3, 1fr);gap:4px;padding:4px 8px 6px}
+.pop-mark{
+    display:flex;align-items:center;justify-content:center;
+    height:28px;
+    background:var(--surface-3);
+    border:1px solid var(--line-2);
+    border-radius:var(--r-2);
+    color:var(--text-2);font-size:11.5px;
+    transition:border-color var(--fast) var(--ease), color var(--fast) var(--ease),
+               background var(--fast) var(--ease)
+}
+.pop-mark:hover{border-color:var(--brand-a40);background:var(--brand-a10);color:var(--text-1)}
+
+/* ── weather grid ── */
+.pop-weathers{display:grid;grid-template-columns:repeat(2, 1fr);gap:4px;padding:4px 8px 6px}
+.pop-weather{
+    display:flex;align-items:center;justify-content:center;
+    height:24px;padding:0 4px;
+    background:var(--surface-3);
+    border:1px solid transparent;
+    border-radius:var(--r-2);
+    color:var(--text-3);font-size:10.5px;
+    transition:background var(--fast) var(--ease), color var(--fast) var(--ease)
+}
+.pop-weather:hover{color:var(--text-1);border-color:var(--line-3)}
+.pop-weather.active{background:var(--brand-500);border-color:var(--brand-500);color:var(--brand-ink)}
+
+.pop-empty{padding:18px 10px;text-align:center;font-size:var(--fs-xs);color:var(--text-5)}
+
+.pop-history .pop-body{max-height:52vh}
+
+/* ==========================================================
+   7. KEYBOARD SHEET  (shell.js fallback for help / settings)
+   ========================================================== */
+
+.keysheet{display:flex;flex-direction:column;max-height:56vh;overflow-y:auto}
+.keysheet-g{
+    margin-top:16px;padding-bottom:5px;
+    font-family:var(--mono);
+    font-size:var(--fs-xs);letter-spacing:var(--track-label);text-transform:uppercase;
+    color:var(--text-4);
+    border-bottom:1px solid var(--line-1)
+}
+.keysheet-g:first-child{margin-top:0}
+.keysheet-r{
+    display:flex;align-items:center;justify-content:space-between;gap:14px;
+    height:26px;padding:0 4px;
+    border-radius:var(--r-1)
+}
+.keysheet-r:hover{background:var(--surface-2)}
+.keysheet-l{font-size:11.5px;color:var(--text-2)}
+
+/* the throwaway textarea used to copy text out of CEF */
+.u-copybuf{position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0;pointer-events:none}

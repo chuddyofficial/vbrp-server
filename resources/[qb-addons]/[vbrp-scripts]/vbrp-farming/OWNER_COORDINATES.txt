@@ -1,0 +1,17 @@
+vbrp-farming: coordinates the owner must supply / verify
+=========================================================
+Stand on the spot in game and type /farmpos (prints vector3 + heading to F8 and a notification).
+
+REQUIRED (nothing configured, the food vendor career is inactive until filled):
+  config_vendor.lua  F.stations.supplier.coords   Food supplier ped / target (also set ped heading)
+  config_vendor.lua  F.stations.grill.coords      Cooking grill
+  config_vendor.lua  F.stations.stand.coords      Vendor stand (also the map blip)
+  Format: coords = vector3(x, y, z)   (z = ground level)
+
+UNVERIFIED ESTIMATES already in config_vineyard.lua (the vineyard runs, but correct them in game):
+  V.stations.press / tanks / shop / buyer  (Chateau Marlowe area, +/- 30 m)
+  V.blip.coords
+  V.fields A and B: origin, heading, spacing, rowGap (LOW confidence: walk the rows so each pick point sits on a vine)
+
+The server checks the player's real position against these coordinates (radius + 2 m, vertical tolerance 15 m),
+so wrong coordinates make the interactions fail with "You are too far away".

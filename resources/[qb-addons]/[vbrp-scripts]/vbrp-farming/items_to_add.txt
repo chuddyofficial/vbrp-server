@@ -1,0 +1,32 @@
+-- ============================================================================
+--  vbrp-farming: items to merge into qb-core/shared/items.lua  (NOT in fxmanifest.lua; owner copies from here)
+--  Paste the entries below into the QBCore.Shared.Items table, restart qb-core, then (re)start vbrp-farming.
+--  Items that ALREADY exist in qb-core and are used as-is: grape/wine/grapejuice (not used), tosti, sandwich,
+--  water_bottle, kurkakola.
+--  ICONS (all verified to exist in qb-inventory/html/images):
+--    grapes -> grape.png ; wines -> wine.png ; empty bottle -> empty_bottle.png ; bun -> baquette.png ;
+--    hot dog -> sandwich.png ; every other item -> placeholder.png (NEW ICON NEEDED, then change `image`):
+--      vb_shears, vb_basket, vb_yeast, vb_pest_spray, vb_sausage, vb_cheese
+--  The hot dog / wines are not consumable out of the box. To make vb_hotdog edible add
+--      ['vb_hotdog'] = math.random(40, 50),
+--  to the Eat list of qb-smallresources/config.lua (same place as sandwich and tosti).
+-- ============================================================================
+
+    -- Vineyard
+    vb_shears                    = { name = 'vb_shears', label = 'Pruning Shears', weight = 400, type = 'item', image = 'vb_shears.png', unique = false, useable = false, shouldClose = false, description = 'Sharp shears for pruning and harvesting grapes. They wear out' },
+    vb_basket                    = { name = 'vb_basket', label = 'Harvest Basket', weight = 600, type = 'item', image = 'vb_basket.png', unique = false, useable = false, shouldClose = false, description = 'A wicker basket for carrying freshly picked grapes' },
+    vb_grapes_prime              = { name = 'vb_grapes_prime', label = 'Prime Grapes', weight = 100, type = 'item', image = 'grape.png', unique = false, useable = false, shouldClose = false, description = 'Perfectly ripe grapes, ideal for fine wine' },
+    vb_grapes_standard           = { name = 'vb_grapes_standard', label = 'Standard Grapes', weight = 100, type = 'item', image = 'grape.png', unique = false, useable = false, shouldClose = false, description = 'Ordinary wine grapes' },
+    vb_yeast                     = { name = 'vb_yeast', label = 'Wine Yeast', weight = 50, type = 'item', image = 'vb_yeast.png', unique = false, useable = false, shouldClose = false, description = 'Yeast that starts the fermentation of grape must' },
+    vb_bottle                    = { name = 'vb_bottle', label = 'Empty Wine Bottle', weight = 250, type = 'item', image = 'empty_bottle.png', unique = false, useable = false, shouldClose = false, description = 'An empty glass bottle ready to be filled with wine' },
+    vb_pest_spray                = { name = 'vb_pest_spray', label = 'Vine Pest Spray', weight = 300, type = 'item', image = 'vb_pest_spray.png', unique = false, useable = false, shouldClose = false, description = 'Keeps pests off the vines' },
+    vb_wine_poor                 = { name = 'vb_wine_poor', label = 'Table Wine (Poor)', weight = 300, type = 'item', image = 'wine.png', unique = false, useable = false, shouldClose = false, description = 'A thin, sour wine. Better than vinegar' },
+    vb_wine_standard             = { name = 'vb_wine_standard', label = 'Table Wine', weight = 300, type = 'item', image = 'wine.png', unique = false, useable = false, shouldClose = false, description = 'A decent everyday wine' },
+    vb_wine_fine                 = { name = 'vb_wine_fine', label = 'Fine Wine', weight = 300, type = 'item', image = 'wine.png', unique = false, useable = false, shouldClose = false, description = 'A well made wine that restaurants will pay extra for' },
+    vb_wine_reserve              = { name = 'vb_wine_reserve', label = 'Reserve Wine', weight = 300, type = 'item', image = 'wine.png', unique = false, useable = false, shouldClose = false, description = 'An exceptional vintage from a master vintner' },
+
+    -- Food vendor
+    vb_sausage                   = { name = 'vb_sausage', label = 'Sausage', weight = 150, type = 'item', image = 'vb_sausage.png', unique = false, useable = false, shouldClose = false, description = 'A raw sausage for the grill' },
+    vb_bun                       = { name = 'vb_bun', label = 'Bread Bun', weight = 100, type = 'item', image = 'baquette.png', unique = false, useable = false, shouldClose = false, description = 'A fresh bread bun' },
+    vb_cheese                    = { name = 'vb_cheese', label = 'Cheese Slices', weight = 100, type = 'item', image = 'vb_cheese.png', unique = false, useable = false, shouldClose = false, description = 'Sliced cheese for sandwiches' },
+    vb_hotdog                    = { name = 'vb_hotdog', label = 'Hot Dog', weight = 200, type = 'item', image = 'sandwich.png', unique = false, useable = true, shouldClose = true, description = 'A grilled hot dog in a bun' },

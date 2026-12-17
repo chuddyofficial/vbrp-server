@@ -1,0 +1,1632 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="fonts.css">
+<!-- bump BOTH ?v= together: CEF caches these hard and mismatched versions
+     leave you with half of the old UI (and it never looks like a cache bug) -->
+<link rel="stylesheet" href="style.css?v=66">
+</head>
+<body>
+<div id="app" class="hidden">
+
+  <!-- fullscreen reversing-camera overlay (shown over the real game camera) -->
+  <div id="camOv" class="cam-ov">
+    <!-- guides are PROJECTED by the client from the real camera: the viewBox
+         is 1000×1000 stretched with preserveAspectRatio="none", so an x,y of
+         0…1000 maps 1:1 onto the game viewport the projection came from.
+         Every stroke is non-scaling so the stretch never distorts it. -->
+    <svg class="cam-ov-guides" id="ovSvg" viewBox="0 0 1000 1000" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="ovRail" x1="0" y1="1" x2="0" y2="0">
+          <stop offset="0" stop-color="#ffffff" stop-opacity=".95"/>
+          <stop offset=".7" stop-color="#ffffff" stop-opacity=".45"/>
+          <stop offset="1" stop-color="#ffffff" stop-opacity=".08"/>
+        </linearGradient>
+        <linearGradient id="ovPathFill" x1="0" y1="1" x2="0" y2="0">
+          <stop offset="0" stop-color="#0088FF" stop-opacity=".20"/>
+          <stop offset="1" stop-color="#0088FF" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      <path id="ovFill" fill="url(#ovPathFill)" d=""/>
+      <path id="ovB2" class="ov-band far" d=""/>
+      <path id="ovB1" class="ov-band mid" d=""/>
+      <path id="ovB0" class="ov-band near" d=""/>
+      <!-- dark under-stroke: the guides have to stay readable on pale
+           tarmac, wet asphalt and snow, so every coloured line is laid
+           over a black one of its own -->
+      <path id="ovLsh" class="ov-rail-sh" d=""/>
+      <path id="ovRsh" class="ov-rail-sh" d=""/>
+      <path id="ovL2" class="ov-rail zone-far" d=""/>
+      <path id="ovR2" class="ov-rail zone-far" d=""/>
+      <path id="ovL1" class="ov-rail zone-mid" d=""/>
+      <path id="ovR1" class="ov-rail zone-mid" d=""/>
+      <path id="ovL0" class="ov-rail zone-near" d=""/>
+      <path id="ovR0" class="ov-rail zone-near" d=""/>
+      <!-- The dashed obstacle trace used to be drawn here. It is gone on
+           purpose: the coloured rails already darken zone by zone as you
+           close on something, and a second dashed line over the top of
+           them was noise. The measured distance still shows, both as the
+           floating marker below and in the REAR box. -->
+    </svg>
+    <div class="cam-ov-labels" id="ovLabels"><span class="ov-lb ov-obs-lb" id="ovObsLb" style="display:none"></span></div>
+    <div class="cam-ov-top">
+      <span class="cam-pill left"><span class="rec-dot"></span><span id="ovTitle">Rear camera</span></span>
+      <span class="cam-pill right mono" id="ovMeta">—</span>
+    </div>
+    <div class="cam-ov-bottom">
+      <div class="cam-ov-box cam-ov-rearbox"><span class="cam-ntag" id="ovDistTag">REAR</span><span class="mono cam-ov-dist" id="ovDist">— m</span><div class="ov-bar"><div id="ovBarFill"></div></div></div>
+      <div class="cam-ov-box cam-ov-steer-box"><span class="cam-ntag">STEER</span><div class="ov-steer"><div id="ovSteerDot"></div></div><span class="mono cam-ov-gear" id="ovGear">R</span></div>
+      <span class="cam-ov-hint">Press E to close</span>
+    </div>
+  </div>
+
+  <!-- ghost-parking placement overlay (head-unit styled, no native UI) -->
+  <div id="ghostOv" class="ghost-ov">
+    <div class="cam-ov-top">
+      <span class="cam-pill left"><span class="rec-dot" style="background:#00c8b3"></span>Auto Park: choose a space</span>
+    </div>
+    <div class="ghost-ov-bar">
+      <span class="ghost-key"><b>Mouse</b> Position</span>
+      <span class="ghost-key"><b>Scroll</b> Rotate</span>
+      <span class="ghost-key go"><b>Left click</b> Park here</span>
+      <span class="ghost-key"><b>Right click</b> Cancel</span>
+    </div>
+  </div>
+
+  <div class="unit" id="unit" data-theme="dark">
+
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+      <!-- ══ ICONS ══════════════════════════════════════════════════════════
+           Drawn in one strict idiom: one 24×24 grid, one stroke weight,
+           round terminals, generous corner radii, and the fussy detail taken
+           out so each glyph still reads at 15px on a moving screen.
+
+           THE TEST EVERY GLYPH IN HERE HAS TO PASS is not "does it look like
+           the thing" — at 15px almost nothing does — it is "can it be
+           confused with any OTHER glyph in this set". Three failed it and
+           have been redrawn:
+
+             i-pod      was a second microphone, identical in silhouette to
+                        i-mic, so the Podcasts tile and the assistant button
+                        in the rail read as the same control. It is the
+                        broadcast mark now — a hub with radiating arcs.
+             i-climate  carried eighteen strokes on a 24 grid and turned into
+                        a grey smudge at the size the quick toggles use it.
+             i-set      was a twelve-tooth cog. A modern gear mark is six
+                        broad rounded lobes, and that rounding is the entire
+                        difference between a gear and clip art.
+
+           ⚠ TWO RULES THIS BLOCK OBEYS, AND BREAKING EITHER IS INVISIBLE
+             UNTIL IT IS NOT:
+
+           1. Anything used as an APP-TILE glyph must carry NO inline fill or
+              stroke. tileArt() renders the symbol through
+              `<use stroke="#fff" stroke-width="1.85" fill="none">` — twice,
+              once offset and dark to make the shadow — and the children
+              inherit that. An inline attribute on a child WINS over it, so a
+              filled path comes out as an invisible white blob on a
+              white-stroked tile.
+           2. Only transport glyphs (play/pause/next/prev/dots/wedges) carry
+              `fill="currentColor" stroke="none"`. They are never tiles.
+
+           The global rule is `svg { fill:none; stroke:currentColor;
+           stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round }`,
+           so a plain outline path needs no attributes at all.           -->
+
+      <!-- ── system ────────────────────────────────────────────────────── -->
+      <symbol id="i-home" viewBox="0 0 24 24"><path d="M2.9 11.4 12 4.05l9.1 7.35"/><path d="M5.6 9.65V19a1.9 1.9 0 0 0 1.9 1.9h9a1.9 1.9 0 0 0 1.9-1.9V9.65"/></symbol>
+      <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3.4" y="3.4" width="7.4" height="7.4" rx="2.4"/><rect x="13.2" y="3.4" width="7.4" height="7.4" rx="2.4"/><rect x="3.4" y="13.2" width="7.4" height="7.4" rx="2.4"/><rect x="13.2" y="13.2" width="7.4" height="7.4" rx="2.4"/></symbol>
+      <symbol id="i-back" viewBox="0 0 24 24"><path d="M14.9 4.8 7.7 12l7.2 7.2"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M4.9 12.7 9.9 17.7 19.3 6.6"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M6.3 6.3 17.7 17.7M17.7 6.3 6.3 17.7"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5.1v13.8M5.1 12h13.8"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.6"/><path d="M15.6 15.6 20.7 20.7"/></symbol>
+      <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="12" cy="5.5" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="18.5" r="1.6" fill="currentColor" stroke="none"/></symbol>
+      <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19.6V5.9M6.5 11.4 12 5.9l5.5 5.5"/></symbol>
+      <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4.4v13.7M6.5 12.6 12 18.1l5.5-5.5"/></symbol>
+      <symbol id="i-expand" viewBox="0 0 24 24"><path d="M6.6 14.7 12 9.3l5.4 5.4"/></symbol>
+      <symbol id="i-collapse" viewBox="0 0 24 24"><path d="M6.6 9.3 12 14.7l5.4-5.4"/></symbol>
+      <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 3.9v10.8M7.8 10.5 12 14.7l4.2-4.2M4.9 19.6h14.2"/></symbol>
+      <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4.3 19.7h4.2L20 8.2a2.65 2.65 0 0 0-3.75-3.75L4.3 15.5z"/><path d="M15.4 5.9 18.5 9"/></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15"/><path d="M9.6 7V5.3a1.7 1.7 0 0 1 1.7-1.7h1.4a1.7 1.7 0 0 1 1.7 1.7V7"/><path d="M6.7 7l.86 12.4a2 2 0 0 0 2 1.86h4.88a2 2 0 0 0 2-1.86L17.3 7"/><path d="M10.3 10.9v6.4M13.7 10.9v6.4"/></symbol>
+
+      <!-- ── theme ─────────────────────────────────────────────────────── -->
+      <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.3v2M12 19.7v2M2.3 12h2M19.7 12h2M5.15 5.15l1.42 1.42M17.43 17.43l1.42 1.42M18.85 5.15l-1.42 1.42M6.57 17.43l-1.42 1.42"/></symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.9 14.35A9.1 9.1 0 0 1 9.65 3.1 9.1 9.1 0 1 0 20.9 14.35z"/></symbol>
+
+      <!-- ── apps ──────────────────────────────────────────────────────── -->
+      <symbol id="i-nav" viewBox="0 0 24 24"><path d="M11.54 3.28a.5.5 0 0 1 .92 0l6.98 16.42a.5.5 0 0 1-.68.65L12 17.3l-6.76 3.05a.5.5 0 0 1-.68-.65z"/></symbol>
+      <symbol id="i-phone" viewBox="0 0 24 24"><path d="M6.35 3.3h2.8a1 1 0 0 1 .94.66l1.15 3.1a1 1 0 0 1-.35 1.15L9.3 9.35a12.3 12.3 0 0 0 5.35 5.35l1.14-1.59a1 1 0 0 1 1.15-.35l3.1 1.15a1 1 0 0 1 .66.94v2.8a1.85 1.85 0 0 1-2 1.85C11.4 19 5 12.6 4.5 5.3a1.85 1.85 0 0 1 1.85-2z"/></symbol>
+      <symbol id="i-msg" viewBox="0 0 24 24"><path d="M20.6 12.8a4.4 4.4 0 0 1-4.4 4.4H9.9l-4.15 2.95a.5.5 0 0 1-.79-.41V17.2A4.4 4.4 0 0 1 3.4 12.8V8.6a4.4 4.4 0 0 1 4.4-4.4h8.4a4.4 4.4 0 0 1 4.4 4.4z"/></symbol>
+      <symbol id="i-music" viewBox="0 0 24 24"><path d="M9.35 17.4V5.55l9.3-1.9V15.4"/><ellipse cx="7" cy="17.75" rx="2.35" ry="2.05"/><ellipse cx="16.3" cy="15.7" rx="2.35" ry="2.05"/></symbol>
+      <symbol id="i-car" viewBox="0 0 24 24"><path d="M3.2 16.3v-3.1l2.32-5.3A2.2 2.2 0 0 1 7.53 6.6h8.94a2.2 2.2 0 0 1 2.01 1.3l2.32 5.3v3.1"/><path d="M3.2 13.2h17.6"/><circle cx="7.25" cy="16.5" r="1.75"/><circle cx="16.75" cy="16.5" r="1.75"/></symbol>
+      <!-- A/C & Heat. A snowflake, because that is the one symbol every
+           driver already reads as "cold air" without a caption. -->
+      <!-- The old snowflake carried SIX arrowhead barbs as well as the
+           three spokes — eighteen strokes on a 24 grid. At the 15px it
+           is used at in the quick toggles that resolved to a grey smudge.
+           A modern snowflake keeps the three spokes and puts ONE
+           pair of barbs on each arm, which is what still reads small. -->
+      <symbol id="i-climate" viewBox="0 0 24 24"><path d="M12 3.1v17.8M4.3 7.55l15.4 8.9M19.7 7.55l-15.4 8.9"/><path d="M9.85 5.05 12 3.1l2.15 1.95M9.85 18.95 12 20.9l2.15-1.95M4.3 10.5l-1.35-2.85 3.1-.5M19.7 13.5l1.35 2.85-3.1.5M17.95 7.15l3.1.5-1.35 2.85M6.05 16.85l-3.1-.5 1.35-2.85"/></symbol>
+      <symbol id="i-cam" viewBox="0 0 24 24"><path d="M3.3 9a2.2 2.2 0 0 1 2.2-2.2h1.85l1.1-2a1 1 0 0 1 .88-.5h5.34a1 1 0 0 1 .88.5l1.1 2H18.5A2.2 2.2 0 0 1 20.7 9v7.6a2.2 2.2 0 0 1-2.2 2.2h-13a2.2 2.2 0 0 1-2.2-2.2z"/><circle cx="12" cy="12.4" r="3.4"/></symbol>
+      <symbol id="i-park" viewBox="0 0 24 24"><rect x="3.3" y="3.3" width="17.4" height="17.4" rx="5.2"/><path d="M9.5 17.2V7.5h3.35a2.9 2.9 0 0 1 0 5.8H9.5"/></symbol>
+      <!-- the hub is a STROKED dot (zero-length path, round cap), not a
+           filled circle: this glyph is an app tile, and an inline fill would
+           override the white stroke tileArt paints it with -->
+      <symbol id="i-diag" viewBox="0 0 24 24"><path d="M3.4 17.6a8.6 8.6 0 1 1 17.2 0"/><path d="M12 17.6 15.7 10.2"/><path d="M12 17.6h.02" stroke-width="3.2"/></symbol>
+      <symbol id="i-tune" viewBox="0 0 24 24"><path d="M3.7 7.2h4M12.9 7.2h7.4M3.7 16.8h9.2M18 16.8h2.3"/><circle cx="10.4" cy="7.2" r="2.5"/><circle cx="15.5" cy="16.8" r="2.5"/></symbol>
+      <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.7"/><path d="M3.3 12h17.4"/><path d="M12 3.3a13.4 13.4 0 0 1 0 17.4 13.4 13.4 0 0 1 0-17.4z"/></symbol>
+      <symbol id="i-reload" viewBox="0 0 24 24"><path d="M20.3 12a8.3 8.3 0 1 1-2.43-5.87"/><path d="M20.3 4.4v4.6h-4.6"/></symbol>
+      <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.6l2.6 5.27 5.82.85-4.21 4.1.99 5.79L12 16.87l-5.2 2.74.99-5.79-4.21-4.1 5.82-.85z"/></symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.2 4.6 6.1v5.5c0 4.3 3 8.3 7.4 9.5 4.4-1.2 7.4-5.2 7.4-9.5V6.1z"/></symbol>
+      <symbol id="i-weather" viewBox="0 0 24 24"><path d="M6.7 3.1v1.5M2.9 6.9h1.5M4.2 4.2l1.05 1.05M9.2 4.2 8.15 5.25"/><circle cx="6.7" cy="8.2" r="2.3"/><path d="M8.9 18.7h8.4a4 4 0 0 0 .2-8 5.3 5.3 0 0 0-10.05-.95A4 4 0 0 0 8.9 18.7z"/></symbol>
+      <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.3" y="5" width="17.4" height="15.7" rx="4"/><path d="M3.3 9.9h17.4M8.2 3.2v3.5M15.8 3.2v3.5"/></symbol>
+      <symbol id="i-notes" viewBox="0 0 24 24"><rect x="4.4" y="3.2" width="15.2" height="17.6" rx="3.6"/><path d="M8.1 8.4h7.8M8.1 12h7.8M8.1 15.6h4.9"/></symbol>
+      <symbol id="i-calc" viewBox="0 0 24 24"><rect x="4.6" y="2.8" width="14.8" height="18.4" rx="3.6"/><path d="M8.1 7.5h7.8"/><path d="M8.5 12h.02M12 12h.02M15.5 12h.02M8.5 16.3h.02M12 16.3h.02M15.5 16.3h.02" stroke-width="2.4"/></symbol>
+      <symbol id="i-wallet" viewBox="0 0 24 24"><rect x="2.8" y="5.6" width="18.4" height="12.8" rx="3.8"/><path d="M2.8 10.1h18.4M16.5 14.7h2.3"/></symbol>
+      <symbol id="i-sos" viewBox="0 0 24 24"><path d="M10.7 4.1a1.5 1.5 0 0 1 2.6 0l7.85 13.9a1.5 1.5 0 0 1-1.3 2.25H4.15a1.5 1.5 0 0 1-1.3-2.25z"/><path d="M12 9.5v4.6"/><path d="M12 17.4h.02" stroke-width="2.4"/></symbol>
+      <symbol id="i-game" viewBox="0 0 24 24"><path d="M8.4 7h7.2a5.3 5.3 0 0 1 5.25 4.6l.5 3.8A2.9 2.9 0 0 1 16.2 17l-1.1-1.6H8.9L7.8 17a2.9 2.9 0 0 1-5.15-1.6l.5-3.8A5.3 5.3 0 0 1 8.4 7z"/><path d="M7.1 10.4v3M5.6 11.9h3"/><path d="M15.6 11h.02M17.7 13.1h.02" stroke-width="2.4"/></symbol>
+      <!-- a gear mark: six broad rounded lobes on a circle,
+           not the twelve-tooth cog every icon set drew in 2014. The
+           corners are the whole character of it — a gear drawn with
+           square teeth reads as clip art at any size. -->
+      <!-- ⚠ GENERATED, NOT DRAWN BY HAND. Six lobes at 60° about (12,12),
+           tip radius 9.15, root 6.55, 22° of tip arc — every coordinate
+           computed so the thing is actually symmetric and actually centred
+           on the grid, which a gear traced by eye never quite is. -->
+      <symbol id="i-set" viewBox="0 0 24 24"><path d="M9.44 5.97L10.25 3.02A9.15 9.15 0 0 1 13.75 3.02L14.56 5.97A6.55 6.55 0 0 1 15.94 6.77L18.91 6A9.15 9.15 0 0 1 20.65 9.02L18.5 11.2A6.55 6.55 0 0 1 18.5 12.8L20.65 14.98A9.15 9.15 0 0 1 18.91 18L15.94 17.23A6.55 6.55 0 0 1 14.56 18.03L13.75 20.98A9.15 9.15 0 0 1 10.25 20.98L9.44 18.03A6.55 6.55 0 0 1 8.06 17.23L5.09 18A9.15 9.15 0 0 1 3.35 14.98L5.5 12.8A6.55 6.55 0 0 1 5.5 11.2L3.35 9.02A9.15 9.15 0 0 1 5.09 6L8.06 6.77A6.55 6.55 0 0 1 9.44 5.97Z"/><circle cx="12" cy="12" r="2.85"/></symbol>
+      <!-- a bag, with the corner radii a shopping bag actually uses:
+           the body is a rounded box rather than a tapered bucket, and
+           the handle sits inside it rather than on top of it -->
+      <symbol id="i-store" viewBox="0 0 24 24"><path d="M4.3 9.4a1.6 1.6 0 0 1 1.6-1.6h12.2a1.6 1.6 0 0 1 1.6 1.6v9.1a2.7 2.7 0 0 1-2.7 2.7H7a2.7 2.7 0 0 1-2.7-2.7z"/><path d="M8.9 10.6V6.85a3.1 3.1 0 0 1 6.2 0V10.6"/></symbol>
+      <symbol id="i-fuel" viewBox="0 0 24 24"><path d="M4.5 20.6V5.5a2.2 2.2 0 0 1 2.2-2.2h4.2a2.2 2.2 0 0 1 2.2 2.2v15.1"/><path d="M3.1 20.6h11.4M7 8.7h4.6"/><path d="M16.3 9.1 19 11.8v5.3a2.05 2.05 0 0 0 3.5 1.45"/><path d="M16.3 12.6H19"/></symbol>
+      <symbol id="i-signal" viewBox="0 0 24 24"><path d="M4 18.5v-2.7M9.33 18.5v-5.9M14.67 18.5V9.2M20 18.5V5.5" stroke-width="2.4"/></symbol>
+      <symbol id="i-lib" viewBox="0 0 24 24"><path d="M4.6 20V8.5M9.53 20V4M14.47 20v-9.6M19.4 20V6.5" stroke-width="2.2"/></symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M12 6.9V12l3.5 2.05"/></symbol>
+      <!-- ⚠ THIS WAS A SECOND MICROPHONE. Podcasts and the voice
+           assistant shipped the same glyph — a capsule, an arc and a
+           stand — so the app tile and the mic button in the rail were
+           indistinguishable at a glance, which is the one thing an
+           icon has to avoid. It is the broadcast mark now: a hub with
+           two pairs of radiating arcs, which is what podcast marks
+           generally use, and it cannot be mistaken for
+           anything else in the set. -->
+      <symbol id="i-pod" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.45"/><path d="M8.05 16.35a5.6 5.6 0 0 1 0-8.7M15.95 7.65a5.6 5.6 0 0 1 0 8.7"/><path d="M5.05 19.6a9.9 9.9 0 0 1 0-15.2M18.95 4.4a9.9 9.9 0 0 1 0 15.2"/></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.6" y="10.1" width="14.8" height="10.7" rx="3.5"/><path d="M8 10.1V7.3a4 4 0 0 1 8 0v2.8"/></symbol>
+      <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 3.1v8.5"/><path d="M6.85 6.55a7.65 7.65 0 1 0 10.3 0"/></symbol>
+      <symbol id="i-light" viewBox="0 0 24 24"><path d="M12 2.9a6.35 6.35 0 0 1 3.7 11.5v1.9H8.3v-1.9A6.35 6.35 0 0 1 12 2.9z"/><path d="M9.4 18.5h5.2M10.4 21.2h3.2"/></symbol>
+      <!-- the car-controls set: a door seen from the side, a lid (hood/trunk),
+           a window with its glass on the way down, an underglow zone, the
+           belt across a torso, and a seat -->
+      <symbol id="i-door" viewBox="0 0 24 24"><path d="M4.6 20.2V9.6L10.4 3.8h9v16.4z"/><path d="M14.6 12.6h2.8"/></symbol>
+      <symbol id="i-doorwin" viewBox="0 0 24 24"><path d="M4.6 20.2V9.6L10.4 3.8h9v16.4z"/><path d="M8.2 10.4 11.6 6.8h5.4v3.6z"/><path d="M14.6 14.8h2.8"/></symbol>
+      <symbol id="i-lid" viewBox="0 0 24 24"><path d="M4.2 15.6 12 7.6l7.8 8"/><path d="M5.6 19.8h12.8"/></symbol>
+      <symbol id="i-window" viewBox="0 0 24 24"><rect x="4" y="4.4" width="16" height="15.2" rx="2.6"/><path d="M9 10.4l3 3 3-3"/></symbol>
+      <symbol id="i-glow" viewBox="0 0 24 24"><path d="M3.6 6.4h16.8"/><path d="M5.4 10.2c0 3.8 2.9 6.8 6.6 6.8s6.6-3 6.6-6.8"/><path d="M8.4 20.4h7.2"/></symbol>
+      <symbol id="i-belt" viewBox="0 0 24 24"><circle cx="12" cy="5.2" r="2.4"/><path d="M6.5 20.6c0-4.6 2.3-7.6 5.5-7.6s5.5 3 5.5 7.6"/><path d="M8 13.4l8.6 7.2"/></symbol>
+      <symbol id="i-seat" viewBox="0 0 24 24"><path d="M8.2 3.8h6.4a2 2 0 0 1 2 2.3l-1 7.7H7.6l-1.4-7.7a2 2 0 0 1 2-2.3z"/><path d="M6.4 13.8h11.4a1.6 1.6 0 0 1 1.6 1.6v3a1.6 1.6 0 0 1-1.6 1.6H8.2z"/></symbol>
+      <symbol id="i-mic" viewBox="0 0 24 24"><rect x="8.9" y="2.4" width="6.2" height="11.6" rx="3.1"/><path d="M5.3 11.3a6.7 6.7 0 0 0 13.4 0"/><path d="M12 18v3.4"/></symbol>
+      <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5.9 21V3.9"/><path d="M5.9 5.1h11.9a.5.5 0 0 1 .42.77L16.1 9.1l2.11 3.23a.5.5 0 0 1-.42.77H5.9"/></symbol>
+
+      <!-- ── audio ─────────────────────────────────────────────────────── -->
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M7.4 5.05a1.1 1.1 0 0 1 1.66-.95l10.1 6.95a1.1 1.1 0 0 1 0 1.9L9.06 19.9a1.1 1.1 0 0 1-1.66-.95z" fill="currentColor" stroke="none"/></symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6.5" y="4.6" width="4.1" height="14.8" rx="1.7" fill="currentColor" stroke="none"/><rect x="13.4" y="4.6" width="4.1" height="14.8" rx="1.7" fill="currentColor" stroke="none"/></symbol>
+      <symbol id="i-next" viewBox="0 0 24 24"><path d="M5.6 5.6a1 1 0 0 1 1.53-.85l8.4 5.55a1 1 0 0 1 0 1.7l-8.4 5.55A1 1 0 0 1 5.6 16.6z" fill="currentColor" stroke="none"/><rect x="16.6" y="5" width="2.9" height="14" rx="1.45" fill="currentColor" stroke="none"/></symbol>
+      <symbol id="i-prev" viewBox="0 0 24 24"><path d="M18.4 5.6a1 1 0 0 0-1.53-.85l-8.4 5.55a1 1 0 0 0 0 1.7l8.4 5.55a1 1 0 0 0 1.53-.85z" fill="currentColor" stroke="none"/><rect x="4.5" y="5" width="2.9" height="14" rx="1.45" fill="currentColor" stroke="none"/></symbol>
+      <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M3.5 6.7h3.2l2.65 3.6M14.4 17.3h3.3M3.5 17.3h3.2l7.7-10.6h4"/><path d="m15.4 4.3 2.9 2.4-2.9 2.4M15.4 14.9l2.9 2.4-2.9 2.4"/></symbol>
+      <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M6.4 8.2h10.2a3.2 3.2 0 0 1 3.2 3.2v1.1M17.6 15.8H7.4a3.2 3.2 0 0 1-3.2-3.2v-1.1"/><path d="m15.4 5.9 2.4 2.3-2.4 2.3M8.6 18.1l-2.4-2.3 2.4-2.3"/></symbol>
+      <symbol id="i-repeat1" viewBox="0 0 24 24"><path d="M6.4 8.2h10.2a3.2 3.2 0 0 1 3.2 3.2v1.1M17.6 15.8H7.4a3.2 3.2 0 0 1-3.2-3.2v-1.1"/><path d="m15.4 5.9 2.4 2.3-2.4 2.3M8.6 18.1l-2.4-2.3 2.4-2.3"/><path d="M11.2 10.9 12.4 10.2v3.6" stroke-width="1.5"/></symbol>
+      <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.3c-.34 0-6.6-3.86-8.1-7.62a5.05 5.05 0 0 1 8.1-5.5 5.05 5.05 0 0 1 8.1 5.5c-1.5 3.76-7.76 7.62-8.1 7.62z"/></symbol>
+      <symbol id="i-voice" viewBox="0 0 24 24"><path d="M4 9.4h3.2l4.1-3.35a.5.5 0 0 1 .82.39v11.12a.5.5 0 0 1-.82.39L7.2 14.6H4a.7.7 0 0 1-.7-.7v-3.8a.7.7 0 0 1 .7-.7z"/><path d="M15.1 9.5a3.55 3.55 0 0 1 0 5M17.8 6.8a7.4 7.4 0 0 1 0 10.4"/></symbol>
+      <symbol id="i-voiceoff" viewBox="0 0 24 24"><path d="M4 9.4h3.2l4.1-3.35a.5.5 0 0 1 .82.39v11.12a.5.5 0 0 1-.82.39L7.2 14.6H4a.7.7 0 0 1-.7-.7v-3.8a.7.7 0 0 1 .7-.7z"/><path d="M15.6 9.6 20.6 14.6M20.6 9.6 15.6 14.6"/></symbol>
+      <symbol id="i-queue" viewBox="0 0 24 24"><path d="M4 6.9h11.4M4 12h11.4M4 17.1h7.2"/><path d="M17.4 13.3a.5.5 0 0 1 .76-.43l4.1 2.5a.5.5 0 0 1 0 .86l-4.1 2.5a.5.5 0 0 1-.76-.43z" fill="currentColor" stroke="none"/></symbol>
+      <symbol id="i-yt" viewBox="0 0 24 24"><rect x="2.5" y="5.4" width="19" height="13.2" rx="4.4"/><path d="M10.1 9.05a.5.5 0 0 1 .76-.43l4.6 2.95a.5.5 0 0 1 0 .86l-4.6 2.95a.5.5 0 0 1-.76-.43z" fill="currentColor" stroke="none"/></symbol>
+
+      <!-- ── turn-by-turn ───────────────────────────────────────────────
+           A stroked shaft plus a SOLID head. At 34px on a moving screen
+           the head is the only part the eye reads, and an outlined one
+           vanishes. These are never app tiles, so the fill is safe. -->
+      <symbol id="i-turn-straight" viewBox="0 0 24 24"><path d="M12 21.4V9.4" stroke-width="2.7"/><path d="M12 2.9 17.5 9.9H6.5z" fill="currentColor" stroke="none"/></symbol>
+      <symbol id="i-turn-right" viewBox="0 0 24 24"><path d="M7 21.4v-9A3.4 3.4 0 0 1 10.4 9H14.6" stroke-width="2.7"/><path d="M13.5 4.2 20.6 9l-7.1 4.8z" fill="currentColor" stroke="none"/></symbol>
+      <symbol id="i-turn-left" viewBox="0 0 24 24"><path d="M17 21.4v-9A3.4 3.4 0 0 0 13.6 9H9.4" stroke-width="2.7"/><path d="M10.5 4.2 3.4 9l7.1 4.8z" fill="currentColor" stroke="none"/></symbol>
+      <symbol id="i-turn-sright" viewBox="0 0 24 24"><path d="M7.7 21.4v-6.6a4.2 4.2 0 0 1 1.7-3.38l4.3-3.15" stroke-width="2.7"/><path d="M12.2 3.5 19.8 3l-1.35 7.5z" fill="currentColor" stroke="none"/></symbol>
+      <symbol id="i-turn-sleft" viewBox="0 0 24 24"><path d="M16.3 21.4v-6.6a4.2 4.2 0 0 0-1.7-3.38L10.3 8.27" stroke-width="2.7"/><path d="M11.8 3.5 4.2 3l1.35 7.5z" fill="currentColor" stroke="none"/></symbol>
+      <symbol id="i-turn-u" viewBox="0 0 24 24"><path d="M7.4 21.4V11a4.3 4.3 0 0 1 8.6 0v3.5" stroke-width="2.7"/><path d="M11.9 13.7h8.2L16 20.9z" fill="currentColor" stroke="none"/></symbol>
+      <!-- recentre: the map has been dragged away from the car, this puts it back -->
+      <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 1.6v3.2M12 19.2v3.2M1.6 12h3.2M19.2 12h3.2"/><circle cx="12" cy="12" r="2.3" fill="currentColor" stroke="none"/></symbol>
+      <!-- ── the shared tile treatment ──────────────────────────────────
+           Every app icon is its own drawing (see TILE_ART in app.js), so
+           what holds the set together is these two: the same light across
+           all of them, and the same rim.
+
+           icon-gloss is MUCH softer than the tile-gloss below it. That one
+           was built for a glass button — a 40%-white hot spot in the upper
+           left — and over drawn artwork it washes the picture out: the
+           yellow band on Notes goes cream, the map goes foggy. A modern
+           phone icon is a lit flat surface, not a lens, so this is a gentle
+           top-down lift and nothing more.
+
+           icon-rim is the one piece of the old treatment worth keeping: a
+           stroke that is bright along the top edge and dark by the bottom.
+           A uniform rim is the single biggest tell of a hand-made icon. -->
+      <linearGradient id="icon-gloss" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fff" stop-opacity=".07"/>
+        <stop offset=".4" stop-color="#fff" stop-opacity=".01"/>
+        <stop offset=".75" stop-color="#000" stop-opacity="0"/>
+        <stop offset="1" stop-color="#000" stop-opacity=".07"/>
+      </linearGradient>
+      <linearGradient id="icon-rim" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fff" stop-opacity=".30"/>
+        <stop offset=".42" stop-color="#fff" stop-opacity=".06"/>
+        <stop offset="1" stop-color="#000" stop-opacity=".14"/>
+      </linearGradient>
+      <!-- shared bits for the app-icon artwork (tileArt): top gloss + glyph shadow -->
+      <radialGradient id="tile-gloss" cx="0.35" cy="-0.05" r="1.15">
+        <stop offset="0" stop-color="#fff" stop-opacity=".40"/>
+        <stop offset=".35" stop-color="#fff" stop-opacity=".13"/>
+        <stop offset=".6" stop-color="#fff" stop-opacity="0"/>
+      </radialGradient>
+      <filter id="f-tsh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="1.5" stdDeviation="1.4" flood-color="#000" flood-opacity=".32"/></filter>
+      <linearGradient id="tile-bot" x1="0" y1="0" x2="0" y2="1">
+        <stop offset=".62" stop-color="#000" stop-opacity="0"/>
+        <stop offset="1" stop-color="#000" stop-opacity=".14"/>
+      </linearGradient>
+    </defs></svg>
+
+    <nav class="rail">
+      <!-- the current-app marker. One bar for the whole column that slides
+           to whatever is active; positioned by railMark() in app.js -->
+      <span class="rail-mark" id="railMark"></span>
+      <button id="btnHome" class="rail-btn rail-home" data-i18n-title="ui.home" title="Home"><svg width="24" height="24" class="st17"><use href="#i-home"/></svg></button>
+      <button id="btnApps" class="rail-btn rail-apps" data-i18n-title="ui.allApps" title="All apps"><svg width="24" height="24" class="st17j"><use href="#i-grid"/></svg></button>
+      <div class="rail-sep"></div>
+      <div id="dock" class="dock"></div>
+      <div class="rail-spring"></div>
+      <button id="btnTheme" class="theme-btn" data-i18n-title="ui.theme" title="Theme"><svg width="22" height="22" class="st17"><use id="themeIcon" href="#i-sun"/></svg></button>
+      <button id="btnAssistant" class="assist-btn" data-i18n-title="ui.assistant" title="Voice assistant"><svg width="26" height="26" class="st18"><use href="#i-mic"/></svg></button>
+    </nav>
+
+    <div class="main-col">
+      <header class="topbar">
+        <div class="tb-veh">
+          <svg width="18" height="18" class="tb-caric"><use href="#i-car"/></svg>
+          <span class="tb-name" id="hVehName">Vehicle</span>
+          <span class="tb-plate mono" id="hPlate">—</span>
+        </div>
+        <!-- ── the manoeuvre arrow, ALWAYS UP WHILE A ROUTE IS RUNNING ──
+             The status pill next to it shows ONE live thing at a time and
+             a call outranks a turn — so the moment the phone rang, the only
+             indication of where to go disappeared off the top of the screen.
+             This strip is not a competitor for that slot: it exists solely
+             while `route.active`, it carries the arrow and the distance to
+             the manoeuvre, and nothing can push it out. Straight ahead gets
+             the straight arrow rather than nothing, because "no arrow" and
+             "keep going" have to look different at a glance. -->
+        <div class="tb-turn" id="tbTurn">
+          <span class="tbt-ic"><svg width="17" height="17" viewBox="0 0 24 24"><use id="tbTurnIc" href="#i-turn-straight"/></svg></span>
+          <span class="mono tbt-dist" id="tbTurnDist">—</span>
+          <span class="tbt-street" id="tbTurnStreet"></span>
+        </div>
+        <div class="spring"></div>
+        <!-- ── the status pill ────────────────────────────────────────
+             A pill that carries whatever is LIVE. It is the clock when
+             nothing is happening, and it morphs — width and content — into
+             the call, the next turn, or what is playing. One place to
+             glance at instead of four. -->
+        <button class="island" id="island">
+          <span class="isl-left" id="islLeft">
+            <svg width="15" height="15"><use id="islIcon" href="#i-clock"/></svg>
+          </span>
+          <span class="isl-mid">
+            <span class="isl-main mono" id="islMain">00:00</span>
+            <span class="isl-sub" id="islSub"></span>
+          </span>
+          <span class="isl-right" id="islRight">
+            <span class="isl-eq" id="islEq"><i></i><i></i><i></i></span>
+          </span>
+        </button>
+        <div class="spring"></div>
+        <div class="tb-right">
+          <div class="tb-speed"><span class="mono" id="hSpeed">0</span><span class="tb-unit" id="hUnit">KM/H</span></div>
+          <span class="tb-gear mono" id="hGear">P</span>
+          <div class="tb-fuel">
+            <svg width="15" height="15"><use href="#i-fuel"/></svg>
+            <span class="tb-fuelbar"><span id="hFuelFill"></span></span>
+          </div>
+          <span class="tb-temp" id="hTemp">--°</span>
+          <svg width="15" height="15" class="tb-sig"><use href="#i-signal"/></svg>
+          <span class="tb-user">
+            <span class="tb-ava" id="hInitials">--</span>
+            <span class="tb-uname" id="hPlayer">Driver</span>
+          </span>
+        </div>
+      </header>
+
+      <main class="stage">
+
+        <!-- ══ HOME ══ -->
+        <div id="view-home" class="view">
+          <div class="home-grid">
+            <section class="home-map">
+              <div class="tilemap" id="homeMap">
+                <div class="tm-world" id="homeMapWorld">
+                  <!-- ── the route, drawn the way the game's own minimap draws it ──
+                       THREE layers, and the order is the whole look:
+                         · a wide translucent CASING, which is what gives the
+                           line the soft halo it has on the minimap
+                         · the solid core on top of it
+                         · white chevrons along it for direction
+                       The white dashes that used to be layer two are gone. The
+                       minimap has no dashes — it has chevrons — and a dashed
+                       white line over a blue one at this width read as a
+                       zebra crossing rather than as a route.
+                       Both strokes are the driver's accent so the map still
+                       follows the theme; --acc-45 is the same colour at 45%,
+                       precomputed (no color-mix in CEF — see style.css). -->
+                  <svg class="tm-route" id="homeRouteSvg">
+                    <path id="homeRoutePath" vector-effect="non-scaling-stroke" fill="none" stroke="var(--acc-45)" stroke-width="10.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path id="homeRoutePath2" vector-effect="non-scaling-stroke" fill="none" stroke="var(--accent)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path id="homeRouteArr" class="tm-arrows" d=""/>
+                  </svg>
+                  <div class="tm-dest" id="homeDestPin"></div>
+                </div>
+                <div class="tm-player" id="homeMe"><svg width="28" height="28" viewBox="0 0 24 24" style="fill:var(--accent);stroke:#fff;stroke-width:1.5"><path d="M12 3 19.5 20.5 12 16.5 4.5 20.5z"/></svg></div>
+              </div>
+              <!-- the home map is a map, not a picture of one: scroll to zoom,
+                   drag to look around, tap a spot to take it into Navigation -->
+              <div class="map-ctl">
+                <button id="homeRecentre" class="tm-recentre" data-i18n-title="home.recentre" title="Recentre on the car"><svg width="17" height="17"><use href="#i-target"/></svg></button>
+                <button id="homeZoomIn" data-i18n-title="home.zoomIn" title="Zoom in">+</button>
+                <button id="homeZoomOut" data-i18n-title="home.zoomOut" title="Zoom out">−</button>
+              </div>
+              <div class="map-top">
+                <button id="homeTurnBtn" class="map-turn">
+                  <span class="map-turnic"><svg width="22" height="22" viewBox="0 0 24 24" style="color:#fff"><use id="homeTurnIc" href="#i-nav"/></svg></span>
+                  <span class="map-turntxt"><span id="homeTurn">No route</span><span id="homeStreet">Open Navigation to set one</span></span>
+                  <span class="mono map-turndist" id="homeDist"></span>
+                </button>
+              </div>
+              <div class="map-bottom">
+                <span class="map-cell"><span class="label" data-i18n="home.arriving">Arriving</span><span class="mono map-big" id="homeEta">—</span></span>
+                <span class="vsep"></span>
+                <span class="map-cell"><span class="label" data-i18n="home.distance">Distance</span><span class="mono map-big" id="homeRDist">—</span></span>
+                <span class="vsep"></span>
+                <span class="map-cell grow"><span class="label" data-i18n="home.destination">Destination</span><span class="map-dest" id="homeDest">No destination</span></span>
+                <button id="homeEndRoute" class="btn-end" data-i18n="home.end">End</button>
+              </div>
+            </section>
+
+            <div class="home-side">
+              <section class="card np-card">
+                <div class="np-art" id="npArt"><svg width="26" height="26" class="np-artic"><use href="#i-music"/></svg></div>
+                <div class="np-meta">
+                  <div class="np-title" id="npTitle">Nothing playing</div>
+                  <div class="np-artist" id="npArtist">—</div>
+                  <div class="np-bar"><div id="npFill"></div></div>
+                  <div class="np-times mono"><span id="npElapsed">0:00</span><span id="npLen">0:00</span></div>
+                </div>
+                <div class="np-btns">
+                  <button id="npPlay" class="np-play"><svg width="18" height="18"><use id="npPlayIcon" href="#i-play"/></svg></button>
+                  <button id="npNext" class="np-nextb"><svg width="16" height="16"><use href="#i-next"/></svg></button>
+                </div>
+              </section>
+
+              <div class="home-two">
+                <button class="card mini-card" id="homeWeather">
+                  <div class="mini-head"><span class="label" data-i18n="home.weather">Weather</span><svg width="20" height="20" class="ic-sky"><use href="#i-weather"/></svg></div>
+                  <div class="mini-big mono" id="homeTemp">--°</div>
+                  <div class="mini-sub" id="homeCond">— · —</div>
+                </button>
+                <button class="card mini-card" id="homeClimate">
+                  <div class="mini-head"><span class="label" data-i18n="home.cabin">Cabin</span><svg width="20" height="20" class="ic-cyan"><use href="#i-climate"/></svg></div>
+                  <div class="mini-big mono" id="homeCabin">21°</div>
+                  <div class="mini-sub" id="homeCabSub">Fan 3 · A/C on</div>
+                </button>
+              </div>
+
+              <section class="card recents-card">
+                <div class="rec-head"><span class="label" data-i18n="home.recent">Recent</span><button id="homePhoneLink" class="link-btn" data-i18n="home.phone">Phone</button></div>
+                <div class="rec-list" id="homeRecents"></div>
+              </section>
+
+              <section class="card qt-card" id="quickToggles"></section>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══ ALL APPS — the home screen ══ -->
+        <div id="view-apps" class="view">
+          <div class="apps-wall"></div>
+          <div class="apps-home">
+            <div class="home-widgets">
+              <button class="home-widget wg-weather" id="wgWeather">
+                <span class="wgw-top"><span class="wgw-city" id="wgCity">Los Santos</span><svg width="18" height="18"><use href="#i-weather"/></svg></span>
+                <span class="wgw-temp mono" id="wgTemp">--°</span>
+                <span class="wgw-cond" id="wgCond">—</span>
+                <span class="wgw-hl mono" id="wgHL">H:--° L:--°</span>
+              </button>
+              <button class="home-widget wg-music" id="wgMusic">
+                <span class="wgm-art" id="wgArt"><svg width="22" height="22"><use href="#i-music"/></svg></span>
+                <span class="wgm-meta">
+                  <span class="wgm-title" id="wgTitle">Nothing playing</span>
+                  <span class="wgm-sub" id="wgArtist">Tap to open Audio</span>
+                  <span class="wgm-bar"><span id="wgFill"></span></span>
+                </span>
+                <span class="wgm-play" id="wgPlay"><svg width="16" height="16"><use id="wgPlayIcon" href="#i-play"/></svg></span>
+              </button>
+              <button class="home-widget wg-veh" id="wgVeh">
+                <span class="wgv-top"><svg width="17" height="17"><use href="#i-car"/></svg><span class="wgv-name" id="wgVehName">Vehicle</span><span class="wgv-plate mono" id="wgPlate">—</span></span>
+                <span class="wgv-fuelrow"><span class="wgv-fuelbar"><span id="wgFuelFill"></span></span><span class="mono wgv-fuelpct" id="wgFuelPct">--%</span></span>
+                <span class="wgv-chips"><span class="wgv-chip" id="wgLock">—</span><span class="wgv-chip" id="wgEng">—</span></span>
+              </button>
+            </div>
+            <!-- ⚠ THE BOTTOM DOCK IS GONE ON PURPOSE. It held Navigation,
+                 Phone, Messages and Music — the same four apps sitting in the
+                 grid directly above it, and three of them also in the left
+                 rail. Three copies of one shortcut is three chances to look
+                 in the wrong place. The rail is the global dock now; this
+                 screen is the full grid, and it gets the height back. -->
+            <div class="apps-head">
+              <span class="apps-title" data-i18n="ui.allApps">All apps</span>
+              <span class="apps-count" id="appsCount"></span>
+              <span class="spring"></span>
+              <div class="apps-search">
+                <svg width="14" height="14"><use href="#i-search"/></svg>
+                <input id="appsQuery" data-i18n-ph="ui.search" placeholder="Search">
+              </div>
+            </div>
+            <div class="apps-grid" id="appsGrid"></div>
+          </div>
+        </div>
+
+        <!-- ══ APP SHELL ══ -->
+        <div id="view-app" class="view">
+          <div class="app-head">
+            <button id="btnBack" class="back-btn"><svg width="20" height="20" class="st19"><use href="#i-back"/></svg></button>
+            <span class="app-headic" id="curTile"></span>
+            <h2 id="curName">App</h2>
+            <div class="spring"></div>
+            <span class="app-hint" id="curHint"></span>
+          </div>
+          <div class="app-body">
+
+            <section class="screen" id="s-nav">
+              <div class="nav-grid">
+                <div class="nav-left">
+                  <div class="nav-search">
+                    <svg width="16" height="16"><use href="#i-search"/></svg>
+                    <input id="navQuery" data-i18n-ph="nav.searchPlaceholder" placeholder="Search address or place">
+                  </div>
+                  <div class="card24 nav-box">
+                    <span class="label pad" data-i18n="nav.savedPlaces">Saved places</span>
+                    <div id="navUserFavs"></div>
+                    <div id="navFavs"></div>
+                    <div class="nav-savebar">
+                      <input id="favName" data-i18n-ph="nav.namePlaceholder" placeholder="Name (e.g. Home)">
+                      <button class="chip-btn" id="favSaveHere" data-i18n="nav.saveHere">Save here</button>
+                    </div>
+                  </div>
+                  <div class="card24 nav-box nav-results">
+                    <span class="label pad" id="navListLabel">Nearby places</span>
+                    <div id="navPlaces"></div>
+                  </div>
+                </div>
+                <div class="nav-map">
+                  <!-- ── the turn card ────────────────────────────────────
+                       The Navigation app had no turn indicator at all: a map
+                       and a one-line summary chip, which is not navigation.
+                       This is the instruction, big, with the real arrow the
+                       game GPS reports and the destination under it.
+
+                       It lives TOP LEFT, where every nav system puts the
+                       manoeuvre and where the eye goes first. It used to be
+                       tucked into the right-hand corner behind the zoom
+                       buttons, which is why nobody ever saw the arrows. -->
+                  <div class="nav-turncard" id="navTurnCard">
+                    <div class="ntc-main">
+                      <span class="ntc-arrow"><svg width="42" height="42" viewBox="0 0 24 24"><use id="navTurnIc" href="#i-turn-straight"/></svg></span>
+                      <span class="ntc-txt">
+                        <span class="ntc-dist"><b class="mono" id="navTurnDist">—</b><i id="navTurnUnit"></i></span>
+                        <span class="ntc-street" id="navTurnStreet">No route</span>
+                      </span>
+                    </div>
+                    <div class="ntc-then" id="navThen"></div>
+                  </div>
+                  <div class="tilemap" id="navMap">
+                    <div class="tm-world" id="navMapWorld">
+                      <!-- casing · core · chevrons — see the note on the home map -->
+                      <svg class="tm-route" id="navRouteSvg">
+                        <path id="navRoutePath" vector-effect="non-scaling-stroke" fill="none" stroke="var(--acc-45)" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path id="navRoutePath2" vector-effect="non-scaling-stroke" fill="none" stroke="var(--accent)" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path id="navRouteArr" class="tm-arrows" d=""/>
+                      </svg>
+                      <div class="tm-dest" id="navDestPin"></div>
+                      <div class="tm-temppin" id="navTempPin"></div>
+                    </div>
+                    <div class="tm-player" id="navMe"><svg width="30" height="30" viewBox="0 0 24 24" style="fill:var(--accent);stroke:#fff;stroke-width:1.5"><path d="M12 3 19.5 20.5 12 16.5 4.5 20.5z"/></svg></div>
+                  </div>
+                  <div class="nav-pinbar" id="navPinBar">
+                    <span class="nav-chip" data-i18n="nav.pinnedLocation">Pinned location</span>
+                    <button class="chip-btn go" id="pinGo" data-i18n="nav.go">Go</button>
+                    <button class="chip-btn" id="pinSave" data-i18n="ui.save">Save</button>
+                    <button class="chip-btn" id="pinClear">✕</button>
+                  </div>
+                  <div class="nav-chips">
+                    <span class="nav-chip" id="navRouteInfo">No active route</span>
+                    <button class="nav-chip voice-toggle" id="navVoiceBtn" data-i18n-title="nav.voiceTitle" title="Spoken turn-by-turn guidance">
+                      <svg width="15" height="15"><use id="navVoiceIcon" href="#i-voice"/></svg><span id="navVoiceLbl">Voice on</span>
+                    </button>
+                    <span class="nav-chip dim" data-i18n="nav.fastest">Fastest route</span>
+                  </div>
+                  <div class="nav-zoom">
+                    <button id="navRecentre" class="tm-recentre" data-i18n-title="home.recentre" title="Recentre on the car"><svg width="18" height="18"><use href="#i-target"/></svg></button>
+                    <button id="navZoomIn" data-i18n-title="home.zoomIn" title="Zoom in">+</button>
+                    <button id="navZoomOut" data-i18n-title="home.zoomOut" title="Zoom out">−</button>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="screen" id="s-phone">
+              <div class="ph-wrap">
+                <div class="ph-top">
+                  <div class="pill-tabs" id="phoneTabs"></div>
+                  <div class="ph-me"><span class="label">My number</span><span class="mono ph-mynum" id="phMyNum">—</span></div>
+                </div>
+                <div class="ph-pane" id="phoneRecents"></div>
+                <div class="ph-pane" id="phoneContacts">
+                  <div class="ph-addrow">
+                    <input id="phAddName" placeholder="Name" maxlength="32" autocomplete="off">
+                    <input id="phAddNum" class="mono" placeholder="Number" maxlength="16" autocomplete="off">
+                    <button class="accent-btn" id="phAddBtn">Add</button>
+                    <button class="chip-btn" id="phNearBtn">Nearby</button>
+                  </div>
+                  <div class="ph-near" id="phNear"></div>
+                  <div class="ph-list" id="phContactList"></div>
+                </div>
+                <div class="ph-pane ph-keypadwrap" id="phoneKeypad">
+                  <div class="keypad" id="keypadKeys"></div>
+                  <div class="dialcol">
+                    <span class="label">Dial a number</span>
+                    <span class="mono dialnum" id="dialNum">&nbsp;</span>
+                    <div class="dial-actions">
+                      <button class="dial-side" id="dialDel" title="Delete"><svg width="14" height="14"><use href="#i-x"/></svg></button>
+                      <button class="dial-btn" id="dialCall"><svg width="28" height="28" fill="currentColor" stroke="none"><use href="#i-phone"/></svg></button>
+                      <button class="dial-side" id="dialMsg" title="Message"><svg width="18" height="18"><use href="#i-msg"/></svg></button>
+                    </div>
+                    <div class="dial-emerg" id="dialEmerg"></div>
+                  </div>
+                </div>
+                <!-- the call, inside the app: incoming (answer / decline),
+                     calling, or connected (mute / end). Painted from the
+                     server's state by callPaint(). -->
+                <div class="call-overlay" id="callOverlay">
+                  <span class="call-ava" id="callAva">--</span>
+                  <span class="call-name" id="callName">—</span>
+                  <span class="call-role" id="callRole">—</span>
+                  <span class="mono call-timer" id="callTimer">0:00</span>
+                  <div class="call-btns">
+                    <button class="call-mute" id="callMute" title="Mute"><svg width="22" height="22" class="st18"><use id="callMuteIcon" href="#i-mic"/></svg></button>
+                    <button class="call-answer" id="callAnswerBtn" title="Answer"><svg width="24" height="24" fill="currentColor" stroke="none"><use href="#i-phone"/></svg></button>
+                    <button class="call-end" id="callEndBtn" title="End"><svg width="22" height="22" class="st22"><use href="#i-x"/></svg></button>
+                  </div>
+                  <span class="call-keys" id="callKeys"></span>
+                </div>
+              </div>
+            </section>
+
+            <section class="screen" id="s-messages">
+              <div class="msg-grid">
+                <div class="msg-side">
+                  <div class="msg-sidehead">
+                    <span class="label">Conversations</span>
+                    <button class="msg-new" id="msgNew" title="New message"><svg width="15" height="15"><use href="#i-plus"/></svg></button>
+                  </div>
+                  <div class="msg-threads" id="threadList"></div>
+                </div>
+                <div class="msg-main">
+                  <div class="msg-head">
+                    <span class="msg-dot" id="threadDot"></span>
+                    <span class="msg-headmid"><span id="threadName">—</span><span class="msg-headnum mono" id="threadNum"></span></span>
+                    <div class="msg-headbtns">
+                      <button class="chip-btn" id="threadCall"><svg width="13" height="13" fill="currentColor" stroke="none"><use href="#i-phone"/></svg>Call</button>
+                      <button class="chip-btn" id="threadDel">Delete</button>
+                    </div>
+                  </div>
+                  <div class="msg-to" id="msgTo">
+                    <span class="label">To</span>
+                    <input id="msgToInput" placeholder="A name, or a number" maxlength="40" autocomplete="off">
+                    <div class="msg-tolist" id="msgToList"></div>
+                  </div>
+                  <div class="msg-body" id="threadMsgs"></div>
+                  <div class="msg-compose">
+                    <div class="msg-quick" id="quickReplies"></div>
+                    <div class="msg-inputrow">
+                      <input id="msgDraft" placeholder="Message" maxlength="600" autocomplete="off">
+                      <button id="msgSend"><svg width="19" height="19" fill="currentColor" stroke="none" style="transform:rotate(90deg)"><use href="#i-nav"/></svg></button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- ── Music ─────────────────────────────────────────────────
+                 A music app, not a track list. Left rail you navigate ·
+                 a content area that changes with it · a player bar pinned
+                 across the bottom that never goes away · a full-screen
+                 player over the top with up next, lyrics and related.
+
+                 Everything inside is built by music.js except this
+                 skeleton. The search field in particular is STATIC and
+                 must stay that way: a field rebuilt on every keystroke
+                 loses focus mid-word. -->
+            <section class="screen" id="s-music">
+              <div class="vm">
+                <!-- the cover art, blurred, tints the whole app -->
+                <div class="vm-bg" id="vmBg"></div>
+                <div class="vm-veil"></div>
+
+                <nav class="vm-rail">
+                  <div class="vm-brand">
+                    <span class="vm-logo"><svg width="12" height="12"><use href="#i-play"/></svg></span>
+                    <span class="vm-brandtext">Music</span>
+                  </div>
+                  <div class="vm-nav" id="vmNav"></div>
+                  <div class="vm-railsep"></div>
+                  <button class="vm-newpl" id="vmNewPl">
+                    <svg width="15" height="15"><use href="#i-plus"/></svg><span>New playlist</span>
+                  </button>
+                  <div class="vm-pls" id="vmPls"></div>
+                </nav>
+
+                <div class="vm-main">
+                  <div class="vm-top">
+                    <button class="vm-topback" id="vmBack" title="Back">
+                      <svg width="17" height="17"><use href="#i-back"/></svg>
+                    </button>
+                    <div class="vm-searchwrap">
+                      <div class="vm-search">
+                        <svg width="16" height="16"><use href="#i-search"/></svg>
+                        <input id="vmQ" spellcheck="false" autocomplete="off"
+                               placeholder="Search songs, albums, artists and playlists">
+                        <button class="vm-qx" id="vmQX" title="Clear">
+                          <svg width="13" height="13"><use href="#i-x"/></svg>
+                        </button>
+                      </div>
+                      <!-- autocomplete, straight from YouTube -->
+                      <div class="vm-sugg" id="vmSugg"></div>
+                    </div>
+                    <span class="vm-where" id="vmWhere">
+                      <svg width="13" height="13"><use href="#i-signal"/></svg><span id="vmWhereText">Plays on the car speakers</span>
+                    </span>
+                  </div>
+                  <div class="vm-body" id="vmBody"></div>
+                </div>
+
+                <!-- ── player bar — spans the whole width, always visible ── -->
+                <div class="vm-bar">
+                  <div class="vm-bl">
+                    <button class="vm-cover" id="vmCover" title="Open the player">
+                      <span class="vm-coverup"><svg width="15" height="15"><use href="#i-expand"/></svg></span>
+                    </button>
+                    <span class="vm-btext">
+                      <button class="vm-btitle" id="vmTitle">Nothing playing</button>
+                      <span class="vm-bsub" id="vmArtist">Pick something to get the car moving</span>
+                    </span>
+                    <button class="vm-like" id="vmLike" title="Like">
+                      <svg width="17" height="17"><use href="#i-heart"/></svg>
+                    </button>
+                  </div>
+
+                  <div class="vm-bm">
+                    <div class="vm-tbtns">
+                      <button class="vm-tb" id="vmShuf" title="Shuffle"><svg width="16" height="16"><use href="#i-shuffle"/></svg></button>
+                      <button class="vm-tb" id="vmPrev" title="Previous"><svg width="19" height="19"><use href="#i-prev"/></svg></button>
+                      <button class="vm-play" id="vmPlay" title="Play"><svg width="20" height="20"><use id="vmPlayIcon" href="#i-play"/></svg></button>
+                      <button class="vm-tb" id="vmNext" title="Next"><svg width="19" height="19"><use href="#i-next"/></svg></button>
+                      <button class="vm-tb" id="vmRep" title="Repeat"><svg width="16" height="16"><use id="vmRepIcon" href="#i-repeat"/></svg></button>
+                    </div>
+                    <div class="vm-seekrow">
+                      <span class="mono vm-t" id="vmElapsed">0:00</span>
+                      <!-- a real element, not an <input range>: the fill, the
+                           buffered hint and the hover dot all need to be
+                           painted, and CEF's native range thumb cannot -->
+                      <div class="vm-seek" id="vmSeek">
+                        <div class="vm-seektrack">
+                          <div class="vm-seekfill" id="vmSeekFill"></div>
+                          <div class="vm-seekdot" id="vmSeekDot"></div>
+                        </div>
+                      </div>
+                      <span class="mono vm-t" id="vmLen">0:00</span>
+                    </div>
+                  </div>
+
+                  <div class="vm-br">
+                    <span class="vm-ctx" id="vmCtx">Library</span>
+                    <button class="vm-tb" id="vmQueueBtn" title="Up next"><svg width="17" height="17"><use href="#i-queue"/></svg></button>
+                    <div class="vm-vol">
+                      <button class="vm-tb" id="muVolBtn" title="Mute"><svg width="17" height="17"><use id="muVolIcon" href="#i-voice"/></svg></button>
+                      <input type="range" min="0" max="100" value="62" id="muVol">
+                      <span class="mono vol-val" id="muVolVal">62</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- ── full-screen player (the bar stays live underneath) ── -->
+                <div class="vm-full" id="vmFull">
+                  <div class="vm-fullbg" id="vmFullBg"></div>
+                  <div class="vm-fullveil"></div>
+                  <button class="vm-collapse" id="vmCollapse" title="Close the player">
+                    <svg width="18" height="18"><use href="#i-collapse"/></svg>
+                  </button>
+                  <div class="vm-fullgrid">
+                    <div class="vm-fullleft">
+                      <div class="vm-fullart" id="vmFullArt"></div>
+                      <div class="vm-fullmeta">
+                        <span class="vm-fulltitle" id="vmFullTitle">—</span>
+                        <span class="vm-fullartist" id="vmFullArtist">—</span>
+                        <span class="vm-fullfrom" id="vmFullFrom">—</span>
+                      </div>
+                    </div>
+                    <div class="vm-fullright">
+                      <div class="vm-fulltabs" id="vmFullTabs"></div>
+                      <div class="vm-fullpane" id="vmFullPane"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="screen" id="s-vehicle">
+              <div class="veh-grid">
+                <!-- ── the readings ─────────────────────────────────────
+                     name and live speed, then fuel / condition / seats /
+                     colour down the side — the reference layout -->
+                <div class="veh-info">
+                  <div class="card24 veh-head">
+                    <div class="veh-name" id="vehName">—</div>
+                    <div class="veh-meta" id="vehMeta">—</div>
+                    <div class="veh-speed"><span class="mono" id="vehSpeed">0</span><span class="veh-speedu" id="vehSpeedU">km/h</span></div>
+                  </div>
+                  <div class="card24 veh-stat">
+                    <span class="veh-static" style="--c:#30D158"><svg width="18" height="18"><use href="#i-fuel"/></svg></span>
+                    <div class="veh-statmid"><span class="label" data-i18n="veh.fuel">Fuel</span><span class="veh-statval mono" id="vehFuel">—</span><div class="veh-statbar"><i id="vehFuelBar"></i></div></div>
+                  </div>
+                  <div class="card24 veh-stat">
+                    <span class="veh-static" style="--c:#FF9230"><svg width="18" height="18"><use href="#i-power"/></svg></span>
+                    <div class="veh-statmid"><span class="label" data-i18n="veh.condition">Condition</span><span class="veh-statval mono" id="vehCond">—</span><div class="veh-statbar"><i id="vehCondBar"></i></div></div>
+                  </div>
+                  <div class="card24 veh-stat">
+                    <span class="veh-static" style="--c:#DB34F2"><svg width="18" height="18"><use href="#i-seat"/></svg></span>
+                    <div class="veh-statmid"><span class="label" data-i18n="veh.seats">Seats</span><span class="veh-statval mono" id="vehSeats">—</span></div>
+                  </div>
+                  <div class="card24 veh-stat">
+                    <span class="veh-static veh-colsw" id="vehColourSw"></span>
+                    <div class="veh-statmid"><span class="label" data-i18n="veh.colour">Colour</span><span class="veh-statval mono" id="vehColour">—</span></div>
+                  </div>
+                </div>
+                <!-- ── car controls ─────────────────────────────────────
+                     A key fob, not a form. The zone map is a top-down car
+                     with a button ON each thing you can operate — doors,
+                     windows, light zones — and the rail beside it is the
+                     six one-tap toggles. Buttons are built once by
+                     vtBuild(); the tick only writes what changed. -->
+                  <div class="card24 veh-zones">
+                    <!-- the three zone tabs are round icon badges (the reference's
+                         door / glass / bulb trio); the chosen one is named beside them -->
+                    <div class="vt-tabs" id="vehTabs">
+                      <button data-z="doors" class="vt-tab on" title="Doors" data-i18n-title="veh.doors"><svg width="18" height="18" class="st20"><use href="#i-door"/></svg></button>
+                      <button data-z="windows" class="vt-tab" title="Windows" data-i18n-title="veh.windows"><svg width="18" height="18" class="st20"><use href="#i-doorwin"/></svg></button>
+                      <button data-z="glow" class="vt-tab" title="Underglow" data-i18n-title="veh.glow"><svg width="18" height="18" class="st20"><use href="#i-light"/></svg></button>
+                      <span class="vt-tabname" id="vtTabName" data-i18n="veh.doors">Doors</span>
+                    </div>
+                    <div class="vt-stage" id="vtStage">
+                      <div class="vt-box" id="vtBox">
+                        <!-- the car is the reference's own render (html/img/car_hero.png, nose to the
+                             left, seen from above). It is a photograph, so the states live on
+                             the badges and around the car: the neon spills from the four edges,
+                             the beams switch on at the nose, and the paint is the REAL paint —
+                             a colour layer masked to the car's silhouette, blended in "color"
+                             mode so the photo keeps its shading and only its hue changes. -->
+                        <div class="vt-neonz" data-k="front"></div>
+                        <div class="vt-neonz" data-k="rear"></div>
+                        <div class="vt-neonz" data-k="left"></div>
+                        <div class="vt-neonz" data-k="right"></div>
+                        <div class="vt-beams" id="vtBeams"><i></i><i></i></div>
+                        <img class="vt-car" id="vtCar" src="img/car_hero.png" alt="" draggable="false">
+                        <div class="vt-tint" id="vtTint"></div>
+                        <!-- what the photo cannot do, drawn OVER it in the same 528×238 space:
+                             a door swings out of the picture on its front hinge (revealing a
+                             dark aperture and the seat), the hood / trunk fold up on their
+                             hinge over an engine bay / boot, a lowered window goes dark. All of
+                             it is invisible while shut, so the render is untouched at rest. -->
+                        <svg class="vt-ov" id="vtOv" viewBox="0 0 528 238" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+                          <defs>
+                            <linearGradient id="vtoSheen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".30"/><stop offset=".5" stop-color="#fff" stop-opacity=".04"/><stop offset="1" stop-color="#000" stop-opacity=".30"/></linearGradient>
+                            <linearGradient id="vtoGlass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2ebf6"/><stop offset="1" stop-color="#55667c"/></linearGradient>
+                          </defs>
+                          <!-- apertures behind the doors -->
+                          <g class="vto-cav" data-k="fr"><rect x="189" y="16" width="95" height="27" rx="5" fill="#0a0d12"/><rect x="206" y="22" width="28" height="16" rx="4" fill="#2b313b"/><rect x="238" y="24" width="8" height="12" rx="3" fill="#353b46"/></g>
+                          <g class="vto-cav" data-k="rr"><rect x="292" y="16" width="93" height="27" rx="5" fill="#0a0d12"/><rect x="308" y="22" width="28" height="16" rx="4" fill="#2b313b"/><rect x="340" y="24" width="8" height="12" rx="3" fill="#353b46"/></g>
+                          <g class="vto-cav" data-k="fl"><rect x="189" y="195" width="95" height="27" rx="5" fill="#0a0d12"/><rect x="206" y="200" width="28" height="16" rx="4" fill="#2b313b"/><rect x="238" y="202" width="8" height="12" rx="3" fill="#353b46"/></g>
+                          <g class="vto-cav" data-k="rl"><rect x="292" y="195" width="93" height="27" rx="5" fill="#0a0d12"/><rect x="308" y="200" width="28" height="16" rx="4" fill="#2b313b"/><rect x="340" y="202" width="8" height="12" rx="3" fill="#353b46"/></g>
+                          <!-- lowered windows -->
+                          <rect class="vto-win" data-k="fr" x="197" y="21" width="82" height="23" rx="3" fill="#0b0e13"/>
+                          <rect class="vto-win" data-k="rr" x="299" y="21" width="84" height="23" rx="3" fill="#0b0e13"/>
+                          <rect class="vto-win" data-k="fl" x="197" y="194" width="82" height="23" rx="3" fill="#0b0e13"/>
+                          <rect class="vto-win" data-k="rl" x="299" y="194" width="84" height="23" rx="3" fill="#0b0e13"/>
+                          <!-- hood: bay underneath, panel folds toward the windscreen -->
+                          <g class="vto-lid" data-k="hood">
+                            <g class="vto-bay"><rect x="36" y="34" width="136" height="170" rx="14" fill="#0b0e13"/><rect x="60" y="66" width="92" height="6" rx="3" fill="#3a414c"/><rect x="76" y="82" width="60" height="76" rx="8" fill="#1c2028"/><rect x="84" y="90" width="44" height="10" rx="2" fill="#2a3039"/><rect x="84" y="106" width="44" height="10" rx="2" fill="#2a3039"/><rect x="84" y="122" width="44" height="10" rx="2" fill="#2a3039"/><rect x="44" y="104" width="22" height="30" rx="4" fill="#23282f"/><circle cx="150" cy="130" r="12" fill="#1f242c" stroke="#3a414c" stroke-width="2"/></g>
+                            <g class="vto-panel hood"><rect x="40" y="36" width="134" height="166" rx="16" fill="rgba(0,0,0,.35)" transform="translate(3 5)"/><rect class="vto-paint" x="36" y="30" width="138" height="178" rx="16"/><rect x="36" y="30" width="138" height="178" rx="16" fill="url(#vtoSheen)"/><rect x="170" y="34" width="3" height="170" rx="1.5" fill="rgba(255,255,255,.55)"/></g>
+                          </g>
+                          <!-- trunk: boot underneath, panel folds toward the rear screen -->
+                          <g class="vto-lid" data-k="trunk">
+                            <g class="vto-bay"><rect x="418" y="40" width="88" height="158" rx="12" fill="#0b0e13"/><circle cx="462" cy="119" r="26" fill="#15181d" stroke="#2a2f37" stroke-width="3"/><circle cx="462" cy="119" r="7" fill="#2a2f37"/><rect x="428" y="50" width="30" height="20" rx="4" fill="#23282f"/><rect x="466" y="166" width="32" height="22" rx="4" fill="#23282f"/></g>
+                            <g class="vto-panel trunk"><rect x="422" y="42" width="86" height="156" rx="14" fill="rgba(0,0,0,.35)" transform="translate(3 5)"/><rect class="vto-paint" x="418" y="36" width="90" height="166" rx="14"/><rect x="418" y="36" width="90" height="166" rx="14" fill="url(#vtoSheen)"/><rect x="419" y="40" width="3" height="158" rx="1.5" fill="rgba(255,255,255,.55)"/></g>
+                          </g>
+                          <!-- doors: paint skin + glass, hinged at the front (left) edge -->
+                          <g class="vto-door top" data-k="fr"><rect x="191" y="17" width="96" height="16" rx="4" fill="rgba(0,0,0,.35)"/><rect class="vto-paint" x="188" y="13" width="96" height="16" rx="4"/><rect x="188" y="13" width="96" height="16" rx="4" fill="url(#vtoSheen)"/><rect x="194" y="15" width="84" height="7" rx="2" fill="url(#vtoGlass)"/></g>
+                          <g class="vto-door top" data-k="rr"><rect x="294" y="17" width="94" height="16" rx="4" fill="rgba(0,0,0,.35)"/><rect class="vto-paint" x="291" y="13" width="94" height="16" rx="4"/><rect x="291" y="13" width="94" height="16" rx="4" fill="url(#vtoSheen)"/><rect x="297" y="15" width="82" height="7" rx="2" fill="url(#vtoGlass)"/></g>
+                          <g class="vto-door bot" data-k="fl"><rect x="191" y="213" width="96" height="16" rx="4" fill="rgba(0,0,0,.35)"/><rect class="vto-paint" x="188" y="209" width="96" height="16" rx="4"/><rect x="188" y="209" width="96" height="16" rx="4" fill="url(#vtoSheen)"/><rect x="194" y="216" width="84" height="7" rx="2" fill="url(#vtoGlass)"/></g>
+                          <g class="vto-door bot" data-k="rl"><rect x="294" y="213" width="94" height="16" rx="4" fill="rgba(0,0,0,.35)"/><rect class="vto-paint" x="291" y="209" width="94" height="16" rx="4"/><rect x="291" y="209" width="94" height="16" rx="4" fill="url(#vtoSheen)"/><rect x="297" y="216" width="82" height="7" rx="2" fill="url(#vtoGlass)"/></g>
+                        </svg>
+<div id="vtSpots"></div>
+                      </div>
+                    </div>
+                    <div class="vt-foot" id="vtFoot"></div>
+                    <div class="vt-none" id="vtNone" hidden data-i18n="veh.noZones">No doors or windows on this vehicle</div>
+                  </div>
+                  <div class="veh-rail" id="vehRail"></div>
+              </div>
+            </section>
+
+            <!-- ── Trip computer ────────────────────────────────────────
+                 Everything here is measured, not invented. TWO meters, A
+                 and B, both `odometer − zero` so they keep counting while
+                 the tablet is shut; everything else on the screen is
+                 integrated from the 250ms telemetry tick and says so. -->
+            <section class="screen" id="s-trip">
+              <div class="trip-grid">
+                <div class="card24 trip-hero">
+                  <div class="pill-tabs trip-tabs" id="tripTabs">
+                    <button data-m="a" class="on">Trip A</button>
+                    <button data-m="b">Trip B</button>
+                  </div>
+                  <div class="trip-big"><span class="mono" id="tripDist">0.0</span><span class="trip-unit" id="tripDistU">km</span></div>
+                  <div class="trip-sub" id="tripSince">—</div>
+                  <div class="trip-split">
+                    <div class="trip-splitbar"><i class="mv" id="tripSplitMv"></i><i class="st" id="tripSplitSt"></i></div>
+                    <div class="trip-splitkey">
+                      <span><i class="mv"></i>Moving <b id="tripMoving">0s</b></span>
+                      <span><i class="st"></i>Stopped <b id="tripStopped">0s</b></span>
+                    </div>
+                  </div>
+                  <div class="trip-facts" id="tripFacts"></div>
+                  <div class="spring"></div>
+                  <div class="trip-odorow">
+                    <span class="label">Odometer</span>
+                    <span class="mono" id="tripOdo">—</span>
+                  </div>
+                  <button class="chip-btn wide" id="tripReset"><span id="tripResetLbl">Reset Trip A</span></button>
+                </div>
+                <div class="trip-right">
+                  <div class="card24 trip-trace">
+                    <div class="row-between">
+                      <span class="label">Speed · last minute</span>
+                      <span class="trip-peak" id="tripPeak">waiting for movement</span>
+                    </div>
+                    <svg class="trip-svg" id="tripTrace" viewBox="0 0 600 120" preserveAspectRatio="none" aria-hidden="true"></svg>
+                  </div>
+                  <div class="trip-stats" id="tripStats"></div>
+                </div>
+              </div>
+            </section>
+
+            <!-- ── Compass ──────────────────────────────────────────────
+                 A real instrument: the rose is driven by the vehicle's own
+                 heading, the bubble by its pitch and roll. -->
+            <section class="screen" id="s-compass">
+              <div class="cmp-grid">
+                <div class="card24 cmp-stage">
+                  <div class="cmp-rose" id="cmpRose">
+                    <div class="cmp-ring" id="cmpRing"></div>
+                    <div class="cmp-needle"></div>
+                    <div class="cmp-hub">
+                      <span class="cmp-deg mono" id="cmpDeg">0°</span>
+                      <span class="cmp-card" id="cmpCard">N</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="cmp-side">
+                  <div class="card24 cmp-box">
+                    <span class="label">Attitude</span>
+                    <div class="cmp-att">
+                      <div class="cmp-horizon" id="cmpHorizon"><span class="cmp-hline"></span></div>
+                    </div>
+                    <div class="cmp-attrow">
+                      <span>Pitch <b class="mono" id="cmpPitch">0°</b></span>
+                      <span>Roll <b class="mono" id="cmpRoll">0°</b></span>
+                    </div>
+                  </div>
+                  <div class="cmp-tiles" id="cmpTiles"></div>
+                </div>
+              </div>
+            </section>
+
+            <section class="screen" id="s-climate">
+              <div class="cl-wrap">
+                <div class="cl-two">
+                  <div class="card cl-zone">
+                    <span class="label">Driver</span>
+                    <div class="cl-ctrl">
+                      <button class="cl-step" id="dTempDown">−</button>
+                      <span class="mono cl-temp" id="dTemp">21°</span>
+                      <button class="cl-step" id="dTempUp">+</button>
+                    </div>
+                  </div>
+                  <div class="card cl-zone">
+                    <span class="label">Passenger</span>
+                    <div class="cl-ctrl">
+                      <button class="cl-step" id="pTempDown">−</button>
+                      <span class="mono cl-temp" id="pTemp">22°</span>
+                      <button class="cl-step" id="pTempUp">+</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="card cl-fanrow">
+                  <span class="label w70">Fan</span>
+                  <div class="cl-fanbars" id="fanBars"></div>
+                  <span class="mono cl-fanval" id="fanVal">3</span>
+                </div>
+                <div class="cl-toggles" id="climToggles"></div>
+                <div class="cl-two">
+                  <button class="card26 seat-btn" id="seatL"><span class="seat-meta"><span class="seat-name">Driver seat</span><span class="seat-sub" id="seatLsub">Heating Low</span></span><span class="seat-bars" id="seatLbars"></span></button>
+                  <button class="card26 seat-btn" id="seatR"><span class="seat-meta"><span class="seat-name">Passenger seat</span><span class="seat-sub" id="seatRsub">Heating Off</span></span><span class="seat-bars" id="seatRbars"></span></button>
+                </div>
+              </div>
+            </section>
+
+            <section class="screen" id="s-cameras">
+              <div class="cam-grid">
+                <div class="cam-left">
+                  <div class="pill-tabs" id="camTabs"></div>
+                  <div class="cam-view">
+                    <svg viewBox="0 0 700 400" preserveAspectRatio="xMidYMid slice" class="cam-svg">
+                      <defs>
+                        <linearGradient id="vl-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1420"/><stop offset="1" stop-color="#1b2634"/></linearGradient>
+                        <linearGradient id="vl-road" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2f36"/><stop offset="1" stop-color="#14171c"/></linearGradient>
+                        <radialGradient id="vl-lamp" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffd9a0" stop-opacity=".55"/><stop offset="1" stop-color="#ffd9a0" stop-opacity="0"/></radialGradient>
+                      </defs>
+                      <rect x="0" y="0" width="700" height="168" fill="url(#vl-sky)"/>
+                      <rect x="0" y="120" width="700" height="48" fill="#0a0f16"/>
+                      <rect x="70" y="128" width="120" height="40" rx="4" fill="#111823"/>
+                      <rect x="230" y="120" width="180" height="48" rx="4" fill="#0d141d"/>
+                      <rect x="470" y="126" width="150" height="42" rx="4" fill="#111823"/>
+                      <circle cx="150" cy="118" r="60" fill="url(#vl-lamp)"/>
+                      <circle cx="560" cy="118" r="50" fill="url(#vl-lamp)"/>
+                      <path d="M0 400 700 400 470 168 230 168Z" fill="url(#vl-road)"/>
+                      <path d="M-60 400 130 168H60L-260 400Z" fill="#101418"/>
+                      <path d="M760 400 570 168h70l320 232Z" fill="#101418"/>
+                      <path d="M0 400 130 168h18L40 400Z" fill="#3a3a3c" opacity=".55"/>
+                      <path d="M700 400 570 168h-18l108 232Z" fill="#3a3a3c" opacity=".55"/>
+                      <path d="M232 176h236l6 12H226zM214 210h272l10 20H204zM186 262h328l14 30H172zM144 336h412l18 42H126z" fill="rgba(255,255,255,.1)"/>
+                      <path d="M262 168 176 400" stroke="rgba(255,255,255,.5)" stroke-width="4" stroke-dasharray="16 30"/>
+                      <path d="M438 168 524 400" stroke="rgba(255,255,255,.5)" stroke-width="4" stroke-dasharray="16 30"/>
+                      <g opacity=".9">
+                        <rect x="90" y="176" width="96" height="52" rx="12" fill="#0b0f15"/>
+                        <rect x="102" y="186" width="72" height="20" rx="6" fill="#182130"/>
+                        <rect x="516" y="182" width="104" height="56" rx="13" fill="#0b0f15"/>
+                        <rect x="530" y="192" width="76" height="22" rx="6" fill="#182130"/>
+                      </g>
+                      <path id="guideL" d="M250 400 Q250 300 300 196" fill="none" stroke="#34c759" stroke-width="7" stroke-linecap="round" opacity=".95"/>
+                      <path id="guideR" d="M450 400 Q450 300 400 196" fill="none" stroke="#34c759" stroke-width="7" stroke-linecap="round" opacity=".95"/>
+                      <path d="M150 384h400" stroke="#ff4245" stroke-width="9" stroke-linecap="round" opacity=".9"/>
+                      <path d="M186 322h328" stroke="#ff9230" stroke-width="8" stroke-linecap="round" opacity=".85"/>
+                      <path d="M214 268h272" stroke="#34c759" stroke-width="7" stroke-linecap="round" opacity=".8"/>
+                      <text x="128" y="378" fill="#ff8a8a" font-family="DM Mono,monospace" font-size="15">0.5</text>
+                      <text x="166" y="316" fill="#ffc46b" font-family="DM Mono,monospace" font-size="14">1.0</text>
+                      <text x="196" y="262" fill="#7ee0a3" font-family="DM Mono,monospace" font-size="13">2.0</text>
+                    </svg>
+                    <div class="cam-vig"></div>
+                    <div class="cam-scan"></div>
+                    <span class="cam-pill left"><span class="rec-dot"></span><span id="camLabel">Rear camera</span></span>
+                    <span class="cam-pill right mono" id="camMeta">—</span>
+                    <div class="cam-nearest"><span class="cam-ntag">NEAREST</span><span class="mono cam-nval" id="camNearest">— m</span></div>
+                    <div class="cam-steer"><span class="cam-ntag">STEER</span><input type="range" min="-100" max="100" value="0" id="camSteer" disabled></div>
+                    <button class="cam-livebtn" id="camLiveBtn"><span class="livedot"></span>OPEN LIVE VIEW</button>
+                  </div>
+                </div>
+                <div class="card26 cam-side">
+                  <span class="label">Proximity sensors</span>
+                  <div id="sensorsList"></div>
+                  <div class="cam-alert" id="proxAlert">All clear. No obstacles within range.</div>
+                </div>
+              </div>
+            </section>
+
+            <section class="screen" id="s-autopark">
+              <div class="ap-grid">
+                <div class="ap-scene">
+                  <svg viewBox="0 0 620 400" class="ap-svg">
+                    <path d="M40 60H580M40 340H580" stroke="var(--road)" stroke-width="3"/>
+                    <g stroke="var(--road)" stroke-width="3"><path d="M140 60V150M260 60V150M380 60V150M500 60V150"/></g>
+                    <rect x="146" y="66" width="108" height="78" rx="10" fill="var(--panel2)" opacity=".5"/>
+                    <rect x="386" y="66" width="108" height="78" rx="10" fill="var(--panel2)" opacity=".5"/>
+                    <rect x="266" y="66" width="108" height="78" rx="10" fill="none" stroke="#00c8b3" stroke-width="3" stroke-dasharray="10 8"/>
+                    <text x="320" y="112" text-anchor="middle" fill="#00c8b3" font-family="Manrope,sans-serif" font-size="15" font-weight="700">Space A</text>
+                  </svg>
+                  <div class="ap-car" id="apCar"></div>
+                  <div class="ap-status" id="apStatus">Ready to scan</div>
+                </div>
+                <div class="ap-side">
+                  <div class="card26 ap-info">
+                    <span class="label">Automatic parking</span>
+                    <span class="ap-desc">Vehicle steers, brakes and shifts on its own into the selected roadside space. Stay ready to take over.</span>
+                  </div>
+                  <button class="ap-scanbtn" id="apScan">Scan for spaces</button>
+                  <button class="ap-scanbtn manual" id="apManual">Position the car yourself</button>
+                  <div class="ap-spots" id="apSpots"></div>
+                  <div class="ap-run" id="apRun">
+                    <span class="ap-runlbl" id="apRunLbl">Manoeuvre in progress</span>
+                    <div class="ap-runbar"><div id="apRunFill"></div></div>
+                    <button class="chip-btn wide" id="apCancel">Cancel and take over</button>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="screen" id="s-diag">
+              <div class="dg-wrap">
+                <div class="dg-gauges" id="dgGauges"></div>
+                <div class="dg-grid">
+                  <div class="card26 dg-box">
+                    <span class="label" data-i18n="diag.componentStatus">Component status</span>
+                    <div class="dg-parts" id="dgParts"></div>
+                    <button class="accent-btn" id="dgMech" data-i18n="diag.requestMechanic">Request mechanic</button>
+                  </div>
+                  <!-- ── the odometer ────────────────────────────────────
+                       It WAS in here — as a 13px value on the right of a
+                       four-row list, between "average consumption" and
+                       "current speed", which is to say invisible. How far a
+                       car has done is the first thing anybody wants off a
+                       diagnostics page (it is what a buyer asks and what
+                       decides a service), so it is the headline of this card
+                       now: real cluster digits, per-plate, and the trip meter
+                       under it with its own reset.
+
+                       The digits are drawn as separate cells so they line up
+                       in a fixed grid the way a mechanical odometer does —
+                       a proportional string reflows as the numbers change. -->
+                  <div class="card26 dg-trip">
+                    <span class="label" data-i18n="diag.odometer">Odometer</span>
+                    <div class="dg-odowrap">
+                      <span class="dg-odo mono" id="dgOdo"></span>
+                      <span class="dg-odou" id="dgOdoUnit">KM</span>
+                    </div>
+                    <span class="dg-odoplate" id="dgOdoPlate">—</span>
+                    <div class="dg-odorow">
+                      <span class="dg-odocell"><span class="dg-k" data-i18n="diag.tripA">Trip A</span><span class="mono dg-v" id="dgTrip">—</span></span>
+                      <button class="chip-btn dg-tripreset" id="dgTripReset" data-i18n="ui.reset">Reset</button>
+                    </div>
+                    <div><span class="dg-k" data-i18n="diag.avgConsumption">Average consumption</span><span class="mono dg-v" id="dgAvg">—</span></div>
+                    <div><span class="dg-k" data-i18n="diag.currentSpeed">Current speed</span><span class="mono dg-v" id="dgSpeed">—</span></div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="screen" id="s-tuning">
+              <div class="tu-grid">
+                <div class="tu-col">
+                  <div class="card26 tu-box">
+                    <div class="row-between"><span class="label">Ride height</span><span class="mono dimtxt" id="suspVal">50%</span></div>
+                    <input type="range" min="0" max="100" value="50" id="suspSlider">
+                    <div class="row-between"><span class="label">Damping stiffness</span><span class="mono dimtxt" id="stiffVal">40%</span></div>
+                    <input type="range" min="0" max="100" value="40" id="stiffSlider">
+                  </div>
+                  <div class="card26 tu-box">
+                    <span class="label">Exhaust profile</span>
+                    <div class="tu-exh" id="exhaustBtns"></div>
+                  </div>
+                </div>
+                <div class="tu-col">
+                  <div class="card26 tu-box">
+                    <span class="label">Underglow</span>
+                    <div class="swatches" id="neonSwatches"></div>
+                    <span class="label mt4">Paint</span>
+                    <div class="swatches" id="paintSwatches"></div>
+                  </div>
+                  <div class="tu-preview"><div class="tu-carprev" id="tuCarPrev"></div></div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Garage and Dashcam used to live here. Both are gone —
+                 see the note in app.js next to SCREEN_RENDER.weather. -->
+
+            <section class="screen" id="s-weather">
+              <div class="we-wrap">
+                <div class="we-top">
+                  <span class="mono we-big" id="weTemp">--°</span>
+                  <div class="we-now"><span id="weCond">—</span><span id="weSub">—</span></div>
+                  <div class="spring"></div>
+                  <div class="card we-advisory" id="weAdvisory">—</div>
+                </div>
+                <div class="card26 we-hourly" id="weHourly"></div>
+                <div class="card26 we-daily" id="weDaily"></div>
+              </div>
+            </section>
+
+            <!-- ── Calendar ─────────────────────────────────────────────
+                 It runs on the GAME date, it has 42 cells so no month can
+                 be clipped, its dots come from real entries, and days can
+                 be selected and written to. None of that was true before —
+                 see the note over SCREEN_RENDER.calendar in app.js. -->
+            <section class="screen" id="s-calendar">
+              <div class="ca-grid">
+                <div class="card26 ca-month">
+                  <div class="ca-title">
+                    <button class="ca-nav" id="caPrev" title="Previous month"><svg width="16" height="16"><use href="#i-back"/></svg></button>
+                    <span id="caMonth">—</span><span class="ca-year" id="caYear"></span>
+                    <button class="ca-nav" id="caNext" title="Next month"><svg width="16" height="16" style="transform:rotate(180deg)"><use href="#i-back"/></svg></button>
+                    <span class="spring"></span>
+                    <button class="chip-btn" id="caToday">Today</button>
+                  </div>
+                  <div class="ca-dow"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
+                  <div class="ca-days" id="caDays"></div>
+                </div>
+                <div class="ca-side">
+                  <div class="card26 ca-events">
+                    <div class="row-between">
+                      <span class="label" id="caDayLabel">Today</span>
+                      <span class="label" id="caDayCount"></span>
+                    </div>
+                    <div class="ca-evlist" id="caEvents"></div>
+                    <button class="chip-btn wide" id="caNew">Add entry</button>
+                    <!-- the sheet: it replaces the list rather than sitting
+                         under it, so a day you are reading is never half a
+                         form. Hidden with .hidden (the attribute loses to
+                         the display rules in here). -->
+                    <div class="ca-form hidden" id="caForm">
+                      <!-- the controls scroll, the buttons never do: Save is
+                           not allowed to be the thing below the fold -->
+                      <div class="ca-fbody">
+                        <div class="ca-frow">
+                          <input id="caTime" class="mono" placeholder="09:00" maxlength="5">
+                          <input id="caName" placeholder="What is happening">
+                        </div>
+                        <input id="caWhere" placeholder="Where (a saved place name gets a Route button)">
+                        <div class="ca-opt"><span class="label">Repeat</span><div class="ca-pills" id="caRep"></div></div>
+                        <div class="ca-opt"><span class="label">Remind</span><div class="ca-pills" id="caRem"></div></div>
+                        <div class="ca-opt"><span class="label">Colour</span><div class="ca-pills" id="caCols"></div></div>
+                      </div>
+                      <div class="ca-fbtns">
+                        <button class="chip-btn danger hidden" id="caDelete">Delete</button>
+                        <span class="spring"></span>
+                        <button class="chip-btn" id="caCancel">Cancel</button>
+                        <button class="accent-btn" id="caSave">Save</button>
+                      </div>
+                    </div>
+                  </div>
+                  <!-- it stands down while the sheet is open: writing an
+                       entry is not a moment that needs the next fortnight -->
+                  <div class="card26 ca-up" id="caUpCard">
+                    <span class="label">Coming up</span>
+                    <div class="ca-uplist" id="caUp"></div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- ══ BROWSER ══════════════════════════════════════════════
+                 Real browser chrome over two very different engines —
+                 see the long note over the BROWSER block in app.js for
+                 what CEF will and will not let a NUI page frame, and why
+                 the default home page is local rather than remote. -->
+            <section class="screen" id="s-notes">
+              <div class="no-grid">
+                <div class="no-list" id="notesList"></div>
+                <div class="no-editor">
+                  <div class="no-editorhead">
+                    <input class="no-title" id="noteTitle" placeholder="Title">
+                    <button class="chip-btn" id="noteNew">New</button>
+                    <button class="chip-btn danger" id="noteDel">Delete</button>
+                  </div>
+                  <textarea id="noteBody" placeholder="Write a note…"></textarea>
+                </div>
+              </div>
+            </section>
+
+            <section class="screen" id="s-calc">
+              <div class="cc-wrap">
+                <div class="cc-box">
+                  <div class="card26 cc-display mono" id="calcDisplay">0</div>
+                  <div class="cc-keys" id="calcKeys"></div>
+                </div>
+              </div>
+            </section>
+
+            <section class="screen" id="s-wallet">
+              <div class="wa-grid">
+                <div class="wa-left">
+                  <div class="wa-card">
+                    <div class="wa-cardhead"><span>Vaultline Bank</span><svg width="22" height="22" class="st16"><use href="#i-wallet"/></svg></div>
+                    <span class="mono wa-balance" id="waBalance">$—</span>
+                    <span class="mono wa-num">•••• •••• •••• 4412</span>
+                  </div>
+                  <button class="accent-btn tall" id="waPayFuel">Prepay full tank</button>
+                  <button class="card wa-toll" id="waPayToll">Pay toll, $12.00</button>
+                </div>
+                <div class="card26 wa-txs">
+                  <span class="label pad">Recent activity</span>
+                  <div id="waTxList"></div>
+                </div>
+              </div>
+            </section>
+
+            <section class="screen" id="s-sos">
+              <div class="so-wrap">
+                <div class="so-grid" id="sosGrid"></div>
+                <div class="so-row">
+                  <button class="card so-wide" id="sosShare">Share live location</button>
+                  <button class="card so-wide" id="sosTelemetry">Send vehicle telemetry</button>
+                </div>
+                <div class="so-active" id="sosActive">
+                  <span class="so-blink"></span>
+                  <span class="so-activetxt" id="sosActiveTxt">—</span>
+                  <button class="so-cancel" id="sosCancel">Cancel</button>
+                </div>
+                <div class="card26 so-info">
+                  <span class="label">Shared with responders</span>
+                  <div class="so-cells">
+                    <div class="so-cell"><span class="dg-k">Location</span><span class="so-v" id="sosLoc">—</span></div>
+                    <div class="so-cell"><span class="dg-k">Vehicle</span><span class="so-v" id="sosVeh">—</span></div>
+                    <div class="so-cell"><span class="dg-k">Occupants</span><span class="so-v">1 detected</span></div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="screen" id="s-arcade">
+              <div class="ar-wrap">
+                <div class="ar-grid" id="gamesGrid"></div>
+                <div class="ar-lock" id="arcadeLock">Games are locked while the vehicle is moving. Park to play.</div>
+                <div class="ar-overlay" id="gameOverlay">
+                  <div class="ar-top">
+                    <span class="ar-name" id="gameName">—</span>
+                    <span class="mono ar-score" id="gameScore"></span>
+                    <div class="spring"></div>
+                    <button class="chip-btn light" id="gameClose">Close</button>
+                  </div>
+                  <div class="ar-area" id="gameArea"></div>
+                </div>
+              </div>
+            </section>
+
+            <section class="screen" id="s-fuel">
+              <div class="fu-grid">
+                <div class="fu-list" id="fuelList"></div>
+                <div class="card fu-side">
+                  <span class="label">Range</span>
+                  <span class="mono fu-range" id="fuRange">— km</span>
+                  <div class="fu-bar"><div id="fuFill"></div></div>
+                  <span class="fu-note" id="fuNote">—</span>
+                  <button class="accent-btn" id="fuPay">Prepay full tank</button>
+                </div>
+              </div>
+            </section>
+
+            <section class="screen" id="s-jobs">
+              <div class="jo-wrap">
+                <div id="jobsList"></div>
+                <div class="jo-note" id="joNote">Dispatch broadcasts to every unit on shift. Accepting locks the contract to your plate for 20 minutes.</div>
+              </div>
+            </section>
+
+            <section class="screen" id="s-store">
+              <div class="st-wrap">
+                <div class="st-nav">
+                  <div class="st-title">
+                    <span class="st-day" id="storeDay">MONDAY</span>
+                    <h1>Store</h1>
+                  </div>
+                  <span class="st-ava" id="storeAva">--</span>
+                </div>
+                <div class="st-scroll">
+                  <div class="st-hero" id="storeHero"></div>
+                  <div class="row-between st-headrow"><span class="st-sechead">All Apps</span><span class="label" id="storeCount"></span></div>
+                  <div class="st-list" id="storeList"></div>
+                </div>
+              </div>
+            </section>
+
+            <section class="screen" id="s-settings">
+              <div class="se-wrap">
+                <div class="pill-tabs" id="setTabs"></div>
+                <div class="se-pane" id="setDisplay">
+                  <div class="card24 se-row">
+                    <span class="se-meta"><span class="se-name" data-i18n="set.appearance">Appearance</span><span class="se-sub" data-i18n="set.appearanceSub">Head unit light or dark mode</span></span>
+                    <button class="chip-btn" id="setThemeBtn" data-i18n="set.toggleTheme">Toggle light / dark</button>
+                  </div>
+                  <div class="card24 se-row">
+                    <span class="se-meta"><span class="se-name" data-i18n="set.accent">Accent colour</span><span class="se-sub" data-i18n="set.accentSub">Applies across the whole interface</span></span>
+                    <span class="swatches sm" id="accentSwatches"></span>
+                  </div>
+                  <div class="card24 se-row">
+                    <span class="se-meta"><span class="se-name" data-i18n="set.units">Speed units</span><span class="se-sub" data-i18n="set.unitsSub">Applies to cluster and navigation</span></span>
+                    <button class="chip-btn mono" id="setUnitsBtn">km/h</button>
+                  </div>
+                  <!-- The language of the interface. It is a per-DRIVER setting
+                       saved through KVP like the theme and the sidebar, not a
+                       server-wide one — Config.Locale only decides what a
+                       driver who has never chosen gets. -->
+                  <div class="card24 se-row">
+                    <span class="se-meta"><span class="se-name" data-i18n="set.language">Language</span><span class="se-sub" data-i18n="set.languageSub">Interface language for this head unit</span></span>
+                    <div class="pill-tabs" id="setLangTabs"></div>
+                  </div>
+                  <!-- how much of the screen the head unit takes. It used to
+                       fill 96.5% of the tight axis, which left no road around
+                       it — see the note over fitUnit() in app.js. -->
+                  <div class="card24 se-row">
+                    <span class="se-meta"><span class="se-name" data-i18n="set.screenSize">Screen size</span><span class="se-sub" data-i18n="set.screenSizeSub">How large the head unit sits over the game</span></span>
+                    <span class="se-slider">
+                      <input type="range" min="75" max="125" step="5" id="setScale">
+                      <span class="mono" id="setScaleVal">100%</span>
+                    </span>
+                  </div>
+                  <!-- where the on-screen HUD lives with the tablet CLOSED.
+                       It was welded to the top-left, which is where a lot of
+                       servers already put a HUD of their own. -->
+                  <div class="card24 se-row">
+                    <span class="se-meta"><span class="se-name" data-i18n="set.hudPos">Drive HUD position</span><span class="se-sub" data-i18n="set.hudPosSub">The turn card and now-playing pill, on screen with the tablet closed</span></span>
+                    <span class="se-corners" id="setHudPos"></span>
+                  </div>
+                </div>
+
+                <!-- ── Sidebar ────────────────────────────────────────────
+                     The rail is a fixed list the driver owns. This is where
+                     they own it. -->
+                <div class="se-pane" id="setSidebar">
+                  <div class="card24 se-row">
+                    <span class="se-meta"><span class="se-name" data-i18n="set.sidebarApps">Sidebar apps</span><span class="se-sub" id="setDockCount">—</span></span>
+                    <button class="chip-btn" id="setDockReset" data-i18n="set.restoreDefaults">Restore defaults</button>
+                  </div>
+                  <div class="card24 se-dockbox">
+                    <span class="label pad" data-i18n="set.inSidebar">In the sidebar. Drag it or use the arrows to reorder.</span>
+                    <div class="se-docklist" id="setDockList"></div>
+                  </div>
+                  <div class="card24 se-dockbox">
+                    <span class="label pad" data-i18n="set.available">Available apps</span>
+                    <div class="se-dockpool" id="setDockPool"></div>
+                  </div>
+                </div>
+                <div class="se-pane" id="setAudio">
+                  <div class="card24 se-audio">
+                    <div class="row-between"><span class="se-name">Master volume</span><span class="mono" id="setVolVal">62</span></div>
+                    <input type="range" min="0" max="100" value="62" id="setVol">
+                    <span class="se-sub">Navigation prompts duck media by 60% while speaking.</span>
+                  </div>
+                  <div class="card24 se-row">
+                    <span class="se-meta"><span class="se-name">Voice guidance</span><span class="se-sub">Spoken turn prompts. They keep working with the tablet closed.</span></span>
+                    <button class="chip-btn" id="setVoiceTest">Test</button>
+                    <button class="chip-btn" id="setVoiceBtn">On</button>
+                  </div>
+                  <div class="card24 se-audio">
+                    <div class="row-between"><span class="se-name">Voice volume</span><span class="mono" id="setVoiceVolVal">80</span></div>
+                    <input type="range" min="0" max="100" value="80" id="setVoiceVol">
+                    <span class="se-sub">Independent from media volume. Set to 0 to mute the voice only.</span>
+                  </div>
+                  <div class="card24 se-row">
+                    <span class="se-meta"><span class="se-name">Distance callouts</span><span class="se-sub">"In five hundred meters…" announcements on approach</span></span>
+                    <button class="chip-btn" id="setCalloutsBtn">On</button>
+                  </div>
+                </div>
+                <div class="se-pane" id="setVehicle">
+                  <!-- ⚠ "Valet mode" and "Speed limiter" used to sit here as
+                       two more cells. Neither was a control — they were
+                       captioned rectangles that did nothing when pressed
+                       because nothing was ever bound to them. Gone; what is
+                       here now is wired end to end. -->
+                  <div class="se-cells">
+                    <div class="card24 se-cell"><span class="se-name">Current vehicle</span><span class="se-sub" id="setVehInfo">—</span></div>
+                    <div class="card24 se-cell"><span class="se-name">Driver profile</span><span class="se-sub" id="setDriverInfo">—</span></div>
+                  </div>
+                  <div class="card24 se-row">
+                    <span class="se-meta"><span class="se-name">Car alarm</span><span class="se-sub">Sounds when someone tries the doors, or damages the car, while it is locked with the engine off</span></span>
+                    <button class="chip-btn" id="setAlarmBtn">On</button>
+                  </div>
+                  <div class="card24 se-row">
+                    <span class="se-meta"><span class="se-name">Alarm horn</span><span class="se-sub">Off leaves the lights flashing and the notification, with no noise</span></span>
+                    <button class="chip-btn" id="setAlarmHornBtn">On</button>
+                  </div>
+                  <div class="card24 se-row">
+                    <span class="se-meta"><span class="se-name">Test the alarm</span><span class="se-sub">Fires it once on the car you are in, so you can hear what the street hears</span></span>
+                    <button class="chip-btn" id="setAlarmTest">Test</button>
+                  </div>
+                </div>
+                <div class="se-pane" id="setAbout">
+                  <div class="card24 se-about">
+                    <span class="se-abouttitle">Vaultline Drive</span>
+                    <span class="se-sub wide">In-vehicle interface for roleplay servers. Original interface design. Not affiliated with, or derived from, any vehicle or phone manufacturer's software.</span>
+                    <span class="mono se-build" id="setBuild">Build 2.1.2 · Resource apex_carradio</span>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+          </div>
+        </div>
+
+      </main>
+    </div>
+
+    <!-- ══ STARTUP ════════════════════════════════════════════════════════
+         The head unit coming up — and that is ALL it is now.
+
+         What used to be here was a 3.45-second sequence: a progress bar,
+         four status lines ("Powering on", "System check", "Vehicle link",
+         "Loading profile"), a ghost ring, a halo, a shimmer and a slow
+         parallax drift. None of it was waiting for anything. Every one of
+         those bars was already full by the time the interface behind it
+         had finished building, so the driver sat through three and a half
+         seconds of theatre on every key cycle to watch a fake system check
+         report on work that was already done.
+
+         It is a hand-off now, not a loading screen: the mark scales in,
+         the veil opens, and the interface is there. ~700ms, one motion,
+         nothing to read and nothing to wait for.
+
+         It lives INSIDE .unit on purpose — the unit IS the screen, so the
+         boot is clipped to its rounded corners and scaled by --unit-scale
+         exactly like everything else. Being the last child is what puts it
+         over every app without a z-index fight.
+
+         The mark is DRAWN, not loaded: strokes on a 120×120 grid, so it
+         takes the player's accent with it. Set Config.Boot.Logo to put a
+         server's own image here instead. -->
+    <div class="boot" id="boot">
+      <div class="boot-veil"></div>
+      <div class="boot-core">
+        <div class="boot-mark">
+          <svg class="boot-logo" id="bootMarkSvg" viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="bl-ring" cx="60" cy="60" r="52"/>
+            <path   class="bl-v" d="M28 40 L60 88 L92 40"/>
+          </svg>
+          <img class="boot-logo boot-logo-img" id="bootMarkImg" src="" alt="" hidden>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ THE CORNER ═════════════════════════════════════════════════════════
+     Everything the driver sees with the tablet CLOSED lives in one stack in
+     one corner: the turn-by-turn card, and VERA.
+
+     ⚠ IT IS ONE STACK AND NOT TWO FIXED BOXES ON PURPOSE. The HUD and the
+     assistant were both pinned to the same corner and drew on top of each
+     other the moment a route and a question existed at the same time. In a
+     flex column they queue instead.
+
+     Outside #app for the same reason the YouTube host below is: closing the
+     unit puts display:none on #app, and this is precisely the moment the
+     driver needs the next turn — and the assistant. The HUD's pointer-events
+     are off throughout (it must never eat a click meant for the game);
+     VERA's card takes them only while she is up. -->
+<div id="corner" class="corner" data-pos="tl">
+  <div id="hud" class="hud">
+    <div class="hud-card">
+      <div class="hud-turn" id="hudTurn">
+        <span class="hud-arrow">
+          <svg width="34" height="34" viewBox="0 0 24 24"><use id="hudArrow" href="#i-turn-straight"/></svg>
+        </span>
+        <span class="hud-distwrap">
+          <span class="hud-dist mono" id="hudDist">0</span><span class="hud-unit" id="hudUnit">m</span>
+        </span>
+        <span class="hud-spring"></span>
+        <span class="hud-badge" id="hudBadge"><svg width="21" height="21"><use href="#i-fuel"/></svg></span>
+      </div>
+      <div class="hud-street" id="hudStreet">—</div>
+    </div>
+  </div>
+
+  <!-- The call card: an incoming or running call with the tablet SHUT.
+       Drawn at screen level like VERA, so it is there whatever the unit is
+       doing; with no NUI focus the two keybinds do what the buttons do. -->
+  <div id="callOv" class="call-ov">
+    <div class="call-ovcard">
+      <span class="call-ovava" id="cvAva">--</span>
+      <span class="call-ovmid">
+        <span class="call-ovname" id="cvName">—</span>
+        <span class="call-ovsub" id="cvSub">Incoming call</span>
+      </span>
+      <span class="call-ovkeys" id="cvKeys"></span>
+      <span class="call-ovbtns">
+        <button class="call-ovbtn ans" id="cvAnswer" title="Answer"><svg width="17" height="17" fill="currentColor" stroke="none"><use href="#i-phone"/></svg></button>
+        <button class="call-ovbtn end" id="cvEnd" title="Decline"><svg width="15" height="15" class="st22"><use href="#i-x"/></svg></button>
+      </span>
+    </div>
+  </div>
+
+  <!-- VERA. One component, two sizes: a now-playing pill while the stereo is
+       on, and the listening card when you talk to her. Same box, so it GROWS
+       out of the pill rather than a second thing appearing somewhere else. -->
+  <div id="veraOv" class="vera-ov" data-mode="island">
+    <div class="vera-veil"></div>
+    <div class="vera-card" id="veraCard">
+      <button class="vera-close" id="veraClose" title="Close"><svg width="13" height="13"><use href="#i-x"/></svg></button>
+      <div class="vera-top">
+        <!-- the orb IS the talk button: click to start, click again to send -->
+        <div class="vera-orb" id="veraOrb" title="Click to talk">
+          <span class="vera-ring r1"></span>
+          <span class="vera-ring r2"></span>
+          <span class="vera-ring r3"></span>
+          <!-- the live level: a ring that BREATHES WITH YOUR VOICE. The bars
+               say "a microphone is open"; this says "I can hear you" — it is
+               driven from the same RMS the recorder gates on, so if it does
+               not move, the take would have been rejected anyway. -->
+          <span class="vera-lvl" id="veraLvl"></span>
+          <span class="vera-core"><span class="vera-core-in"></span></span>
+          <div class="as-wave" id="waveBars"></div>
+        </div>
+        <!-- ⚠ the name/state row lives in the TOP row, beside the orb, and not
+             above the answer: at 74px the orb left half the width of the card
+             empty and the header had a line of its own under it for no
+             reason. It takes the pill's place when she wakes up. -->
+        <div class="vera-head" id="veraHead"><span class="vera-dot"></span><span id="veraName">Vera</span><span class="vera-state" id="veraStateTxt">Listening</span></div>
+        <!-- the now-playing pill: the island's resting state -->
+        <div class="vera-np" id="veraNp">
+          <span class="vera-npart" id="veraNpArt"></span>
+          <span class="vera-nptext">
+            <span class="vera-nptitle" id="veraNpTitle">—</span>
+            <span class="vera-npsub" id="veraNpSub">—</span>
+          </span>
+          <span class="vera-npbars" id="veraNpBars"><i></i><i></i><i></i><i></i></span>
+        </div>
+      </div>
+      <div class="vera-body" id="veraBody">
+        <div class="as-heard" id="aHeard">Listening…</div>
+        <div class="as-reply" id="aReply"></div>
+        <div class="as-chips" id="aChips"></div>
+        <span class="vera-hint" id="veraHint">Click the orb and speak</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Off-screen YouTube embeds. Deliberately OUTSIDE #app: closing the tablet
+     puts `hidden` (display:none) on #app, and an iframe inside a display:none
+     subtree is not rendered — which is exactly how the music used to die the
+     moment you closed the unit. Out here it keeps playing either way. It must
+     also stay a REAL rendered box (a visible size, a non-zero opacity): a
+     zero-sized or fully transparent player is fair game for throttling. -->
+<div id="ytHost"></div>
+
+<!-- The startup chime. A REAL element in the page rather than `new Audio()`
+     built on demand: preload="auto" means the clip is fetched when the NUI
+     loads, so it is decoded and ready long before the first key turns — and a
+     source that cannot be fetched at all (not in files{}, a stale CEF cache)
+     fires `error` here, where the boot can hear about it and synthesise one
+     instead of failing silently. Outside #app for the same reason as the
+     embeds above: a media element in a display:none subtree is a media
+     element the browser feels free to throttle. -->
+<audio id="bootChime" src="sfx/startup.wav" preload="auto"></audio>
+
+<!-- app.js first: music.js hangs off SCREEN_RENDER, S, AU and the small
+     helpers declared in there, and fills in everything the rest of the unit
+     calls for anything to do with sound. -->
+<!-- the languages: locales.js is English (the reference) and creates the
+     table, each file in locales/ adds one language to it. To add a language,
+     copy locales/pt.js, add a line here and one in fxmanifest.lua `files`. -->
+<script src="locales.js?v=66"></script>
+<script src="locales/pt.js?v=66"></script>
+<script src="locales/es.js?v=66"></script>
+<script src="locales/fr.js?v=66"></script>
+<script src="locales/de.js?v=66"></script>
+<script src="app.js?v=66"></script>
+<script src="music.js?v=68"></script>
+<script src="arcade.js?v=66"></script>
+</body>
+</html>

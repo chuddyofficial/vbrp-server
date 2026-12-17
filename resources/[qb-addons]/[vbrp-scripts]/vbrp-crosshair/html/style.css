@@ -1,0 +1,36 @@
+html{font-size:calc(100vh/67.5)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:transparent;overflow:hidden;width:100%;height:100%;font-family:"Segoe UI",Arial,sans-serif;color:#e9edf5;user-select:none}
+:root{--pink:#ff4f9e;--cyan:#2fd8ee}
+/* the in-game crosshair: a canvas exactly in the middle of the screen */
+#live{position:fixed;left:50%;top:50%;width:256px;height:256px;margin:-128px 0 0 -128px;display:none;pointer-events:none}
+#live.on{display:block}
+
+#editor.hidden{display:none}
+#editor{position:fixed;inset:0;display:flex;align-items:center;justify-content:flex-end;padding-right:6vw;background:rgba(0,0,0,.28)}
+.card{width:30rem;max-height:92vh;overflow:auto;padding:1.1rem 1.3rem;border-radius:1rem;background:rgba(12,15,24,.94);border:.1rem solid #2a3350;box-shadow:0 1rem 3rem rgba(0,0,0,.6)}
+.top{display:flex;align-items:center;gap:.9rem;margin-bottom:.8rem}
+.top img{width:2.6rem;height:2.6rem;object-fit:contain}
+.top b{display:block;font-size:1.15rem;letter-spacing:.2rem;color:var(--pink)}
+.top span{font-size:.8rem;color:#8b93a8}
+.close{margin-left:auto;width:2rem;height:2rem;border-radius:.4rem;border:.08rem solid #2a3350;background:#161c2b;color:#cfd5e4;font-size:1.2rem;cursor:pointer}
+.preview{display:flex;justify-content:center;margin-bottom:.8rem}
+#prev{width:14rem;height:14rem;border-radius:.8rem;background:
+  linear-gradient(135deg,#3b5a7a,#243044 55%,#1b2433);border:.08rem solid #2a3350}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:.6rem .9rem}
+.grid label{display:flex;flex-direction:column;gap:.25rem;font-size:.8rem;color:#aab2c6;position:relative}
+.grid .rng{grid-column:span 1}
+output{position:absolute;right:0;top:0;font:700 .8rem Consolas,monospace;color:var(--cyan)}
+select,input[type=color]{width:100%;height:2.2rem;border-radius:.4rem;border:.08rem solid #2a3350;background:#141a28;color:#e9edf5;font:inherit;padding:0 .5rem}
+input[type=color]{padding:.15rem;cursor:pointer}
+input[type=range]{width:100%;accent-color:var(--pink);height:1.4rem}
+.swatches{display:flex;gap:.4rem;flex-wrap:wrap;margin:.7rem 0 .2rem}
+.swatches i{width:1.6rem;height:1.6rem;border-radius:50%;border:.1rem solid #2a3350;cursor:pointer}
+.swatches i:hover{border-color:#fff}
+.checks{display:flex;gap:1rem;flex-wrap:wrap;margin:.6rem 0;font-size:.85rem}
+.checks label{display:flex;align-items:center;gap:.4rem;cursor:pointer}
+.presets{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.8rem}
+.presets button,.foot button{font:inherit;font-size:.85rem;padding:.45rem .8rem;border-radius:.4rem;border:.08rem solid #2a3350;background:#161c2b;color:#e9edf5;cursor:pointer}
+.presets button:hover,.foot button:hover{border-color:var(--cyan)}
+.foot{display:flex;justify-content:flex-end;gap:.6rem}
+.foot .ok{background:var(--pink);border-color:var(--pink);color:#fff;font-weight:600}

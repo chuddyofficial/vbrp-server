@@ -1,0 +1,30 @@
+* {
+    margin: 0;
+    padding: 0;
+}
+
+html, body {
+    width: 100vw;
+    height: 100vh;
+    background: transparent;
+    overflow: hidden;
+}
+
+/* The logo file is a transparent PNG, so nothing is drawn behind it: no box, only the lettering with a soft glow. */
+#watermark {
+    position: absolute;
+    top: 3vh;
+    right: 1.6vw;
+    width: clamp(120px, 9vw, 190px);
+    height: auto;
+    opacity: 0;
+    filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.6)) drop-shadow(0 0 12px rgba(255, 70, 160, 0.28));
+    pointer-events: none;
+    user-select: none;
+    animation: watermark-in 900ms ease 400ms forwards;
+}
+
+@keyframes watermark-in {
+    from { opacity: 0; transform: translateY(-6px); }
+    to   { opacity: 0.88; transform: translateY(0); }
+}

@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>VBRP Kit Demo</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="vbrp.css">
+<style>body{background:#0a0c11;overflow:hidden}</style>
+</head>
+<body>
+<div class="vb-app">
+  <div class="vb-shell">
+    <header class="vb-header">
+      <img class="vb-logo" src="img/vbrp_wordmark.png" alt="Vice Beach Roleplay">
+      <div><div class="vb-title">Component Kit</div><div class="vb-sub">Every class in one place</div></div>
+      <nav class="vb-nav" style="margin-left:24px">
+        <button class="vb-nav-item is-active">Overview</button>
+        <button class="vb-nav-item">Shop <span class="vb-badge">3</span></button>
+        <button class="vb-nav-item">Stats</button>
+      </nav>
+      <div class="vb-spacer"></div>
+      <span class="vb-coin vb-num">1,250 BC</span>
+      <button class="vb-btn vb-btn--ghost vb-close">Close <span class="vb-kbd">ESC</span></button>
+    </header>
+    <div class="vb-body">
+      <nav class="vb-nav vb-nav--vertical">
+        <button class="vb-nav-item is-active">Mining</button>
+        <button class="vb-nav-item">Refining</button>
+        <button class="vb-nav-item">Lumber</button>
+        <button class="vb-nav-item">Fishing</button>
+      </nav>
+      <main class="vb-main" id="main">
+        <div class="vb-grid vb-grid--4" style="margin-bottom:18px">
+          <div class="vb-stat"><span class="vb-stat__label">Level</span><span class="vb-stat__value is-accent">27</span><span class="vb-stat__sub">Mining</span></div>
+          <div class="vb-stat"><span class="vb-stat__label">Cash earned</span><span class="vb-stat__value is-cyan">$48,210</span><span class="vb-stat__sub is-up">+12% this week</span></div>
+          <div class="vb-stat"><span class="vb-stat__label">Beach Coins</span><span class="vb-stat__value is-gold">1,250</span><span class="vb-stat__sub">lifetime 4,800</span></div>
+          <div class="vb-stat"><span class="vb-stat__label">Rep</span><span class="vb-stat__value">Trusted</span><span class="vb-stat__sub is-down">-3 today</span></div>
+        </div>
+
+        <div class="vb-section-title">Controls</div>
+        <div class="vb-row vb-wrap" style="margin-bottom:12px">
+          <input class="vb-input vb-input--search" placeholder="Search items">
+          <select class="vb-select"><option>All categories</option><option>Boosters</option></select>
+          <div class="vb-chips" id="chips"><button class="vb-chip is-active">All</button><button class="vb-chip">Items</button><button class="vb-chip">Boosters</button><button class="vb-chip">XP</button></div>
+        </div>
+        <div class="vb-row vb-wrap" style="margin-bottom:18px">
+          <button class="vb-btn vb-btn--primary">Purchase</button>
+          <button class="vb-btn">Default</button>
+          <button class="vb-btn vb-btn--ghost">Ghost</button>
+          <button class="vb-btn vb-btn--danger">Danger</button>
+          <button class="vb-btn" disabled>Disabled</button>
+          <span class="vb-badge">New</span><span class="vb-badge vb-badge--cyan">Sale</span><span class="vb-badge vb-badge--good">Owned</span><span class="vb-badge vb-badge--warn">Limited</span><span class="vb-badge vb-badge--muted">Lv 10</span>
+          <span class="vb-tag vb-tag--common">Common</span><span class="vb-tag vb-tag--uncommon">Uncommon</span><span class="vb-tag vb-tag--rare">Rare</span><span class="vb-tag vb-tag--legendary">Legendary</span>
+          <span class="vb-kbd">E</span><span class="vb-kbd">F5</span>
+        </div>
+
+        <div class="vb-section-title">Progress</div>
+        <div class="vb-grid vb-grid--3" style="margin-bottom:18px">
+          <div><div class="vb-progress-label"><span>Mining XP</span><span>1,840 / 2,400</span></div><div class="vb-progress"><div class="vb-progress__bar" style="width:76%"></div></div></div>
+          <div><div class="vb-progress-label"><span>Refining</span><span>40%</span></div><div class="vb-progress vb-progress--cyan"><div class="vb-progress__bar" style="width:40%"></div></div></div>
+          <div><div class="vb-progress-label"><span>Contract</span><span>9 / 10</span></div><div class="vb-progress vb-progress--good"><div class="vb-progress__bar" style="width:90%"></div></div></div>
+        </div>
+
+        <div class="vb-section-title">Cards</div>
+        <div class="vb-grid" style="margin-bottom:18px">
+          <button class="vb-card is-clickable"><div class="vb-card-media"><span class="vb-tag vb-tag--rare">Rare</span><img src="img/vbrp_badge.png" alt=""></div><div class="vb-card-title">Rough Emerald</div><div class="vb-card-sub">Needs cutting at the refinery.</div><div class="vb-card-foot"><span class="vb-price">$420</span><span class="vb-badge vb-badge--muted">x3</span></div></button>
+          <div class="vb-card is-selected"><div class="vb-card-media"><img src="img/vbrp_badge.png" alt=""></div><div class="vb-card-title">2x XP Booster (1h)</div><div class="vb-card-sub">Stacks by duration.</div><div class="vb-card-foot"><span class="vb-price vb-price--coins"><span class="vb-strike">300</span>240 BC</span><button class="vb-btn vb-btn--primary vb-btn--sm">Buy</button></div></div>
+          <div class="vb-card is-locked"><div class="vb-card-media"><img src="img/vbrp_badge.png" alt=""></div><div class="vb-card-title">Platinum Bar</div><div class="vb-card-sub">Requires Refining Lv 20.</div><div class="vb-card-foot"><span class="vb-price">$1,900</span></div></div>
+          <div class="vb-card"><div class="vb-skeleton" style="height:90px"></div><div class="vb-skeleton" style="height:16px;width:70%"></div><div class="vb-skeleton" style="height:12px;width:50%"></div></div>
+        </div>
+
+        <div class="vb-section-title">Table</div>
+        <div class="vb-table-wrap" style="margin-bottom:18px">
+          <table class="vb-table"><thead><tr><th>Player</th><th>Action</th><th class="is-num">Amount</th><th>When</th></tr></thead>
+          <tbody><tr><td>Jordan Reyes</td><td>Sold copper bars</td><td class="is-num vb-cash">$1,240</td><td class="vb-muted">2026-10-04 14:22</td></tr>
+          <tr><td>Mia Okafor</td><td>Level up: Fishing 12</td><td class="is-num vb-coin">+50 BC</td><td class="vb-muted">2026-10-04 14:10</td></tr></tbody></table>
+        </div>
+
+        <div class="vb-empty"><div class="vb-empty__title">Nothing here yet</div><div>Complete a contract to see it listed.</div></div>
+        <div class="vb-row" style="margin-top:18px">
+          <button class="vb-btn" id="bt-s">Toast: success</button><button class="vb-btn" id="bt-e">error</button><button class="vb-btn" id="bt-i">info</button>
+          <button class="vb-btn" id="bt-l">level</button><button class="vb-btn" id="bt-r">reward</button><button class="vb-btn" id="bt-m">Modal</button>
+        </div>
+      </main>
+      <aside class="vb-side">
+        <div class="vb-section-title">Sidebar</div>
+        <div class="vb-col">
+          <div class="vb-card"><div class="vb-card-title">Cart</div><div class="vb-card-sub">2 items</div><div class="vb-card-foot"><span class="vb-price vb-price--coins">540 BC</span><button class="vb-btn vb-btn--primary vb-btn--sm">Checkout</button></div></div>
+          <label class="vb-field"><span class="vb-label">Promo code</span><input class="vb-input" placeholder="CODE"></label>
+        </div>
+      </aside>
+    </div>
+  </div>
+</div>
+<script src="vbrp.js"></script>
+<script>
+  VB.chips('#chips');
+  var q = new URLSearchParams(location.search);
+  function t(k){ return {
+    success:['success','Sold 12 copper bars','You received $1,240',4000],
+    error:['error','Inventory full','Make room and try again.',5000],
+    info:['info','Refinery is busy','Come back in 30 seconds.',4000],
+    level:['level','Mining level 28','+50 Beach Coins unlocked',7000],
+    reward:['reward','Achievement: Deep Digger','+75 BC added to your wallet',6500]}[k]; }
+  ['s:success','e:error','i:info','l:level','r:reward'].forEach(function(x){ var p=x.split(':'); document.getElementById('bt-'+p[0]).onclick=function(){ VB.toast.apply(null,t(p[1])); }; });
+  document.getElementById('bt-m').onclick=function(){ VB.modal({title:'Sell all ore?',body:'This sells <b>24 items</b> for <span class="vb-cash">$3,120</span>.',actions:[{label:'Cancel',kind:'ghost',value:false},{label:'Sell',kind:'primary',value:true}]}); };
+  if (q.get('toasts')) ['success','error','info','level','reward'].forEach(function(k){ VB.toast.apply(null,t(k).slice(0,3).concat([60000])); });
+  if (q.get('modal')) document.getElementById('bt-m').click();
+</script>
+</body>
+</html>

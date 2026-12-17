@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>VBRP Taxi</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="meter" class="meter hidden">
+  <div class="head">
+    <img class="badge" src="badge.png" alt="">
+    <div class="title">
+      <span class="t1">TAXI METER</span>
+      <span class="t2" id="driver">Driver</span>
+    </div>
+    <div class="live"><i></i><span id="mode">LIVE</span></div>
+  </div>
+
+  <div class="total">
+    <span class="cur">$</span><span class="amt" id="total">0</span>
+    <span class="night hidden" id="night">NIGHT +<b id="nightPct">25</b>%</span>
+  </div>
+
+  <div class="grid">
+    <div class="cell"><label>DISTANCE</label><b id="dist">0.00</b><small>km</small></div>
+    <div class="cell"><label>TIME</label><b id="time">00:00</b><small>moving</small></div>
+    <div class="cell"><label>WAITING</label><b id="wait">00:00</b><small>standing</small></div>
+  </div>
+
+  <div class="rows">
+    <div class="row"><span>Base fare</span><b id="base">$0.00</b></div>
+    <div class="row"><span>Distance <em id="rKm"></em></span><b id="dAmt">$0.00</b></div>
+    <div class="row"><span>Time <em id="rMin"></em></span><b id="tAmt">$0.00</b></div>
+    <div class="row"><span>Waiting <em id="rWait"></em></span><b id="wAmt">$0.00</b></div>
+    <div class="row nrow hidden" id="nRow"><span>Night surcharge</span><b id="nAmt">$0.00</b></div>
+  </div>
+
+  <div class="foot">
+    <span id="dest" class="dest hidden"></span>
+    <span class="rating" id="rating"></span>
+  </div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

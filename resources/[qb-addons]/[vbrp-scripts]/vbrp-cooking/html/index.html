@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>vbrp-cooking</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app" class="hidden">
+    <div class="card">
+        <header class="head">
+            <img class="badge" src="badge.png" alt="">
+            <div class="titles">
+                <div class="eyebrow" id="eyebrow">Kitchen</div>
+                <div class="title" id="title">Station</div>
+            </div>
+            <div class="lvl">
+                <div class="lvl-top"><span id="lvlName">Cooking Lv 0</span><span id="lvlXp" class="muted">0 XP</span></div>
+                <div class="bar"><i id="lvlBar"></i></div>
+            </div>
+            <button class="x" id="closeBtn" title="Close (Esc)">
+                <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+        </header>
+
+        <div class="body">
+            <section class="list-pane">
+                <div class="tools">
+                    <input id="search" type="text" placeholder="Search recipes" maxlength="30" autocomplete="off">
+                    <div class="tabs">
+                        <button id="tabCan" class="tab on">Can cook</button>
+                        <button id="tabAll" class="tab">All</button>
+                    </div>
+                </div>
+                <div id="list" class="list"></div>
+            </section>
+
+            <section class="detail" id="detail"></section>
+        </div>
+
+        <footer class="foot">
+            <span><b>Esc</b> close</span>
+            <span id="footHint" class="muted"></span>
+        </footer>
+    </div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

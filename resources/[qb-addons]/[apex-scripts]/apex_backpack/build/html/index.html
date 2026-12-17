@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Apex Backpack</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- Root overlay (hidden until Lua opens a screen) -->
+  <div id="overlay" class="overlay" hidden>
+
+    <!-- ===================== PIN CARD ===================== -->
+    <section id="card-pin" class="card" hidden>
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span class="brand-text">APEX<b>SECURE</b></span>
+      </div>
+
+      <div class="lock-badge" id="pin-badge">
+        <svg viewBox="0 0 24 24" class="ic-lock" aria-hidden="true">
+          <path d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5Zm3 8H9V7a3 3 0 0 1 6 0v3Zm-3 4a2 2 0 0 1 1 3.73V20a1 1 0 0 1-2 0v-2.27A2 2 0 0 1 12 14Z"/>
+        </svg>
+      </div>
+
+      <h1 id="pin-title" class="title">Enter PIN</h1>
+      <p id="pin-sub" class="subtitle">Backpack</p>
+
+      <div id="pin-dots" class="dots"></div>
+
+      <div class="pad">
+        <button class="key" data-k="1">1</button>
+        <button class="key" data-k="2">2</button>
+        <button class="key" data-k="3">3</button>
+        <button class="key" data-k="4">4</button>
+        <button class="key" data-k="5">5</button>
+        <button class="key" data-k="6">6</button>
+        <button class="key" data-k="7">7</button>
+        <button class="key" data-k="8">8</button>
+        <button class="key" data-k="9">9</button>
+        <button class="key key-ghost" data-k="cancel">
+          <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+        </button>
+        <button class="key" data-k="0">0</button>
+        <button class="key key-ghost" data-k="del">
+          <svg viewBox="0 0 24 24"><path d="M9 6h11v12H9l-6-6 6-6Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M13 10l4 4M17 10l-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+
+      <p id="pin-hint" class="hint">Press ESC to cancel</p>
+    </section>
+
+    <!-- ================= FINGERPRINT CARD ================= -->
+    <section id="card-fp" class="card" hidden>
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span class="brand-text">APEX<b>SECURE</b></span>
+      </div>
+
+      <h1 id="fp-title" class="title">Biometric Scan</h1>
+      <p id="fp-sub" class="subtitle">Backpack</p>
+
+      <div id="fp-scanner" class="fp-scanner">
+        <div class="fp-ring"></div>
+        <div class="fp-print-wrap">
+          <!-- dim base ridges (the un-scanned print) -->
+          <svg viewBox="0 0 100 110" class="fp-print fp-print-base">
+            <g class="fp-lines" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">
+              <path d="M50 18 C28 18 18 38 18 60 C18 80 23 92 30 102"/>
+              <path d="M50 30 C34 30 30 46 30 60 C30 78 34 88 40 98"/>
+              <path d="M50 42 C42 42 42 54 42 62 C42 74 45 84 49 93"/>
+              <path d="M50 18 C72 18 82 38 82 60 C82 80 77 92 70 102"/>
+              <path d="M50 30 C66 30 70 46 70 60 C70 78 66 88 60 98"/>
+              <path d="M50 42 C58 42 58 54 58 62 C58 74 55 84 51 93"/>
+              <path d="M50 54 C51 54 51 64 51 74"/>
+            </g>
+          </svg>
+          <!-- bright ridges, revealed bottom -> top as the scan progresses -->
+          <svg viewBox="0 0 100 110" class="fp-print fp-print-fill" id="fp-print-fill">
+            <g class="fp-lines" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">
+              <path d="M50 18 C28 18 18 38 18 60 C18 80 23 92 30 102"/>
+              <path d="M50 30 C34 30 30 46 30 60 C30 78 34 88 40 98"/>
+              <path d="M50 42 C42 42 42 54 42 62 C42 74 45 84 49 93"/>
+              <path d="M50 18 C72 18 82 38 82 60 C82 80 77 92 70 102"/>
+              <path d="M50 30 C66 30 70 46 70 60 C70 78 66 88 60 98"/>
+              <path d="M50 42 C58 42 58 54 58 62 C58 74 55 84 51 93"/>
+              <path d="M50 54 C51 54 51 64 51 74"/>
+            </g>
+          </svg>
+        </div>
+        <div class="fp-beam"></div>
+      </div>
+
+      <p id="fp-status" class="fp-status">Place your finger to scan</p>
+      <div class="fp-bar"><span id="fp-fill"></span></div>
+
+      <p class="hint">Press ESC to cancel</p>
+    </section>
+
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

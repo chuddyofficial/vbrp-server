@@ -1,0 +1,38 @@
+html{font-size:calc(100vh/67.5)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:transparent;font-family:"Segoe UI",Arial,sans-serif;color:#eef2f8;overflow:hidden;width:100vw;height:100vh}
+.hidden{display:none!important}
+:root{--pink:#ff4f9e;--cy:#2fd8ee;--glass:rgba(12,15,24,.82)}
+
+#count{position:fixed;left:0;right:0;top:20%;text-align:center;font-size:12rem;font-weight:800;color:var(--cy);
+  text-shadow:0 0 1.2rem rgba(47,216,238,.7),0 .2rem 0 rgba(0,0,0,.6);pointer-events:none}
+
+#hud{position:fixed;right:2rem;top:20rem;width:24rem;background:var(--glass);border:1px solid rgba(255,79,158,.55);
+  border-radius:.9rem;padding:1.2rem 1.4rem;box-shadow:0 .4rem 1.6rem rgba(0,0,0,.5)}
+.hh{display:flex;align-items:center;gap:1rem;margin-bottom:.8rem}
+.hh img,.ph img{width:3.4rem;height:3.4rem;object-fit:contain}
+.trk,.pt{font-size:1.7rem;font-weight:700;color:var(--pink)}
+.sub{font-size:1.2rem;color:#9aa6bd}
+.big{font-size:5rem;font-weight:800;line-height:1;margin:.4rem 0 .8rem;color:#fff}
+.big small{font-size:2.4rem;color:#9aa6bd}
+.row{display:flex;justify-content:space-between;font-size:1.5rem;padding:.3rem 0;border-top:1px solid rgba(255,255,255,.07)}
+.row span{color:#9aa6bd}
+.cy{color:var(--cy)}
+#h-list{margin-top:.7rem}
+.li{display:flex;gap:.7rem;font-size:1.3rem;padding:.25rem .5rem;border-radius:.4rem}
+.li .n{width:1.8rem;color:var(--pink);font-weight:700}
+.li .nm{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.li .t{color:var(--cy)}
+.li.me{background:rgba(255,79,158,.18)}
+
+#panel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:62rem;max-height:56rem;overflow:auto;
+  background:rgba(12,15,24,.92);border:1px solid rgba(255,79,158,.6);border-radius:1.2rem;padding:2rem 2.4rem;
+  box-shadow:0 .6rem 3rem rgba(0,0,0,.7)}
+.ph{display:flex;align-items:center;gap:1.2rem;margin-bottom:1.4rem}
+.pt{font-size:2.6rem}
+table{width:100%;border-collapse:collapse;font-size:1.6rem}
+th{text-align:left;color:var(--cy);font-weight:600;padding:.6rem .8rem;border-bottom:1px solid rgba(47,216,238,.35)}
+td{padding:.6rem .8rem;border-bottom:1px solid rgba(255,255,255,.06)}
+tr.top td:first-child{color:var(--pink);font-weight:800}
+button{margin-top:1.6rem;background:var(--pink);color:#fff;border:0;border-radius:.6rem;padding:.8rem 2.4rem;font-size:1.5rem;font-weight:700;cursor:pointer}
+button:hover{background:#ff6fb0}

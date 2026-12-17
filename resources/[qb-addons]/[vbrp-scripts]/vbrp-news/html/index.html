@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Vice Beach News</title>
+<link rel="stylesheet" href="camera/camera.css">
+<link rel="stylesheet" href="menu/menu.css">
+</head>
+<body>
+<!-- Letterbox for viewers -->
+<div id="letter" class="hidden"><div class="lb top"></div><div class="lb bot"></div><div id="tvtag" class="hidden"><span class="dot"></span>WATCHING LIVE <small>BACKSPACE to exit</small></div></div>
+
+<!-- Camera viewfinder -->
+<div id="cam" class="hidden">
+  <div class="vf-guides" id="guides">
+    <div class="g-title"></div><div class="g-action"></div>
+    <div class="third v1"></div><div class="third v2"></div><div class="third h1"></div><div class="third h2"></div>
+  </div>
+  <div class="vf-corner tl"></div><div class="vf-corner tr"></div><div class="vf-corner bl"></div><div class="vf-corner br"></div>
+  <div id="focus"><i></i><i></i><i></i><i></i><b></b></div>
+  <div class="vf-top">
+    <div class="rec"><span id="recdot"></span><span id="rectxt">STBY</span></div>
+    <div class="tc" id="tc">00:00:00:00</div>
+    <div class="batt"><div class="cell"><div id="battfill"></div></div><span id="battpct">100%</span></div>
+  </div>
+  <div class="vf-left"><div id="zoomtxt">ZOOM x1.0</div><div class="zbar"><div id="zfill"></div></div><div class="mini">AF &nbsp; WB 5600K &nbsp; 1080/60</div></div>
+  <div class="vf-right"><div id="airtag" class="air hidden"><span class="dot"></span>ON AIR</div><div id="mictag" class="mini">MIC: <span id="micname">--</span></div></div>
+  <div class="vf-hint" id="hint"><span><b>SCROLL / Q E</b> zoom</span><span><b>H</b> overlay</span><span><b>G</b> go live</span><span><b>BACKSPACE</b> put away</span></div>
+</div>
+
+<!-- News bar (cameraman view + viewers) -->
+<div id="bar" class="hidden">
+  <div id="breaking" class="hidden"><div class="bk-label">BREAKING NEWS</div><div class="bk-text" id="bktext"></div></div>
+  <div class="lower" id="lower">
+    <div class="logo"><img src="badge.png" alt=""><div><div class="ch" id="chname">VICE BEACH NEWS</div><div class="sub" id="chsub">VICE BEACH</div></div></div>
+    <div class="who"><div class="nm" id="whoName">Reporter</div><div class="tt" id="whoTitle">Live</div></div>
+    <div class="live"><span class="dot"></span>LIVE</div>
+  </div>
+  <div class="tickerrow">
+    <div class="tk-head" id="tkhead">HEADLINES</div>
+    <div class="tk-view"><div class="tk-track" id="tktrack"></div></div>
+    <div class="tk-clock" id="clock">00:00</div>
+  </div>
+</div>
+
+<!-- Server-wide breaking news alert -->
+<div id="alert" class="hidden"><div class="al-tag">BREAKING NEWS</div><div class="al-head" id="alhead"></div><div class="al-body" id="albody"></div><div class="al-ch" id="alch"></div></div>
+
+<script src="camera/camera.js"></script>
+<script src="menu/menu.js"></script>
+</body>
+</html>

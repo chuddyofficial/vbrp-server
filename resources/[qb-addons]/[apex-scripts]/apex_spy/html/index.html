@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SPY OS</title>
+<link rel="stylesheet" href="css/tokens.css?v=19">
+<link rel="stylesheet" href="css/app.css?v=19">
+</head>
+<body>
+
+<!-- ═══ HUD LAYER: drawn without focus (placement hints, detector) ═══ -->
+<div id="hud">
+    <!-- placement: one line of status, one line of keys -->
+    <div id="placeHud" class="hudpanel placehud" hidden>
+        <div class="hp-head">
+            <span class="hp-status"><i></i><span id="placeState">READY</span></span>
+            <span class="hp-title" id="placeTitle"></span>
+        </div>
+        <div class="hp-keys" id="placeKeys"></div>
+    </div>
+
+    <!-- detector: an instrument, bottom centre -->
+    <div id="detector" class="hudpanel detector" hidden>
+        <div class="det-radar">
+            <canvas id="detRadar" width="320" height="320"></canvas>
+        </div>
+
+        <div class="det-main">
+            <div class="det-top">
+                <span class="det-brand">RF DETECT</span>
+                <span class="hp-status" id="detStatus"><i></i><span id="detLabel">SWEEPING</span></span>
+                <span class="det-spacer"></span>
+                <div class="det-mode" id="detMode">
+                    <span class="det-mode-opt" data-m="foreign" data-t="Others">Others</span>
+                    <span class="det-mode-opt" data-m="all" data-t="All">All</span>
+                    <kbd id="detKey">H</kbd>
+                </div>
+            </div>
+
+            <div class="det-read">
+                <div class="det-cell det-cell-main">
+                    <span class="det-cap" data-t="NEAREST">NEAREST</span>
+                    <span class="det-val mono" id="detDist"><span class="det-none" data-t="No contact">No contact</span></span>
+                </div>
+                <div class="det-cell">
+                    <span class="det-cap" data-t="BEARING">BEARING</span>
+                    <span class="det-val sm mono" id="detBrg">---</span>
+                </div>
+                <div class="det-cell">
+                    <span class="det-cap" data-t="CONTACTS">CONTACTS</span>
+                    <span class="det-val sm mono" id="detCount">0</span>
+                </div>
+            </div>
+
+            <div class="det-meter-wrap">
+                <div class="det-meter"><div class="det-meter-fill" id="detMeter"></div></div>
+                <span class="det-pct mono" id="detPct">0%</span>
+            </div>
+        </div>
+
+        <div class="det-pull" id="detPull" hidden><kbd>E</kbd><span data-t="Pull the device">Pull the device</span></div>
+    </div>
+
+    <!-- detector fit editor (/spydetector) -->
+    <div id="fit" class="hudpanel fitpanel" hidden>
+        <div class="fit-head">
+            <div>
+                <span class="eyebrow" data-t="DETECTOR FIT">DETECTOR FIT</span>
+                <h3 data-t="Position in the hand">Position in the hand</h3>
+            </div>
+        </div>
+        <div class="fit-sec">
+            <span class="eyebrow" data-t="STEP">STEP</span>
+            <div class="seg" id="fitStep">
+                <button data-s="fine" data-t="Fine">Fine</button>
+                <button data-s="normal" class="active" data-t="Normal">Normal</button>
+                <button data-s="coarse" data-t="Coarse">Coarse</button>
+            </div>
+        </div>
+        <div class="fit-sec">
+            <span class="eyebrow" data-t="POSITION">POSITION</span>
+            <div class="fit-rows" id="fitPos"></div>
+        </div>
+        <div class="fit-sec">
+            <span class="eyebrow" data-t="ROTATION">ROTATION</span>
+            <div class="fit-rows" id="fitRot"></div>
+        </div>
+        <div class="fit-sec">
+            <span class="eyebrow" data-t="VIEW">VIEW</span>
+            <div class="seg" id="fitView">
+                <button data-v="hand" class="active" data-t="Hand">Hand</button>
+                <button data-v="front" data-t="Front">Front</button>
+                <button data-v="top" data-t="Top">Top</button>
+            </div>
+        </div>
+        <p class="fit-hint" data-t="Hold a button to keep moving. Mouse wheel over a row nudges it.">Hold a button to keep moving. Mouse wheel over a row nudges it.</p>
+        <div class="fit-foot">
+            <button class="btn-ghost sm" id="fitReset" data-t="Reset">Reset</button>
+            <span class="cam-spacer"></span>
+            <button class="btn-ghost sm" id="fitCancel"><kbd>ESC</kbd><span data-t="Cancel">Cancel</span></button>
+            <button class="btn sm" id="fitSave" data-t="Save for everyone">Save for everyone</button>
+        </div>
+    </div>
+</div>
+
+<!-- ═══ THE LAPTOP ═══ -->
+<div id="laptop" hidden>
+    <div class="bezel">
+    <div class="bezel-cam"></div>
+    <div class="screen" id="screen">
+
+        <div class="boot" id="boot">
+            <div class="boot-inner">
+                <div class="boot-logo">SPY<b>//</b>OS</div>
+                <div class="boot-lines" id="bootLines"></div>
+                <div class="boot-bar"><i id="bootBar"></i></div>
+            </div>
+        </div>
+
+        <!-- system bar -->
+        <header class="sysbar">
+            <div class="sys-brand">SPY<b>//</b>OS <span class="sys-ver">1.0</span></div>
+            <div class="sys-net">
+                <span class="sys-netkind" id="sysNetKind">NET</span>
+                <span class="sys-netlabel" id="sysNetLabel">…</span>
+            </div>
+            <div class="sys-stats">
+                <div class="sys-stat"><span class="led on"></span><b id="sysOnline">0</b><span data-t="online">online</span></div>
+                <div class="sys-stat"><span class="led warn"></span><b id="sysLow">0</b><span data-t="low battery">low battery</span></div>
+                <div class="sys-stat"><span class="led alert" id="sysAlertLed"></span><b id="sysAlerts">0</b><span data-t="alerts">alerts</span></div>
+            </div>
+            <div class="sys-right">
+                <div class="sys-audio" id="sysAudio"><span class="led"></span><span class="mono" id="sysAudioText">AUDIO IDLE</span></div>
+                <div class="sys-comms" id="sysComms" hidden><span class="led"></span><span class="mono" id="sysCommsText">COMMS OFF</span></div>
+                <div class="sys-uplink" id="sysUplink"><span class="uplink-bars"><i></i><i></i><i></i><i></i></span><span data-t="UPLINK">UPLINK</span></div>
+                <div class="sys-clock mono" id="sysClock">00:00</div>
+                <button class="sys-close" id="btnClose" title="ESC">✕</button>
+            </div>
+        </header>
+
+        <!-- dock -->
+        <nav class="dock" id="dock">
+            <button class="dock-btn active" data-view="map" title="Map"><svg viewBox="0 0 24 24"><path d="M9 3 3 5v16l6-2 6 2 6-2V3l-6 2-6-2zm0 2.2 6 2v11.6l-6-2V5.2z"/></svg><span data-t="Map">Map</span></button>
+            <button class="dock-btn" data-view="devices" title="Devices"><svg viewBox="0 0 24 24"><path d="M4 4h16v6H4zM4 14h16v6H4zm3-8v2h2V6zm0 10v2h2v-2z"/></svg><span data-t="Devices">Devices</span></button>
+            <button class="dock-btn" data-view="cameras" title="Cameras"><svg viewBox="0 0 24 24"><path d="M3 6h11a2 2 0 0 1 2 2v1.5l5-3v11l-5-3V16a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zm0 2v8h11V8z"/></svg><span data-t="Cameras">Cameras</span></button>
+            <button class="dock-btn" data-view="audio" title="Audio"><svg viewBox="0 0 24 24"><path d="M3 11h2v2H3zm4-4h2v10H7zm4-4h2v18h-2zm4 3h2v12h-2zm4 3h2v6h-2z"/></svg><span data-t="Audio">Audio</span></button>
+            <button class="dock-btn" data-view="log" title="Log"><svg viewBox="0 0 24 24"><path d="M4 4h16v2H4zm0 5h16v2H4zm0 5h10v2H4zm0 5h16v2H4z"/></svg><span data-t="Log">Log</span></button>
+            <button class="dock-btn" data-view="deploy" title="Deploy"><svg viewBox="0 0 24 24"><path d="M12 2 4 6v6c0 5 3.4 9.4 8 10 4.6-.6 8-5 8-10V6zm0 2.3 6 3v4.7c0 3.8-2.5 7.2-6 7.9-3.5-.7-6-4.1-6-7.9V7.3zM11 8v3H8v2h3v3h2v-3h3v-2h-3V8z"/></svg><span data-t="Deploy">Deploy</span></button>
+            <button class="dock-btn" data-view="network" title="Network"><svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM5 15a3 3 0 1 1 0 6 3 3 0 0 1 0-6zm14 0a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM11 9h2v3.4l4.2 2.5-1 1.7L12 14.2l-4.2 2.4-1-1.7L11 12.4z"/></svg><span data-t="Network">Network</span></button>
+            <button class="dock-btn" data-view="system" title="System"><svg viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm0 2a2 2 0 1 1 0 4 2 2 0 0 1 0-4zm-1-8h2l.4 2.4a7.5 7.5 0 0 1 2 .8l2-1.4 1.4 1.4-1.4 2a7.5 7.5 0 0 1 .8 2L22 11v2l-2.4.4a7.5 7.5 0 0 1-.8 2l1.4 2-1.4 1.4-2-1.4a7.5 7.5 0 0 1-2 .8L13 22h-2l-.4-2.4a7.5 7.5 0 0 1-2-.8l-2 1.4-1.4-1.4 1.4-2a7.5 7.5 0 0 1-.8-2L2 13v-2l2.4-.4a7.5 7.5 0 0 1 .8-2l-1.4-2 1.4-1.4 2 1.4a7.5 7.5 0 0 1 2-.8z"/></svg><span data-t="System">System</span></button>
+            <div class="dock-spacer"></div>
+            <div class="dock-me" id="dockMe" title=""><div class="dock-avatar" id="meAvatar"><span id="meInitials">--</span><img id="meMug" alt=""></div><b id="meName">…</b><span class="eyebrow" data-t="OPERATOR">OPERATOR</span></div>
+        </nav>
+
+        <!-- device rail -->
+        <aside class="rail" id="rail">
+            <div class="rail-head">
+                <span class="eyebrow" data-t="DEVICE NETWORK">DEVICE NETWORK</span>
+                <span class="mono rail-count" id="railCount">0</span>
+            </div>
+            <div class="chips" id="railChips">
+                <button class="chip active" data-f="all" data-t="All">All</button>
+                <button class="chip" data-f="tracker" data-t="Trackers">Trackers</button>
+                <button class="chip" data-f="mic" data-t="Mics">Mics</button>
+                <button class="chip" data-f="camera" data-t="Cameras">Cameras</button>
+                <button class="chip" data-f="repeater" data-t="Repeaters">Repeaters</button>
+            </div>
+            <div class="rail-list" id="railList"></div>
+        </aside>
+
+        <!-- workspace -->
+        <main class="work" id="work">
+            <section class="view view-map active" data-view="map">
+                <canvas id="map"></canvas>
+                <div class="map-tools">
+                    <button id="mapZoomIn" title="Zoom in">+</button>
+                    <button id="mapZoomOut" title="Zoom out">−</button>
+                    <button id="mapCenterMe" title="Centre on me"><svg viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm-1-6h2v3h-2zm0 17h2v3h-2zM2 11h3v2H2zm17 0h3v2h-3z"/></svg></button>
+                    <button id="mapFit" title="Fit all"><svg viewBox="0 0 24 24"><path d="M3 3h6v2H5v4H3zm12 0h6v6h-2V5h-4zM3 15h2v4h4v2H3zm16 0h2v6h-6v-2h4z"/></svg></button>
+                </div>
+                <div class="map-layers">
+                    <label class="tog"><input type="checkbox" id="layTrails" checked><span data-t="Trails">Trails</span></label>
+                    <label class="tog"><input type="checkbox" id="layPerims" checked><span data-t="Perimeters">Perimeters</span></label>
+                    <label class="tog"><input type="checkbox" id="layStations" checked><span data-t="Stations">Stations</span></label>
+                    <label class="tog"><input type="checkbox" id="layCoverage" checked><span data-t="Coverage">Coverage</span></label>
+                </div>
+                <div class="map-hint mono" id="mapHint"></div>
+                <div class="map-mode" id="mapMode" hidden><span class="led warn"></span><span data-t="Click the map to set the perimeter centre">Click the map to set the perimeter centre</span><button class="btn-ghost sm" id="mapModeCancel" data-t="Cancel">Cancel</button></div>
+            </section>
+
+            <section class="view view-devices" data-view="devices">
+                <div class="view-head"><h2 data-t="Devices">Devices</h2><p class="muted" data-t="Everything your network has in the field.">Everything your network has in the field.</p></div>
+                <div class="devgrid" id="devGrid"></div>
+            </section>
+
+            <section class="view view-cameras" data-view="cameras">
+                <!-- The feed is not drawn here: the workspace turns transparent
+                     and the game, rendered from the camera, shows through. -->
+                <div class="cam-idle" id="camIdle">
+                    <div class="view-head"><h2 data-t="Cameras">Cameras</h2><p class="muted" data-t="Pick a camera to open its feed. The picture is live: what you see is what is there.">Pick a camera to open its feed. The picture is live: what you see is what is there.</p></div>
+                    <div class="camgrid" id="camGrid"></div>
+                </div>
+
+                <div class="cam-live" id="camLive" hidden>
+                    <div class="cam-port" id="camPort">
+                        <div class="cam-scan"></div>
+                        <div class="cam-band" id="camBand"></div>
+                        <div class="cam-vig"></div>
+                        <div class="cam-bracket tl"></div><div class="cam-bracket tr"></div>
+                        <div class="cam-bracket bl"></div><div class="cam-bracket br"></div>
+                        <div class="cam-cross"><i></i><i></i></div>
+
+                        <div class="cam-osd top">
+                            <span class="cam-rec"><i></i>REC</span>
+                            <span class="mono" id="camName">CAM-01</span>
+                            <span class="cam-spacer"></span>
+                            <span class="mono" id="camMode">DAY</span>
+                            <span class="mono" id="camClock">00:00:00</span>
+                        </div>
+                        <div class="cam-osd bottom">
+                            <span class="mono" id="camZoomTxt">ZOOM 1.0x</span>
+                            <span class="cam-pan"><i id="camPanDot"></i></span>
+                            <span class="cam-spacer"></span>
+                            <span class="mono" id="camWatch">1 WATCHING</span>
+                            <span class="mono" id="camBat">100%</span>
+                        </div>
+                        <div class="cam-hint mono" data-t="drag to pan · wheel to zoom">drag to pan · wheel to zoom</div>
+                    </div>
+                    <div class="cam-bar">
+                        <button class="btn-ghost sm" id="camPrev" title="Previous camera">‹</button>
+                        <button class="btn-ghost sm" id="camNext" title="Next camera">›</button>
+                        <span class="cam-spacer"></span>
+                        <button class="btn-ghost sm" id="camOut">−</button>
+                        <button class="btn-ghost sm" id="camIn">+</button>
+                        <button class="btn-ghost sm" id="camCentre" data-t="Centre">Centre</button>
+                        <button class="btn-soft sm" id="camNight" data-t="Night vision">Night vision</button>
+                        <span class="cam-spacer"></span>
+                        <button class="btn-ghost sm" id="camClose"><kbd>ESC</kbd><span data-t="Back to the laptop">Back to the laptop</span></button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="view view-audio" data-view="audio">
+                <div class="audio-top">
+                    <div class="audio-title">
+                        <span class="eyebrow" data-t="LIVE AUDIO">LIVE AUDIO</span>
+                        <h2 id="audioDevice" data-t="No feed selected">No feed selected</h2>
+                        <p class="muted" id="audioSub" data-t="Pick a microphone or a wire and press Listen.">Pick a microphone or a wire and press Listen.</p>
+                    </div>
+                    <div class="audio-actions">
+                        <div class="vu"><div class="vu-fill" id="vuFill"></div></div>
+                        <button class="btn-danger" id="audioStop" data-t="Stop listening" hidden>Stop listening</button>
+                    </div>
+                </div>
+                <div class="scope-wrap">
+                    <canvas id="scope"></canvas>
+                    <div class="scope-grid"></div>
+                    <div class="scope-tag mono" id="scopeTag">IDLE</div>
+                </div>
+                <div class="audio-bottom">
+                    <div class="panel">
+                        <div class="panel-head"><span class="eyebrow" data-t="IN RANGE">IN RANGE</span><span class="mono" id="voicesCount">0</span></div>
+                        <div class="voices" id="voices"></div>
+                    </div>
+                    <div class="panel">
+                        <div class="panel-head"><span class="eyebrow" data-t="CHANNEL">CHANNEL</span></div>
+                        <div class="kv" id="audioInfo"></div>
+                        <div class="note" id="voiceNote" hidden><span class="led alert"></span><span data-t="No voice bridge on this server: activity only, no live audio.">No voice bridge on this server: activity only, no live audio.</span></div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="view view-log" data-view="log">
+                <div class="log-cols">
+                    <div class="panel log-feed">
+                        <div class="panel-head"><span class="eyebrow" data-t="EVENT FEED">EVENT FEED</span>
+                            <div class="chips sm" id="logChips">
+                                <button class="chip active" data-f="all" data-t="All">All</button>
+                                <button class="chip" data-f="alert" data-t="Alerts">Alerts</button>
+                                <button class="chip" data-f="battery" data-t="Battery">Battery</button>
+                                <button class="chip" data-f="track" data-t="Tracking">Tracking</button>
+                                <button class="chip" data-f="audio" data-t="Audio">Audio</button>
+                            </div>
+                        </div>
+                        <div class="feed" id="feed"></div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="view view-deploy" data-view="deploy">
+                <div class="view-head"><h2 data-t="Deploy">Deploy</h2><p class="muted" data-t="What you carry, what the network can still field. Devices are placed from your inventory.">What you carry, what the network can still field. Devices are placed from your inventory.</p></div>
+                <div class="deploygrid" id="deployGrid"></div>
+            </section>
+
+            <section class="view view-network" data-view="network">
+                <div class="view-head"><h2 data-t="Network">Network</h2><p class="muted" id="netDesc"></p></div>
+                <div class="netcols">
+                    <div class="panel">
+                        <div class="panel-head"><span class="eyebrow" data-t="MEMBERS">MEMBERS</span><span class="mono" id="memCount">0</span></div>
+                        <div class="members" id="members"></div>
+                    </div>
+                    <div class="panel">
+                        <div class="panel-head"><span class="eyebrow" data-t="PAIRING">PAIRING</span></div>
+                        <div class="pairing" id="pairing"></div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="view view-system" data-view="system">
+                <div class="view-head"><h2 data-t="System">System</h2><p class="muted" data-t="Personal settings. Stored on this machine only.">Personal settings. Stored on this machine only.</p></div>
+                <div class="syscols">
+                    <div class="panel">
+                        <div class="panel-head"><span class="eyebrow" data-t="DISPLAY">DISPLAY</span></div>
+                        <div class="setrow"><span data-t="Speed units">Speed units</span><div class="seg" id="setUnits"><button data-v="kmh">km/h</button><button data-v="mph">mph</button></div></div>
+                        <div class="setrow"><span data-t="Accent">Accent</span><div class="swatches" id="setAccent"></div></div>
+                        <div class="setrow"><span data-t="Scanlines">Scanlines</span><label class="tog"><input type="checkbox" id="setScan" checked><span></span></label></div>
+                        <div class="setrow"><span data-t="Sounds">Sounds</span><label class="tog"><input type="checkbox" id="setSound" checked><span></span></label></div>
+                    </div>
+                    <div class="panel">
+                        <div class="panel-head"><span class="eyebrow" data-t="ABOUT">ABOUT</span></div>
+                        <div class="about">
+                            <div class="about-logo">SPY<b>//</b>OS</div>
+                            <p class="muted" data-t="Surveillance suite. Devices report to the server, the server reports to you. One way audio, real voice activity, smart batteries.">Surveillance suite. Devices report to the server, the server reports to you. One way audio, real voice activity, smart batteries.</p>
+                            <div class="kv" id="aboutKv"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- inspector -->
+        <aside class="inspector" id="inspector">
+            <div class="insp-empty" id="inspEmpty">
+                <div class="insp-empty-art"></div>
+                <p class="muted" data-t="Select a device to inspect it.">Select a device to inspect it.</p>
+            </div>
+            <div class="insp" id="insp" hidden></div>
+        </aside>
+
+        <!-- ticker -->
+        <footer class="ticker">
+            <span class="ticker-tag mono">FEED</span>
+            <div class="ticker-track" id="ticker"></div>
+        </footer>
+
+        <div class="scanlines" id="scanlines"></div>
+        <div class="toast" id="toast" hidden></div>
+    </div>
+    <div class="bezel-lip"></div>
+    </div>
+</div>
+
+<script src="js/theme.js?v=19"></script>
+<script src="js/map.js?v=19"></script>
+<script src="js/scope.js?v=19"></script>
+<script src="js/app.js?v=19"></script>
+</body>
+</html>

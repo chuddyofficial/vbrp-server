@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>VBRP Gang Admin</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="nui://vbrp-ui/html/vbrp.css">
+<link rel="stylesheet" href="gangadmin.css">
+</head>
+<body>
+<div class="vb-app" id="app" hidden>
+  <div class="vb-shell">
+    <header class="vb-header">
+      <img class="vb-logo" src="nui://vbrp-ui/html/img/vbrp_wordmark.png" alt="Vice Beach Roleplay">
+      <div><div class="vb-title">Gang Admin</div><div class="vb-sub">Coordinator tools. Every action needs a reason and is audit-logged</div></div>
+      <div class="vb-spacer"></div>
+      <button class="vb-btn vb-btn--ghost vb-close" id="btn-close">Close <span class="vb-kbd">ESC</span></button>
+    </header>
+    <div class="vb-body">
+      <nav class="vb-nav vb-nav--vertical" id="nav">
+        <button class="vb-nav-item is-active" data-tab="gangs">Gangs</button>
+        <button class="vb-nav-item" data-tab="players">Players</button>
+        <button class="vb-nav-item" data-tab="turfs">Territories</button>
+        <button class="vb-nav-item" data-tab="audit">Audit log</button>
+      </nav>
+      <main class="vb-main" id="main"></main>
+    </div>
+  </div>
+</div>
+<script src="nui://vbrp-ui/html/vbrp.js"></script>
+<script src="gangadmin.js"></script>
+</body>
+</html>

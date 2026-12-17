@@ -1,0 +1,10 @@
+This file exists so the folder survives a zip.
+
+Publish writes here at runtime. It must NOT create the folder itself:
+os.createdir SIGSEGVs the FXServer process on Linux whenever the target
+directory does not already exist (it reaches FindClose with an invalid
+handle after mkdir has already succeeded, which is why the crash always
+leaves an empty folder behind), and a pcall does not catch a native
+fault. Shipping this folder removes the need entirely.
+
+Do not delete this file.

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>VBRP Racing</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="count"></div>
+
+<div id="hud" class="hidden">
+  <div class="hh"><img src="badge.png" alt=""><div><div class="trk" id="h-track"></div><div class="sub" id="h-pot"></div></div></div>
+  <div class="big"><span id="h-pos">1</span><small>/<span id="h-cnt">1</span></small></div>
+  <div class="row"><span>Lap</span><b id="h-lap"></b></div>
+  <div class="row"><span>Checkpoint</span><b id="h-cp"></b></div>
+  <div class="row"><span>Time</span><b id="h-time" class="cy"></b></div>
+  <div id="h-list"></div>
+</div>
+
+<div id="panel" class="hidden">
+  <div class="ph"><img src="badge.png" alt=""><div><div class="pt" id="p-title"></div><div class="sub" id="p-sub"></div></div></div>
+  <table><thead id="p-head"></thead><tbody id="p-body"></tbody></table>
+  <button id="p-close">Close</button>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

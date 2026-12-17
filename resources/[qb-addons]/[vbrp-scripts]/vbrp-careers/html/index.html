@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VBRP Careers</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Route card (no focus, never blocks the game) -->
+    <div id="hud" class="hidden">
+        <div class="hud-head">
+            <span id="hud-career" class="hud-career"></span>
+            <span id="hud-timer" class="hud-timer"></span>
+        </div>
+        <div id="hud-route" class="hud-route"></div>
+        <div class="hud-row"><span>Stops</span><span id="hud-stops"></span></div>
+        <div id="hud-loadrow" class="hud-row"><span id="hud-loadlabel">Load</span><span id="hud-load"></span></div>
+        <div id="hud-bar" class="bar"><div id="hud-barfill" class="fill"></div></div>
+        <div class="hud-row"><span>Earned</span><span id="hud-earned"></span></div>
+        <div id="hud-task" class="hud-task"></div>
+    </div>
+
+    <!-- /careers panel -->
+    <div id="panel" class="hidden">
+        <div class="card">
+            <div class="card-head">
+                <h1>Careers</h1>
+                <button id="close" class="btn">Close</button>
+            </div>
+            <div id="list"></div>
+            <div id="empty" class="muted hidden">No careers registered yet.</div>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>

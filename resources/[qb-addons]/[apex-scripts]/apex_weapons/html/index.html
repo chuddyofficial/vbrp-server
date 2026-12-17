@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Apex Weapon Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=5">
+</head>
+<body>
+
+<!-- ═══ MUZZLE RING: center-screen pulse fired by the recoil engine ═══ -->
+<div id="muzzle-ring" hidden><span></span></div>
+
+<!-- ═══ RANGE DEBUG HUD: top-left, alive even when the studio is closed ═══ -->
+<div id="apex-hud" hidden>
+    <div class="hud-head">
+        <span class="hud-dot"></span>
+        <span class="micro-label" data-i18n="hud_ballistics">BALLISTICS</span>
+        <span class="hud-weapon mono" id="hud-weapon">-</span>
+    </div>
+    <div class="hud-grid">
+        <div class="hud-cell"><b class="mono" id="hud-rpm">0</b><label>RPM</label></div>
+        <div class="hud-cell"><b class="mono" id="hud-dps">0</b><label>DPS</label></div>
+        <div class="hud-cell"><b class="mono" id="hud-avg">0</b><label>AVG HIT</label></div>
+        <div class="hud-cell"><b class="mono" id="hud-acc">0%</b><label>ACC</label></div>
+        <div class="hud-cell"><b class="mono" id="hud-hs">0%</b><label>HS</label></div>
+        <div class="hud-cell"><b class="mono" id="hud-shots">0</b><label>SHOTS</label></div>
+    </div>
+    <div class="hud-kill mono" id="hud-kill" hidden></div>
+    <div class="hud-recoil">
+        <canvas id="hud-pattern" width="150" height="130"></canvas>
+        <span class="micro-label" data-i18n="hud_pattern">RECOIL PATTERN</span>
+    </div>
+</div>
+
+<!-- ═══ MAIN STUDIO: right-side dock ═══ -->
+<div id="app" hidden>
+
+    <!-- ── LEFT RAIL: brand + navigation ── -->
+    <aside id="sidebar">
+        <div class="brand">
+            <div class="brand-mark">
+                <!-- crosshair mark -->
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <circle cx="12" cy="12" r="7.2" stroke="currentColor" stroke-width="2.1"/>
+                    <path d="M12 2.2v4M12 17.8v4M2.2 12h4M17.8 12h4" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+                    <circle cx="12" cy="12" r="1.7" fill="currentColor"/>
+                </svg>
+            </div>
+            <div class="brand-text">
+                <strong>APEX <span>WEAPONS</span></strong>
+                <small data-i18n="studio_sub">Weapon Lab</small>
+            </div>
+        </div>
+
+        <nav id="mode-nav">
+            <!-- field tabs are injected here by app.js, before #nav-anchor -->
+            <div id="nav-anchor"></div>
+
+            <button class="mode-tab" data-tab="flags">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M5 21V4m0 0h13l-3 4.5L18 13H5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span data-i18n="tab_flags">Flags</span>
+            </button>
+            <button class="mode-tab" data-tab="attach">
+                <svg viewBox="0 0 24 24" fill="none"><rect x="2.5" y="9.5" width="12" height="5" rx="1.5" stroke="currentColor" stroke-width="2"/><path d="M14.5 12h7M18 9v6M6 14.5v3M10 14.5v2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                <span data-i18n="tab_attach">Attachments</span>
+            </button>
+
+            <div class="nav-sep"></div>
+
+            <button class="mode-tab" data-tab="recoil">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M4 19c2-6 4-9 8-9s6 3 8 9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 10V4m0 0-2.5 2.5M12 4l2.5 2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span data-i18n="tab_recoil">Recoil FX</span>
+            </button>
+            <button class="mode-tab" data-tab="testrange">
+                <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.5" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/></svg>
+                <span data-i18n="tab_testrange">Range</span>
+            </button>
+
+            <div class="nav-sep"></div>
+
+            <button class="mode-tab" data-tab="presets">
+                <svg viewBox="0 0 24 24" fill="none"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6" stroke="currentColor" stroke-width="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6" stroke="currentColor" stroke-width="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6" stroke="currentColor" stroke-width="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6" stroke="currentColor" stroke-width="2"/></svg>
+                <span data-i18n="tab_presets">Presets</span>
+            </button>
+            <button class="mode-tab" data-tab="xml">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M8.5 7.5 4 12l4.5 4.5M15.5 7.5 20 12l-4.5 4.5M13.5 4.5l-3 15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span>XML</span>
+            </button>
+        </nav>
+
+        <div class="side-foot">
+            <button id="btn-reset-weapon" class="btn btn-danger btn-block" data-i18n="reset_weapon">Reset weapon</button>
+        </div>
+    </aside>
+
+    <!-- ── RIGHT: topbar + content ── -->
+    <div id="main">
+        <header id="topbar">
+            <button id="weapon-chip" class="weapon-chip" title="Change weapon">
+                <img id="wc-img" alt="" hidden>
+                <div class="wc-text">
+                    <div class="wc-name" id="wc-label">-</div>
+                    <div class="wc-meta">
+                        <span id="wc-model" class="mono">-</span>
+                        <span id="wc-class" class="chip chip-class">-</span>
+                    </div>
+                </div>
+                <svg class="wc-caret" viewBox="0 0 24 24" fill="none"><path d="m7 10 5 5 5-5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+
+            <div class="top-badges">
+                <span id="badge-live" class="chip chip-live" hidden>LIVE ×<b id="badge-live-n">0</b></span>
+                <span id="badge-dirty" class="chip chip-dirty" hidden><b id="badge-dirty-n">0</b> edited</span>
+            </div>
+
+            <div class="top-actions">
+                <button id="btn-equip" class="btn btn-ghost" title="Equip this weapon + ammo">
+                    <svg viewBox="0 0 24 24" fill="none"><path d="M3 10h13.5a2 2 0 0 1 2 2v1h2.5M3 10V7.5M3 10v3m5.5-3v3.2a2 2 0 0 1-2 2H5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <span data-i18n="btn_equip">Equip</span>
+                </button>
+                <button id="btn-ammo" class="btn btn-ghost" title="Refill ammo">
+                    <svg viewBox="0 0 24 24" fill="none"><path d="M8 21V9c0-2.5 1.4-4.5 4-6 2.6 1.5 4 3.5 4 6v12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 15h8" stroke="currentColor" stroke-width="2"/></svg>
+                    <span data-i18n="btn_ammo">Ammo</span>
+                </button>
+                <button id="btn-close" class="btn-icon" title="Close (ESC)">
+                    <svg viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+                </button>
+            </div>
+        </header>
+
+        <div id="searchbar" class="searchbar">
+            <svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="m16.5 16.5 4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <input id="field-search" type="text" placeholder="Search all 140+ properties…" data-i18n-ph="search_ph" autocomplete="off" spellcheck="false">
+            <button id="search-clear" class="btn-icon" hidden><svg viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+        </div>
+
+        <main id="content">
+            <!-- field tab panels are injected by app.js as .panel[data-panel=<tab>] -->
+            <section class="panel" data-panel="flags" hidden>
+                <div class="panel-intro">
+                    <p data-i18n-html="flags_intro">Engine flags from <code>&lt;WeaponFlags&gt;</code>. Unknown flags already on the weapon are kept under <b>Custom</b>: nothing is ever lost by opening it here.</p>
+                </div>
+                <div id="flags-list"></div>
+                <div class="card">
+                    <div class="micro-label section" data-i18n="flags_custom">Custom flags</div>
+                    <input id="flags-custom" class="input" type="text" placeholder="ExtraFlag AnotherFlag …" spellcheck="false">
+                    <div class="micro-label section" data-i18n="flags_result">Resulting string</div>
+                    <div id="flags-result" class="code-inline mono"></div>
+                </div>
+            </section>
+
+            <section class="panel" data-panel="attach" hidden>
+                <div class="panel-intro">
+                    <p data-i18n-html="attach_intro">Components this weapon actually accepts (probed live against the game) and the finish tint. Changes apply to your ped instantly.</p>
+                </div>
+                <div class="card">
+                    <div class="micro-label section" data-i18n="attach_tint">Tint / finish</div>
+                    <div id="tint-row" class="tint-row"></div>
+                </div>
+                <div id="attach-list"></div>
+            </section>
+
+            <section class="panel" data-panel="recoil" hidden>
+                <div class="panel-intro">
+                    <p data-i18n-html="rec_intro">Cinematic recoil layered over the meta: interpolated camera kick, climb curves, layered blur and a muzzle ring. Designed per <b>class</b>; the class of the weapon in hand is preselected.</p>
+                </div>
+                <div class="card">
+                    <div class="micro-label section" data-i18n="rec_class">Weapon class</div>
+                    <div id="recoil-classes" class="pill-row"></div>
+                    <label class="switch-row" id="recoil-enable-row">
+                        <span data-i18n="rec_enabled">Profile enabled</span>
+                        <span class="switch"><input type="checkbox" id="recoil-enabled"><i></i></span>
+                    </label>
+                </div>
+                <div class="card" id="recoil-params"></div>
+                <div class="card">
+                    <div class="row-between">
+                        <div class="micro-label section" style="margin:0" data-i18n="rec_pattern">Pattern</div>
+                        <div class="seg" id="recoil-mode">
+                            <button data-mode="procedural" class="active" data-i18n="rec_proc">Procedural</button>
+                            <button data-mode="recorded" data-i18n="rec_recorded">Recorded</button>
+                        </div>
+                    </div>
+                    <canvas id="recoil-canvas" width="360" height="240"></canvas>
+                    <div class="row-gap">
+                        <button id="recoil-record" class="btn btn-ghost">
+                            <span class="rec-dot"></span> <span data-i18n="rec_record">Record spray</span>
+                        </button>
+                        <button id="recoil-use-pattern" class="btn btn-ghost" disabled data-i18n="rec_use">Use recording</button>
+                    </div>
+                    <p class="hint" data-i18n="rec_hint">Record closes the lab so you can fire a burst: reopen it and the captured pattern is waiting here.</p>
+                </div>
+                <div class="row-gap">
+                    <button id="recoil-save" class="btn btn-primary btn-block" data-i18n="rec_save">Save profile to server</button>
+                </div>
+                <p class="hint" id="recoil-scope-hint"></p>
+            </section>
+
+            <!-- "testrange", NOT "range": the Range & Falloff FIELD tab
+                 already owns data-panel="range" -->
+            <section class="panel" data-panel="testrange" hidden>
+                <div class="card range-hero">
+                    <div>
+                        <h3 id="range-title" data-i18n="rng_title">Testing range</h3>
+                        <p id="range-sub" data-i18n="rng_sub">Teleports you to a clear firing line and remembers where you were.</p>
+                    </div>
+                    <button id="range-toggle" class="btn btn-primary" data-i18n="rng_enter">Enter range</button>
+                </div>
+                <div class="card">
+                    <div class="micro-label section" data-i18n="rng_session">Session</div>
+                    <label class="switch-row"><span data-i18n="rng_inf_ammo">Infinite ammo</span><span class="switch"><input type="checkbox" id="range-ammo"><i></i></span></label>
+                    <label class="switch-row"><span data-i18n="rng_hud">Ballistics debug HUD</span><span class="switch"><input type="checkbox" id="range-hud"><i></i></span></label>
+                    <label class="switch-row"><span data-i18n="rng_numbers">Floating damage numbers</span><span class="switch"><input type="checkbox" id="range-numbers"><i></i></span></label>
+                    <button id="stats-reset" class="btn btn-ghost btn-block" data-i18n="rng_reset">Reset counters</button>
+                </div>
+                <div class="card">
+                    <div class="row-between">
+                        <div class="micro-label section" style="margin:0" data-i18n="rng_targets">Target manager</div>
+                        <span class="chip" id="targets-count">0</span>
+                    </div>
+                    <div class="micro-label section" data-i18n="rng_behavior">Behavior</div>
+                    <div class="pill-row" id="tgt-behavior">
+                        <button data-v="stationary" class="active" data-i18n="b_stationary">Stationary</button>
+                        <button data-v="patrol" data-i18n="b_patrol">Patrol</button>
+                        <button data-v="armored" data-i18n="b_armored">Armored</button>
+                        <button data-v="fleeing" data-i18n="b_fleeing">Fleeing</button>
+                        <button data-v="combat" data-i18n="b_combat">Combat</button>
+                    </div>
+                    <div class="micro-label section" data-i18n="rng_layout">Layout</div>
+                    <div class="pill-row" id="tgt-layout">
+                        <button data-v="line" class="active" data-i18n="l_line">Firing line</button>
+                        <button data-v="arena" data-i18n="l_arena">Arena</button>
+                        <button data-v="staggered" data-i18n="l_staggered">Staggered</button>
+                    </div>
+                    <div class="range-sliders">
+                        <div class="slider-row">
+                            <label><span data-i18n="rng_count">Targets</span> <b class="mono" id="tgt-count-v">3</b></label>
+                            <input type="range" id="tgt-count" min="1" max="12" step="1" value="3">
+                        </div>
+                        <div class="slider-row">
+                            <label><span data-i18n="rng_dist">Distance</span> <b class="mono" id="tgt-dist-v">15 m</b></label>
+                            <input type="range" id="tgt-dist" min="10" max="50" step="5" value="15">
+                        </div>
+                    </div>
+                    <div class="micro-label section" data-i18n="rng_health">Health</div>
+                    <div class="pill-row" id="tgt-health">
+                        <button data-v="100">100</button>
+                        <button data-v="200" class="active">200</button>
+                        <button data-v="500">500</button>
+                        <button data-v="9999" data-i18n="h_god">God</button>
+                    </div>
+                    <label class="switch-row"><span data-i18n="rng_respawn">Auto-respawn</span><span class="switch"><input type="checkbox" id="tgt-respawn" checked><i></i></span></label>
+                    <div class="row-gap">
+                        <button id="tgt-spawn" class="btn btn-primary" data-i18n="rng_spawn">Spawn targets</button>
+                        <button id="tgt-clear" class="btn btn-ghost" data-i18n="rng_clear">Clear</button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="panel" data-panel="presets" hidden>
+                <div class="card">
+                    <div class="micro-label section" data-i18n="pr_save_title">Save current tune</div>
+                    <div class="row-gap">
+                        <input id="preset-name" class="input" type="text" placeholder="Preset name…" data-i18n-ph="pr_name_ph" maxlength="48">
+                        <button id="preset-save" class="btn btn-primary" data-i18n="pr_save">Save</button>
+                    </div>
+                    <label class="switch-row"><span data-i18n="pr_inc_recoil">Include recoil profile</span><span class="switch"><input type="checkbox" id="preset-recoil" checked><i></i></span></label>
+                </div>
+                <div class="row-gap">
+                    <button id="preset-import" class="btn btn-ghost btn-block" data-i18n="pr_import">Import share code</button>
+                </div>
+                <div id="preset-list"></div>
+            </section>
+
+            <section class="panel panel-xml" data-panel="xml" hidden>
+                <div class="xml-actions">
+                    <span class="chip" id="xml-stat">-</span>
+                    <div class="row-gap">
+                        <button id="xml-import" class="btn btn-ghost" data-i18n="xml_import">Import .meta</button>
+                        <button id="xml-copy" class="btn btn-ghost" data-i18n="xml_copy">Copy</button>
+                        <button id="xml-export" class="btn btn-ghost" data-i18n="xml_export">Export .meta</button>
+                        <button id="xml-write" class="btn btn-primary" data-i18n="xml_write">Write &amp; hot-load</button>
+                    </div>
+                </div>
+                <p class="hint" id="xml-hint" data-i18n-html="xml_hint">Live XML of this weapon's <code>CWeaponInfo</code>. Changed lines glow blue. <b>Write &amp; hot-load</b> writes only the changed fields as a patch into <span class="mono">meta/weapons_custom.meta</span> inside this resource and restarts it: no server restart, players just re-equip and your edits come back with the lab.</p>
+                <pre id="xml-view" class="mono"></pre>
+                <div id="xml-written"></div>
+            </section>
+        </main>
+    </div>
+
+    <!-- ── RIGHT: AI assistant, always open ── -->
+    <aside id="ai-dock">
+        <div class="ai-dock-head">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 3.5l1.7 4.6 4.6 1.7-4.6 1.7L12 16.1l-1.7-4.6-4.6-1.7 4.6-1.7L12 3.5Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M18.8 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2Z" fill="currentColor"/></svg>
+            <span class="micro-label" data-i18n="ai_title">AI Assistant</span>
+        </div>
+        <div id="ai-thread" class="ai-thread">
+            <div class="ai-hello">
+                <div class="ai-hello-mark">
+                    <svg viewBox="0 0 24 24" fill="none"><path d="M12 3.5l1.7 4.6 4.6 1.7-4.6 1.7L12 16.1l-1.7-4.6-4.6-1.7 4.6-1.7L12 3.5Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>
+                </div>
+                <h3 data-i18n="ai_hello_title">Tuning assistant</h3>
+                <p data-i18n="ai_hello_sub">Ask in plain language. It knows every field on this bench and the current values of the weapon in hand.</p>
+                <div class="ai-suggestions">
+                    <button class="ai-chip" data-i18n="ai_chip1" data-i18n-q="ai_q1" data-q="How many headshots does this weapon need to kill a full-health player?">Headshots to kill?</button>
+                    <button class="ai-chip" data-i18n="ai_chip2" data-i18n-q="ai_q2" data-q="Make this weapon require exactly 4 headshots to kill an unarmoured player.">Make it 4 headshots</button>
+                    <button class="ai-chip" data-i18n="ai_chip3" data-i18n-q="ai_q3" data-q="Tune this like a competitive SMG: fast TTK up close, weak at range.">Competitive SMG feel</button>
+                    <button class="ai-chip" data-i18n="ai_chip4" data-i18n-q="ai_q4" data-q="Reduce the recoil by about 30% but keep the spread as it is.">-30% recoil</button>
+                </div>
+            </div>
+        </div>
+        <div class="ai-inputbar">
+            <input id="ai-input" type="text" placeholder="Ask the assistant…" data-i18n-ph="ai_ph" autocomplete="off">
+            <button id="ai-send" class="btn btn-primary" data-i18n="ai_ask">Ask</button>
+        </div>
+    </aside>
+</div>
+
+<!-- ═══ WEAPON PICKER ═══ -->
+<div id="picker" class="modal-backdrop" hidden>
+    <div class="modal picker-modal">
+        <div class="modal-head">
+            <h3 data-i18n="pk_title">Choose weapon</h3>
+            <button class="btn-icon" id="picker-close"><svg viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+        </div>
+        <div class="searchbar picker-search">
+            <svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="m16.5 16.5 4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <input id="picker-search" type="text" placeholder="Search weapons…" data-i18n-ph="pk_ph" autocomplete="off" spellcheck="false">
+        </div>
+        <!-- addon weapons: any name the game knows works, catalog or not -->
+        <div class="picker-custom">
+            <input id="picker-custom" class="input mono" type="text" placeholder="Add an addon weapon by name: weapon_mygun" data-i18n-ph="pk_add_ph" autocomplete="off" spellcheck="false" maxlength="64">
+            <button id="picker-add" class="btn btn-ghost" data-i18n="pk_add">Add</button>
+        </div>
+        <div id="picker-list" class="picker-list"></div>
+    </div>
+</div>
+
+<!-- ═══ GENERIC PROMPT (share codes etc.) ═══ -->
+<div id="prompt" class="modal-backdrop" hidden>
+    <div class="modal prompt-modal">
+        <div class="modal-head"><h3 id="prompt-title">-</h3></div>
+        <textarea id="prompt-text" class="input mono" rows="5" spellcheck="false"></textarea>
+        <div class="row-gap modal-foot">
+            <button id="prompt-cancel" class="btn btn-ghost" data-i18n="pm_cancel">Cancel</button>
+            <button id="prompt-ok" class="btn btn-primary">OK</button>
+        </div>
+    </div>
+</div>
+
+<div id="toasts"></div>
+
+<script src="js/app.js?v=9"></script>
+<script src="js/panels.js?v=9"></script>
+<script src="js/hud.js?v=9"></script>
+</body>
+</html>

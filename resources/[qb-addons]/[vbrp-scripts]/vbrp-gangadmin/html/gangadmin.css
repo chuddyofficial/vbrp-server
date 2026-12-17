@@ -1,0 +1,24 @@
+/* vbrp-gangadmin: only layout glue; look and feel come from the shared kit (vbrp.css). */
+html, body { margin: 0; background: transparent; }
+.ga-split { display: grid; grid-template-columns: 340px 1fr; gap: 18px; align-items: start; }
+.ga-list { display: flex; flex-direction: column; gap: 6px; max-height: 62vh; overflow: auto; }
+.ga-person { display: flex; justify-content: space-between; gap: 10px; text-align: left; width: 100%; }
+.ga-person.is-active { border-color: var(--vb-accent); }
+.ga-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.ga-gang { text-align: left; display: flex; flex-direction: column; gap: 8px; }
+.ga-gang .ga-line { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; }
+.ga-forms { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; margin-top: 16px; }
+.ga-form { display: flex; flex-direction: column; gap: 8px; }
+.ga-form .vb-input, .ga-form .vb-select { width: 100%; box-sizing: border-box; }
+.ga-msg { min-height: 18px; font-size: 12px; color: var(--vb-muted); }
+.ga-msg.is-bad { color: var(--vb-bad); }
+.ga-msg.is-good { color: var(--vb-good); }
+.ga-toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
+.ga-mono { font-family: Consolas, monospace; font-size: 12px; word-break: break-all; }
+.ga-detail { max-width: 360px; white-space: pre-wrap; word-break: break-word; }
+.ga-scroll { max-height: 56vh; overflow: auto; }
+.ga-grades { display: flex; flex-direction: column; gap: 6px; max-height: 38vh; overflow: auto; margin: 6px 0; }
+.ga-gr { display: flex; align-items: center; gap: 8px; }
+.ga-gr .ga-gr-name { flex: 1; min-width: 0; }
+.ga-gr-n { width: 18px; text-align: right; }
+.ga-gr-boss { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; white-space: nowrap; }

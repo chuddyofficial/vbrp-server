@@ -1,0 +1,202 @@
+/* ============================================================
+   APEX MAPBUILDER, tokens.css
+   Apex Studio design language: the apex_bossmenu / apex_banking
+   palette verbatim. Apex blue #1F5EFF over a stack of unhued
+   neutrals. Strictly flat: no gradients (the two colour-picker
+   ramps are the documented carve-out), hairline borders, real
+   shadows only on things that float.
+   Owns: :root variables, @font-face, .u-* helpers, @keyframes.
+   Nothing else may declare these.
+   ============================================================ */
+
+/* ── TYPOGRAPHY ─────────────────────────────────────────────
+   The UI used to name Inter and JetBrains Mono and self-host neither.
+   Inside CEF neither is installed, so every stack fell through to Segoe UI
+   and CONSOLAS, and because `.u-mono` also uppercases and adds .08em of
+   tracking, nearly every label, readout, keycap and stat in the product was
+   set in wide-tracked uppercase Consolas at 10-11px. That combination is
+   about the least legible thing a screen can do.
+
+   Geist and Geist Mono were already sitting in html/fonts (left over from the
+   Volt build, just unreferenced), and both are drawn for exactly this: small
+   UI text and dense numeric data. They are self-hosted here so the editor
+   reads the same on every machine instead of depending on what Windows
+   happens to have. The system stacks stay behind them as the fallback. */
+
+@font-face{
+    font-family:'Geist';
+    src:url('../fonts/geist-latin.woff2') format('woff2');
+    font-weight:100 900;
+    font-style:normal;
+    font-display:swap;
+}
+@font-face{
+    font-family:'Geist Mono';
+    src:url('../fonts/geist-mono-latin.woff2') format('woff2');
+    font-weight:100 900;
+    font-style:normal;
+    font-display:swap;
+}
+
+:root{
+    /* ── brand (azul Apex) ─────────────────────────────── */
+    --brand-500:#1F5EFF;                 /* principal */
+    --brand-600:#0048F0;                 /* escuro (hover/active) */
+    --brand-400:#5C7AFF;
+    --brand-300:#859BFF;
+    --brand-a06:rgba(31,94,255,.06);
+    --brand-a10:rgba(31,94,255,.10);
+    --brand-a15:rgba(31,94,255,.15);
+    --brand-a25:rgba(31,94,255,.25);
+    --brand-a40:rgba(31,94,255,.40);
+
+    /* runtime aliases, core.js applyTheme() rewrites these */
+    --brand:var(--brand-500);
+    --brand-rgb:31 94 255;
+    --brand-ink:#FFFFFF;                 /* text/icons on any --brand fill */
+    --brand-a08:rgb(var(--brand-rgb) / .08);
+
+    /* ── surfaces (neutros, sem matiz) ─────────────────── */
+    --surface-0:#0A0A0B;  --surface-0-rgb:10 10 11;    /* page canvas   */
+    --surface-1:#131314;  --surface-1-rgb:19 19 20;    /* sidebar/panel */
+    --surface-2:#1A1A1B;  --surface-2-rgb:26 26 27;    /* card          */
+    --surface-3:#232325;  --surface-3-rgb:35 35 37;    /* raised        */
+    --surface-4:#2A2A2D;  --surface-4-rgb:42 42 45;
+    --surface-5:#38383C;  --surface-5-rgb:56 56 60;
+
+    --bg:var(--surface-0);
+    --bg-card:var(--surface-2);
+    --bg-raised:var(--surface-3);
+    --bg-sidebar:var(--surface-1);
+
+    /* panel translucency, --panel-alpha is user-tunable */
+    --panel-alpha:.97;
+    --panel-bg:rgb(var(--surface-1-rgb) / var(--panel-alpha));
+    --panel-bg-2:rgb(var(--surface-2-rgb) / var(--panel-alpha));
+    --scrim:rgb(var(--surface-0-rgb) / .72);
+
+    /* ── lines ─────────────────────────────────────────── */
+    --line-1:#1F1F21;                    /* border    */
+    --line-2:#2A2A2D;                    /* border-hi */
+    --line-3:#38383C;
+    --line-4:#4D4D52;
+    --border:var(--line-1);
+    --border-hi:var(--line-2);
+
+    /* ── text ──────────────────────────────────────────── */
+    --text-1:#F4F4F5;
+    --text-2:rgba(244,244,245,.72);
+    --text-3:rgba(244,244,245,.55);
+    --text-4:rgba(244,244,245,.38);
+    --text-5:rgba(244,244,245,.26);
+
+    /* ── states / semantics ────────────────────────────── */
+    --info  :#4E9CE5;  --info-rgb:78 156 229;    --info-a  :rgba(78,156,229,.12);
+    --green :#34C77B;  --green-rgb:52 199 123;   --green-a :rgba(52,199,123,.12);
+    --yellow:#E5A93C;  --yellow-rgb:229 169 60;  --yellow-a:rgba(229,169,60,.12);
+    --red   :#E5564B;  --red-rgb:229 86 75;      --red-a   :rgba(229,86,75,.12);
+    --staff :#A66DF0;  --staff-rgb:166 109 240;  --staff-a :rgba(166,109,240,.12);
+    --loss  :rgba(244,244,245,.55);
+
+    /* legacy names consumed across the app */
+    --success:var(--green);
+    --warn:var(--yellow);      --warn-rgb:229 169 60;
+    --danger:var(--red);       --danger-rgb:229 86 75;
+
+    /* ── axis tints (gizmo / inspector X-Y-Z, DCC convention) ── */
+    --ax-x:#E0685E;                      /* X = red   */
+    --ax-y:#4DBD7F;                      /* Y = green */
+    --ax-z:#5C7AFF;                      /* Z = blue  */
+
+    /* ── picker ramps ──────────────────────────────────── */
+    /* The two colour-picker tracks are the only carve-out from the
+       "no gradients" rule: a hue wheel and a kelvin scale cannot be
+       drawn with flat fills. The stops live here so they stay auditable. */
+    --ramp-hue:linear-gradient(90deg,#F33,#FF0,#3F3,#0FF,#33F,#F0F,#F33);
+    --ramp-kelvin:linear-gradient(90deg,#FF9A4A,#FFD6B0,var(--text-1),#CFE0FF,#A8C8FF);
+
+    /* ── shadows (only on things that float) ───────────── */
+    --shadow-sm:0 2px 8px rgba(0,0,0,.40);
+    --shadow-md:0 6px 18px rgba(0,0,0,.50);
+    --shadow-lg:0 16px 40px rgba(0,0,0,.60);
+    --shadow-xl:0 28px 70px rgba(0,0,0,.70);
+
+    /* ── shape ─────────────────────────────────────────── */
+    --r-0:0;
+    --r-1:4px;                           /* chips, keycaps, tiny bits   */
+    --r-2:6px;                           /* buttons, fields, list rows  */
+    --r-3:8px;                           /* inner cards, tooltips       */
+    --r-4:10px;                          /* section cards, context menu */
+    --r-5:14px;                          /* modals, command palette     */
+    --notch:0px;                         /* retired (Volt-era corner cut) */
+
+    /* ── type ──────────────────────────────────────────── */
+    --font:'Geist','Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+    --disp:'Geist','Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+    --mono:'Geist Mono','JetBrains Mono','SF Mono',Consolas,monospace;
+
+    /* Every step up one to two points. The old scale was drawn for a mock-up
+       at 100% browser zoom; in game, on a 1080p screen across a desk, 10px
+       uppercase mono is a squint. */
+    --fs-xs:11px;     /* section labels, indices */
+    --fs-sm:12px;     /* mono data, keycaps */
+    --fs-md:13.5px;   /* body */
+    --fs-lg:15px;     /* panel titles */
+    --fs-xl:20px;     /* display numbers */
+
+    /* Tracking cut roughly in half. Letter-spacing earns its keep on short
+       uppercase labels in a PROPORTIONAL face; on monospace, which is already
+       evenly spaced, it just pulls the word apart. */
+    --track-mono:.04em;
+    --track-label:.07em;
+
+    /* ── motion ────────────────────────────────────────── */
+    --ease:cubic-bezier(.16,1,.3,1);
+    --fast:140ms;
+    --med:220ms;
+
+    /* ── layout metrics ────────────────────────────────── */
+    /* Bigger type needs room to sit in, or it just crowds and clips. The panel
+       and the rows grow with the scale rather than after somebody notices a
+       truncated label. */
+    --rail-w:64px;
+    --panel-w:384px;
+    --drawer-w:352px;
+    --topbar-h:52px;
+    --status-h:32px;
+    --pad:15px;
+    --gap:10px;
+    --row-h:31px;
+    --field-h:31px;
+    --z-capture:1;
+    --z-chrome:20;
+    --z-drawer:30;
+    --z-overlay:60;
+    --z-modal:80;
+    --z-toast:95;
+}
+
+/* ── keyframes shared across the app ───────────────────── */
+@keyframes scan{0%{transform:translateX(-101%)}100%{transform:translateX(101%)}}
+@keyframes fade-in{from{opacity:0}to{opacity:1}}
+@keyframes slide-in-left{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:translateX(0)}}
+@keyframes slide-in-right{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:translateX(0)}}
+@keyframes rise-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── utilities ─────────────────────────────────────────── */
+.u-hidden{display:none!important}
+
+.u-mono{font-family:var(--mono);text-transform:uppercase;letter-spacing:var(--track-mono);
+    font-variant-numeric:tabular-nums;font-weight:500}
+
+.u-disp{font-family:var(--disp);font-weight:600;letter-spacing:-.01em;text-transform:none}
+
+/* Volt-era 45° corner cut, retired. The class is still written by
+   core.js on primary buttons, so it must exist and do nothing. */
+.u-notch{}
+
+/* left seam on the ACTIVE row (outliner layers / objects / lights) */
+.u-seam-l{box-shadow:inset 2px 0 0 var(--brand)}
+
+.u-idx{font-family:var(--mono);font-size:var(--fs-xs);letter-spacing:var(--track-label);
+    color:var(--text-4);font-variant-numeric:tabular-nums}

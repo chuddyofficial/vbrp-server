@@ -1,0 +1,11 @@
+-- apex_carradio · server/ai_key.lua
+-- The GROQ key for VERA (speech-to-text + the model), SERVER-SIDE ONLY.
+--
+-- ⚠ Why it lives here and not in config.lua: config.lua is a SHARED script,
+-- which means every client downloads it. A key written there would be handed
+-- to every player who joins. This file is listed under server_scripts only,
+-- so it sets the very same Config.AI.ApiKey field but on the server alone.
+--
+-- Keep this file out of any escrow build's protected set if you want owners
+-- to edit it (escrow_ignore), and never paste it into a shared file.
+Config.AI.ApiKey = ''

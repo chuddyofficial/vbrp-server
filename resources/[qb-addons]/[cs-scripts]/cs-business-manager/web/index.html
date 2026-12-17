@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Business Tablet</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div id="app" class="hidden">
+  <div class="tablet">
+    <header>
+      <div>
+        <h1 id="bizName">Business</h1>
+        <span class="balance" id="bizBalance">$0</span>
+      </div>
+      <button id="closeBtn">✕</button>
+    </header>
+
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="employees">Employees</button>
+      <button class="tab-btn" data-tab="finances">Finances</button>
+    </nav>
+
+    <section id="employees" class="tab-panel active">
+      <div class="hire-row" id="hireRow">
+        <input type="number" id="hireServerId" placeholder="Server ID" />
+        <button id="hireBtn">Hire</button>
+      </div>
+      <div class="list" id="employeeList"></div>
+    </section>
+
+    <section id="finances" class="tab-panel">
+      <div class="finance-row" id="depositRow">
+        <input type="number" id="depositAmount" placeholder="Amount" />
+        <button id="depositBtn">Deposit</button>
+      </div>
+      <div class="finance-row" id="withdrawRow">
+        <input type="number" id="withdrawAmount" placeholder="Amount" />
+        <button id="withdrawBtn">Withdraw</button>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

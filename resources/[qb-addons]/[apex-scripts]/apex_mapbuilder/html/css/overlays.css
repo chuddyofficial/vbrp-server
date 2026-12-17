@@ -1,0 +1,577 @@
+/* ============================================================
+   APEX MAPBUILDER, overlays.css
+   Apex Studio: everything that floats above the workstation.
+   Owns: #overlays shell, #palette, #modal-root, #ctx, #tour,
+   #progress and #hud.
+   Toast styling lives in base.css; .btn / .kbd / .chip come from
+   the panel stylesheets, only their placement is set here.
+   Floating surfaces are the one place shadows are allowed, and
+   they use the token scale, never a bespoke blur.
+   ============================================================ */
+
+/* ── 0. OVERLAY HOST ─────────────────────────────────────── */
+
+/* Zero-sized on purpose: the host must never take part in the shell
+   layout, and must never swallow a click meant for the world. */
+#overlays{
+    position:fixed;
+    left:0;
+    top:0;
+    width:0;
+    height:0;
+    overflow:visible;
+    z-index:var(--z-overlay);
+}
+
+/* ── 1. COMMAND PALETTE (#palette) ───────────────────────── */
+
+#palette{
+    position:fixed;
+    left:0;
+    top:0;
+    right:0;
+    bottom:0;
+    display:none;
+    background:var(--scrim);
+    z-index:var(--z-modal);
+}
+#palette.on{
+    display:block;
+    animation:fade-in var(--fast) var(--ease);
+}
+
+#palette .pal-box{
+    position:absolute;
+    left:50%;
+    top:13vh;
+    transform:translateX(-50%);
+    display:flex;
+    flex-direction:column;
+    width:min(640px,92vw);
+    max-height:66vh;
+    background:var(--panel-bg);
+    border:1px solid var(--line-2);
+    border-radius:var(--r-5);
+    box-shadow:var(--shadow-xl);
+    overflow:hidden;
+}
+
+#palette .pal-head{
+    display:grid;
+    grid-template-columns:auto minmax(0,1fr) auto;
+    align-items:center;
+    gap:11px;
+    flex:0 0 auto;
+    height:48px;
+    padding:0 16px;
+    border-bottom:1px solid var(--line-1);
+}
+
+#palette .pal-head-i{
+    display:flex;align-items:center;justify-content:center;
+    width:26px;height:26px;
+    border-radius:var(--r-2);
+    background:var(--brand-a10);
+    color:var(--brand-400);
+}
+
+#palette .pal-in{
+    width:100%;
+    height:28px;
+    padding:0;
+    background:transparent;
+    border:0;
+    outline:none;
+    color:var(--text-1);
+    font-family:var(--mono);
+    font-size:13px;
+    letter-spacing:.04em;
+    font-variant-numeric:tabular-nums;
+}
+#palette .pal-in::placeholder{
+    color:var(--text-5);
+    letter-spacing:var(--track-mono);
+    text-transform:uppercase;
+    font-size:12px;
+}
+
+#palette .pal-list{
+    flex:1 1 auto;
+    min-height:0;
+    overflow-y:auto;
+    padding:6px;
+}
+
+#palette .pal-grp{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+    padding:12px 8px 6px;
+    font-size:var(--fs-xs);
+    letter-spacing:var(--track-label);
+    color:var(--text-4);
+}
+#palette .pal-grp-n{color:var(--text-5)}
+
+#palette .pal-row{
+    display:grid;
+    grid-template-columns:18px minmax(0,1fr) auto auto;
+    align-items:center;
+    gap:11px;
+    width:100%;
+    height:32px;
+    padding:0 8px;
+    background:transparent;
+    border:0;
+    border-radius:var(--r-2);
+    text-align:left;
+    color:var(--text-2);
+    font-size:var(--fs-md);
+    cursor:pointer;
+    transition:background var(--fast) var(--ease),color var(--fast) var(--ease);
+}
+
+#palette .pal-i{display:flex;align-items:center;color:var(--text-4)}
+
+#palette .pal-l{
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+}
+
+#palette .pal-h{
+    justify-self:end;
+    font-size:var(--fs-xs);
+    letter-spacing:var(--track-label);
+    color:var(--text-5);
+}
+
+#palette .pal-prop .pal-l{
+    font-size:12px;
+    letter-spacing:.05em;
+    color:var(--text-1);
+}
+
+#palette .pal-row.active{
+    background:var(--brand-a10);
+    color:var(--text-1);
+    box-shadow:inset 2px 0 0 var(--brand-500);
+}
+#palette .pal-row.active .pal-i,
+#palette .pal-row.active .pal-h{color:var(--brand-400)}
+
+#palette .pal-empty{
+    padding:32px 12px;
+    text-align:center;
+    font-size:var(--fs-sm);
+    letter-spacing:var(--track-label);
+    color:var(--text-5);
+}
+
+#palette .pal-foot{
+    display:flex;
+    align-items:center;
+    gap:16px;
+    flex:0 0 auto;
+    height:32px;
+    padding:0 16px;
+    border-top:1px solid var(--line-1);
+    background:var(--surface-1);
+    font-size:var(--fs-xs);
+    letter-spacing:var(--track-label);
+    color:var(--text-5);
+}
+
+/* ── 2. MODALS (#modal-root) ─────────────────────────────── */
+
+.mw{
+    position:fixed;
+    left:0;
+    top:0;
+    right:0;
+    bottom:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+    background:var(--scrim);
+    z-index:var(--z-modal);
+    animation:fade-in var(--fast) var(--ease);
+}
+
+.modal{
+    display:flex;
+    flex-direction:column;
+    width:min(460px,94vw);
+    max-height:88vh;
+    min-width:0;
+    background:var(--panel-bg);
+    border:1px solid var(--line-2);
+    border-radius:var(--r-5);
+    box-shadow:var(--shadow-xl);
+    overflow:hidden;
+}
+.modal.wide{width:min(860px,94vw)}
+.modal.modal-ask{width:min(420px,92vw)}
+
+.modal-h{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto auto;
+    align-items:center;
+    gap:10px;
+    flex:0 0 auto;
+    height:48px;
+    padding:0 12px 0 18px;
+    background:transparent;
+    border-bottom:1px solid var(--line-1);
+}
+
+.modal-t{
+    font-size:15px;
+    color:var(--text-1);
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+}
+
+.modal-h .u-idx{color:var(--text-5)}
+
+.modal-x{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    width:28px;
+    height:28px;
+    padding:0;
+    background:transparent;
+    border:1px solid transparent;
+    border-radius:var(--r-2);
+    color:var(--text-3);
+    cursor:pointer;
+    transition:background var(--fast) var(--ease),color var(--fast) var(--ease),border-color var(--fast) var(--ease);
+}
+.modal-x:hover{background:var(--surface-4);border-color:var(--line-3);color:var(--text-1)}
+.modal-x:focus-visible{outline:2px solid var(--brand-a40);outline-offset:1px}
+
+.modal-b{
+    flex:1 1 auto;
+    min-height:0;
+    padding:18px;
+    overflow-y:auto;
+    overflow-x:hidden;
+}
+
+.modal-f{
+    display:flex;
+    align-items:center;
+    justify-content:flex-end;
+    gap:7px;
+    flex:0 0 auto;
+    flex-wrap:wrap;
+    padding:12px 14px;
+    background:var(--surface-1);
+    border-top:1px solid var(--line-1);
+}
+
+.modal-txt{
+    margin:0;
+    font-size:12.5px;
+    line-height:1.65;
+    color:var(--text-2);
+}
+
+.modal-in{
+    width:100%;
+    height:32px;
+    padding:0 11px;
+    background:var(--surface-1);
+    border:1px solid var(--line-2);
+    border-radius:var(--r-2);
+    color:var(--text-1);
+    font-family:var(--mono);
+    font-size:var(--fs-sm);
+    letter-spacing:.05em;
+    outline:none;
+    transition:border-color var(--fast) var(--ease);
+}
+.modal-in::placeholder{color:var(--text-5)}
+.modal-in:focus{border-color:var(--brand-a40)}
+
+/* The import/export textareas reuse .modal-in for the frame, so they must
+   undo its single-line height before they can show a map payload. */
+textarea.modal-area{
+    height:auto;
+    min-height:224px;
+    padding:10px 11px;
+    line-height:1.55;
+    letter-spacing:.02em;
+    text-transform:none;
+    white-space:pre;
+    overflow:auto;
+    resize:vertical;
+}
+
+/* Runtime-built dialogs carry their own inline layout, they only
+   need the scroll frame to behave inside the card. */
+.modal.dlg .modal-b{padding:18px 18px 20px}
+
+/* ── 3. CONTEXT MENU (#ctx) ──────────────────────────────── */
+
+#ctx{
+    position:fixed;
+    display:none;
+    flex-direction:column;
+    min-width:230px;
+    max-width:296px;
+    padding:5px;
+    background:var(--surface-2);
+    border:1px solid var(--line-2);
+    border-radius:var(--r-4);
+    box-shadow:var(--shadow-lg);
+    z-index:var(--z-modal);
+}
+#ctx.on{
+    display:flex;
+    animation:rise-in var(--fast) var(--ease);
+}
+
+#ctx .ctx-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    padding:7px 9px 8px;
+    margin-bottom:4px;
+    border-bottom:1px solid var(--line-1);
+}
+
+#ctx .ctx-head-t{
+    min-width:0;
+    font-size:var(--fs-sm);
+    color:var(--text-1);
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+}
+
+#ctx .ctx-head-i{flex:0 0 auto;color:var(--text-5)}
+
+#ctx .ctx-item{
+    display:grid;
+    grid-template-columns:16px minmax(0,1fr) auto;
+    align-items:center;
+    gap:10px;
+    width:100%;
+    height:29px;
+    padding:0 9px;
+    background:transparent;
+    border:0;
+    border-radius:var(--r-2);
+    text-align:left;
+    color:var(--text-2);
+    font-size:var(--fs-md);
+    cursor:pointer;
+    transition:background var(--fast) var(--ease),color var(--fast) var(--ease);
+}
+#ctx .ctx-item:hover{
+    background:var(--brand-a10);
+    color:var(--text-1);
+    box-shadow:none;
+}
+
+#ctx .ctx-i{display:flex;align-items:center;color:var(--text-4)}
+#ctx .ctx-item:hover .ctx-i{color:var(--brand-400)}
+
+#ctx .ctx-l{
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+}
+
+#ctx .ctx-s{
+    justify-self:end;
+    font-size:var(--fs-xs);
+    letter-spacing:var(--track-label);
+    color:var(--text-5);
+}
+
+#ctx .ctx-item .kbds{justify-self:end}
+
+#ctx .ctx-item.on .ctx-i,
+#ctx .ctx-item.on .ctx-s{color:var(--brand-400)}
+
+#ctx .ctx-item.danger,
+#ctx .ctx-item.danger .ctx-i{color:var(--red)}
+#ctx .ctx-item.danger:hover{
+    background:var(--red-a);
+    color:var(--red);
+    box-shadow:none;
+}
+
+#ctx .ctx-item.disabled{
+    color:var(--text-5);
+    pointer-events:none;
+}
+#ctx .ctx-item.disabled .ctx-i{color:var(--text-5)}
+
+#ctx .ctx-sep{
+    height:1px;
+    margin:4px 7px;
+    background:var(--line-1);
+}
+
+/* ── 4. GUIDED TOUR (#tour) ──────────────────────────────── */
+
+/* The panes, the ring and the callout are positioned inline by
+   dialogs.js; only the finish is styled here. */
+#tour .tour-ring{
+    border-radius:var(--r-3);
+}
+#tour .tour-ring::before{
+    content:'';
+    position:absolute;
+    left:-4px;
+    top:-4px;
+    right:-4px;
+    bottom:-4px;
+    border:2px solid var(--brand-a40);
+    border-radius:calc(var(--r-3) + 4px);
+}
+
+#tour .tour-call{
+    animation:fade-in var(--fast) var(--ease);
+}
+#tour .tour-call p{max-width:100%}
+#tour .tour-call .btn{flex:0 0 auto}
+
+/* ── 4b. FIRST-RUN COACH CALLOUT (.coach) ────────────────
+   shell.js shows this once per tool, the first time that tool is
+   picked: what the tool is for in two sentences, then the one
+   thing to do first. It carries its own frame inline, everything
+   below is what a stylesheet can own without fighting an inline
+   declaration.
+
+   The pointer notch is the point of this block: a callout with a
+   notch is attached to the thing it is talking about. */
+
+#overlays .coach.u-notch{clip-path:none}
+
+#overlays .coach{
+    animation:fade-in var(--fast) var(--ease);
+    border-radius:var(--r-4);
+    box-shadow:var(--shadow-lg);
+}
+
+/* Which way the notch points is not a guess: placeCoach() puts the
+   card LEFT of #panel-tool while the panel is up, and falls back to
+   the RIGHT of the tool's rail button when the panel is collapsed, the same `body.panel-off` test, mirrored here. */
+#overlays .coach::after{
+    content:"";
+    position:absolute;
+    top:18px;
+    right:-5px;
+    width:9px;
+    height:9px;
+    background:var(--surface-2);
+    border:1px solid var(--line-2);
+    border-width:1px 1px 0 0;      /* only the two outward faces */
+    transform:rotate(45deg);
+    pointer-events:none;
+}
+
+body.panel-off #overlays .coach::after{
+    right:auto;
+    left:-5px;
+    border-width:0 0 1px 1px;
+}
+
+/* The keycap beside the tool name is a reminder, not a control. */
+#overlays .coach > div:first-child .kbds{margin-left:0}
+
+#overlays .coach .btn{height:28px}
+#overlays .coach .btn.primary{flex:0 0 auto;padding:0 13px}
+
+/* ── 5. PROGRESS BAR (#progress) ─────────────────────────── */
+
+#progress{
+    position:fixed;
+    left:0;
+    top:var(--topbar-h);
+    right:0;
+    display:none;
+    height:2px;
+    background:var(--line-1);
+    overflow:hidden;
+    z-index:var(--z-toast);
+}
+#progress.on{display:block}
+
+/* Determinate part: JS sets --pct on the element. */
+#progress::before{
+    content:'';
+    position:absolute;
+    left:0;
+    top:0;
+    bottom:0;
+    width:var(--pct,0%);
+    background:var(--brand-500);
+    transition:width var(--med) var(--ease);
+}
+
+/* Indeterminate sweep, always running under the fill. */
+#progress::after{
+    content:'';
+    position:absolute;
+    left:0;
+    top:0;
+    bottom:0;
+    width:34%;
+    background:var(--brand-a40);
+    animation:scan 1.1s linear infinite;
+}
+
+/* ── 6. WORLD HUD (#hud) ─────────────────────────────────── */
+
+#hud{
+    position:fixed;
+    left:0;
+    top:0;
+    right:0;
+    bottom:0;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    pointer-events:none;
+    z-index:calc(var(--z-chrome) - 1);
+    transition:opacity var(--fast) var(--ease);
+}
+
+/* The reticle is the only thing drawn over the world by default. */
+#hud-cross{
+    width:6px;
+    height:6px;
+    border-radius:999px;
+    background:var(--brand-500);
+    box-shadow:0 0 0 1px rgb(var(--surface-0-rgb) / .85);
+}
+
+#hud-chips{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    justify-content:center;
+    gap:5px;
+    max-width:min(460px,62vw);
+    margin-top:16px;
+}
+#hud-chips:empty{display:none}
+#hud-chips .chip{pointer-events:none;background:rgb(var(--surface-1-rgb) / .88);box-shadow:var(--shadow-sm)}
+
+body.closed #hud{display:none}
+/* the `hideHud` editor preference (4.3), shell.js mirrors it onto <body> */
+body.hud-off #hud{display:none}
+body.pal-open #hud,
+body.ctx-open #hud,
+body.touring #hud{opacity:0}

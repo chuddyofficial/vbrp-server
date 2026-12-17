@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app" hidden>
+    <div id="cross"><i></i><i></i></div>
+
+    <aside id="panel">
+        <header class="top">
+            <img src="badge.png" alt="">
+            <div class="ttl"><b>PLACER</b><span>Vice Beach Roleplay</span></div>
+            <div class="saved" id="savedCount">0 saved</div>
+        </header>
+
+        <section class="card">
+            <div class="grp" id="grp"></div>
+            <h2 id="label"></h2>
+            <div class="chips"><span class="chip kind" id="kind"></span><span class="chip" id="idx"></span><span class="chip ok" id="state"></span></div>
+            <div class="where" id="where"></div>
+            <p class="hint" id="hint"></p>
+        </section>
+
+        <div class="pend" id="pend" hidden></div>
+
+        <section class="live">
+            <div class="row"><span>Position</span><b id="pos">-</b></div>
+            <div class="row"><span>Heading</span><b id="head">-</b></div>
+            <div class="row" id="sizeRow" hidden><span>Zone</span><b id="size">-</b></div>
+        </section>
+
+        <section class="list" id="list"></section>
+
+        <section class="keys">
+            <div><kbd>W A S D</kbd><kbd>SPACE</kbd><kbd>CTRL</kbd> fly &nbsp; <kbd>SHIFT</kbd> fast &nbsp; <kbd>ALT</kbd> slow</div>
+            <div><kbd>CLICK</kbd> place &nbsp; <kbd>SCROLL</kbd> turn (<kbd>SHIFT</kbd> fine) &nbsp; <kbd>DEL</kbd> undo</div>
+            <div><kbd>TAB</kbd> next &nbsp; <kbd>SHIFT</kbd>+<kbd>TAB</kbd> previous &nbsp; <kbd>R</kbd> load current</div>
+            <div id="sizeKeys" hidden><kbd>&uarr;</kbd><kbd>&darr;</kbd> length &nbsp; <kbd>&larr;</kbd><kbd>&rarr;</kbd> width &nbsp; <kbd>PgUp</kbd><kbd>PgDn</kbd> height</div>
+            <div><kbd>ENTER</kbd> save to database &nbsp; <kbd>X</kbd> reset to default &nbsp; <kbd>P</kbd> apply now</div>
+            <div><kbd>C</kbd> copy all &nbsp; <kbd>H</kbd> <span id="hState">existing: all</span></div>
+            <div><kbd>K</kbd> fly to current &nbsp; <kbd>N</kbd> fly to new HQ</div>
+            <div><kbd>BACKSPACE</kbd> exit &nbsp; <kbd>Y</kbd> exit and stand here</div>
+        </section>
+        <div class="legend"><i class="o"></i>current config <i class="g"></i>placed <i class="p"></i>cursor</div>
+    </aside>
+
+    <div id="toast" hidden></div>
+
+    <section id="result" hidden>
+        <div class="r-head"><b id="rLabel"></b><span id="rWhere"></span></div>
+        <pre id="rText"></pre>
+        <div class="r-foot">Saved to the database. Leave the tool (or press <kbd>P</kbd>) and the scripts that use it restart with the new position.</div>
+    </section>
+
+    <section id="copy" hidden>
+        <div class="c-box">
+            <div class="c-head"><b>Everything you saved</b><span>Ctrl+C to copy, then Esc</span></div>
+            <textarea id="cText" spellcheck="false" readonly></textarea>
+            <div class="c-foot"><button id="cCopy" type="button">Copy</button><button id="cClose" type="button">Close (Esc)</button></div>
+        </div>
+    </section>
+</div>
+<script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>VBRP Events</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="banner" class="ev-banner">
+  <img class="ev-b-badge" src="badge.png" alt="">
+  <div class="ev-b-main">
+    <div class="ev-b-kicker" id="bKicker"></div>
+    <div class="ev-b-title" id="bTitle"></div>
+    <div class="ev-b-meta" id="bMeta"></div>
+  </div>
+  <div class="ev-b-count" id="bCount"></div>
+  <div class="ev-b-key" id="bKey"></div>
+</div>
+
+<div id="root" class="ev-root">
+  <div class="ev-shell">
+    <div class="ev-top">
+      <img src="badge.png" alt="">
+      <div class="ev-top-t"><b>Events</b><span id="tSub">Community events</span></div>
+      <div class="ev-tabs" id="tabs">
+        <button data-t="upcoming" class="on">Upcoming</button>
+        <button data-t="active">Live now</button>
+        <button data-t="past">Past</button>
+      </div>
+      <button id="btnNew" class="ev-btn pink" style="display:none">+ New event</button>
+      <button id="btnClose" class="ev-x">Close</button>
+    </div>
+    <div class="ev-body">
+      <div class="ev-list" id="list"></div>
+      <div class="ev-detail" id="detail"></div>
+    </div>
+  </div>
+</div>
+<div id="toast" class="ev-toast"></div>
+<script src="app.js"></script>
+</body>
+</html>

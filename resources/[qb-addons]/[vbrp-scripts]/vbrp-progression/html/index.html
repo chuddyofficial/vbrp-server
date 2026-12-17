@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>VBRP Progress</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="nui://vbrp-ui/html/vbrp.css">
+<link rel="stylesheet" href="prog.css">
+</head>
+<body>
+<div class="vb-app" id="app" hidden>
+  <div class="vb-shell pg-shell">
+    <header class="vb-header pg-header">
+      <img class="vb-logo pg-logo" src="nui://vbrp-ui/html/img/vbrp_wordmark.png" alt="Vice Beach Roleplay">
+      <div class="pg-who">
+        <div class="vb-title" id="whoName">Progress</div>
+        <div class="vb-sub" id="whoTitle"></div>
+      </div>
+      <div class="vb-spacer"></div>
+      <div class="pg-wallet" title="Beach Coins">
+        <span class="pg-wallet__label">Beach Coins</span>
+        <span class="pg-wallet__value" id="coins">0 BC</span>
+      </div>
+      <button class="vb-btn vb-btn--ghost vb-close" id="closeBtn" type="button">Close <span class="vb-kbd">Esc</span></button>
+    </header>
+    <nav class="vb-nav pg-nav" id="nav" aria-label="Sections"></nav>
+    <main class="vb-main pg-main" id="main"></main>
+  </div>
+</div>
+<script src="nui://vbrp-ui/html/vbrp.js"></script>
+<script src="prog.js"></script>
+</body>
+</html>

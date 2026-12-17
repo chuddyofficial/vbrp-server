@@ -1,0 +1,2272 @@
+/* ============================================================
+   APEX MAPBUILDER, panels.css
+   Apex Studio.
+   Owns: #panel (right column), sections + rows, the shared form
+   controls (.num .seg .tgl .slider .color .btn .kbd), the
+   selection inspector (#panel-sel), the scene outliner
+   (#panel-scene) and the prop library drawer content.
+   Consumes tokens.css only, never redeclares a token.
+
+   THE COLUMN'S BIG IDEA, cards, not a wall.
+   The old column was three flush stacks split by hairlines; every
+   block sat directly on the next one. Here the column is a quiet
+   sidebar surface and each stack (tool / selection / scene) is a
+   CARD floating on it: its own plate, its own rounded frame, real
+   air between cards. Separation is done by space and surface, so
+   nothing needs to shout and nothing sits on top of anything.
+   ============================================================ */
+
+/* ============================================================
+   01. RIGHT COLUMN
+   ============================================================ */
+
+#panel{
+    /* THE LABEL COLUMN. Every control row in the product measures its
+       label against this one number, rows, key lists, the how-to
+       block. Declared once here, inherited by everything inside the
+       column; a row outside #panel (a modal, a popover) falls back to
+       the same 96px. Change it here and the whole panel re-aligns. */
+    /* Grows with the type scale, at 96px the bigger labels ("REACHES DOWN",
+       "BRIGHTNESS", "MAX DISTANCE") started ellipsing. */
+    --row-lab:108px;
+
+    position:fixed;
+    top:var(--topbar-h);
+    right:0;
+    bottom:var(--status-h);
+    width:var(--panel-w);
+    z-index:var(--z-chrome);
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    padding:10px 10px 14px;
+    overflow-x:hidden;
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    /* darker than the cards on it, so each stack reads as its own plate */
+    background:rgb(var(--surface-0-rgb) / .92);
+    border-left:1px solid var(--line-1);
+    color:var(--text-2);
+    font-family:var(--font);
+    font-size:var(--fs-md);
+    transition:transform var(--fast) var(--ease),opacity var(--fast) var(--ease);
+}
+
+/* The panel's own scrollbar is furniture, not accent. */
+#panel,
+#panel .tree-scroll,
+#panel .hide-list{scrollbar-width:thin;scrollbar-color:var(--surface-4) transparent}
+
+#panel::-webkit-scrollbar,
+#panel .tree-scroll::-webkit-scrollbar,
+#panel .hide-list::-webkit-scrollbar{width:6px}
+
+#panel::-webkit-scrollbar-thumb,
+#panel .tree-scroll::-webkit-scrollbar-thumb,
+#panel .hide-list::-webkit-scrollbar-thumb{
+    background:var(--surface-4);
+    border:1px solid transparent;
+    background-clip:padding-box;
+    border-radius:999px;
+}
+#panel::-webkit-scrollbar-thumb:hover,
+#panel .tree-scroll::-webkit-scrollbar-thumb:hover,
+#panel .hide-list::-webkit-scrollbar-thumb:hover{
+    background:var(--line-4);
+    background-clip:padding-box;
+}
+#panel::-webkit-scrollbar-thumb:active{background:var(--brand-a40);background-clip:padding-box}
+
+/* Each stack is a card on the sidebar. No overflow:hidden here, the
+   sticky headers inside (.tool-head, .insp-head) would stop sticking;
+   they carry the card's top radius themselves. */
+#panel > section{
+    flex:0 0 auto;
+    min-width:0;
+    background:rgb(var(--surface-2-rgb) / var(--panel-alpha));
+    border:1px solid var(--line-2);
+    border-radius:var(--r-4);
+}
+#panel > section:empty{display:none}
+
+/* Collapsed state lives in shell.css (`body.panel-off #panel`), shell.js
+   owns the toggle, so there is exactly one rule for it. */
+
+/* ============================================================
+   01b. RETIRED DECORATIONS
+   The Volt-era "[ 01 ]" section badges and "/01" row ordinals are
+   gone from every builder (Elevate-theme leftovers). This rule is
+   the belt-and-braces: if any stale cached script still emits one,
+   it stays invisible.
+   ============================================================ */
+.sec-i{display:none!important}
+
+/* ============================================================
+   01c. THE TAB STRIP  (ADVANCED only)
+   shell.js hangs `data-tab` on #panel and shows exactly one of the
+   three sections; the strip itself is A.tabs, mounted in a
+   `.panel-tabs` host as the column's first child. Which page is up
+   belongs to shell.js, what follows is only how the strip READS.
+
+   A pill capsule, the same grammar as the SIMPLE|ADVANCED switch:
+   one capsule, the active page is the filled blue pill. One species
+   of navigation, everywhere.
+
+   Every rule is prefixed `body ` on purpose: core.js and shell.js
+   both ship a baseline copy of these looks in a <style> appended
+   after the <link> tags, one element selector settles the tie
+   without an !important.
+   ============================================================ */
+
+body #panel > .panel-tabs{
+    flex:0 0 auto;
+    min-width:0;
+    background:transparent;
+    border:0;
+}
+
+body .mbx-tabs{
+    display:flex;
+    align-items:stretch;
+    gap:3px;
+    min-width:0;
+    height:34px;
+    padding:3px;
+    background:rgb(var(--surface-2-rgb) / var(--panel-alpha));
+    border:1px solid var(--line-1);
+    border-radius:999px;
+}
+
+body .mbx-tab{
+    position:relative;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+    flex:1 1 0;
+    min-width:0;
+    height:100%;
+    padding:0 8px;
+    border:0;
+    border-radius:999px;
+    background:none;
+    font-family:var(--mono);
+    font-size:var(--fs-xs);
+    font-weight:500;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    color:var(--text-3);
+    cursor:pointer;
+    transition:color var(--fast) var(--ease),background var(--fast) var(--ease);
+}
+body .mbx-tab + .mbx-tab{border-left:0}
+body .mbx-tab-i{display:flex;flex:0 0 auto;color:currentColor}
+body .mbx-tab-l{
+    min-width:0;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+}
+
+body .mbx-tab:hover{color:var(--text-1);background:var(--surface-3)}
+body .mbx-tab:focus{outline:none}
+body .mbx-tab:focus-visible{outline:2px solid var(--brand-a40);outline-offset:-2px}
+
+/* Active page: the filled blue pill. */
+body .mbx-tab.active{
+    color:var(--brand-ink);
+    background:var(--brand-500);
+}
+body .mbx-tab.active::after{content:none}
+
+/* ============================================================
+   02. SECTION  (A.section)
+   ============================================================ */
+
+/* A section IS a group: a short mono header, a chevron, a body that
+   collapses and remembers itself. The inspector and the outliner make
+   theirs this way; a tool page makes its own with A.group (§02b).
+
+   RHYTHM, one hairline per boundary, never two touching. The
+   boundary belongs to the JOIN, so it can only be drawn once, and
+   the last section in a card ends on air. */
+.sec{display:block;min-width:0}
+.sec + .sec{border-top:1px solid var(--line-1)}
+
+.sec-h{
+    display:flex;
+    align-items:center;
+    gap:7px;
+    height:32px;
+    padding:0 8px 0 var(--pad);
+    cursor:pointer;
+    user-select:none;
+    background:transparent;
+    transition:background var(--fast) var(--ease);
+}
+.sec-h:hover{background:rgb(var(--surface-3-rgb) / .6)}
+
+.sec-t{
+    flex:1;
+    min-width:0;
+    font-size:var(--fs-xs);
+    letter-spacing:var(--track-label);
+    color:var(--text-3);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    transition:color var(--fast) var(--ease);
+}
+.sec-h:hover .sec-t{color:var(--text-2)}
+
+.sec-tools{
+    display:flex;
+    align-items:center;
+    gap:4px;
+    cursor:default;
+}
+.sec-i{
+    font-size:var(--fs-xs);
+    letter-spacing:var(--track-label);
+    color:var(--text-5);
+}
+.sec-n{
+    font-size:var(--fs-xs);
+    letter-spacing:.06em;
+    color:var(--text-3);
+    padding:2px 6px;
+    border:1px solid var(--line-2);
+    border-radius:999px;
+    background:var(--surface-1);
+}
+.sec-c{
+    display:flex;
+    color:var(--text-4);
+    transition:transform var(--fast) var(--ease),color var(--fast) var(--ease);
+}
+.sec-h:hover .sec-c{color:var(--text-2)}
+.sec.closed .sec-c{transform:rotate(-90deg)}
+.sec.closed .sec-t{color:var(--text-4)}
+
+/* Inside a group the controls sit 8px apart; the group ends on 16px
+   of air. More space BETWEEN groups than inside them is what makes
+   the column read as blocks instead of as a wall. (core.js injects
+   the same numbers as its baseline; keep them in step.) */
+.sec-b{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    padding:4px var(--pad) 16px;
+    min-width:0;
+}
+.sec.closed > .sec-b{display:none}
+
+/* A section whose ops need more than one object selected. */
+.sec.locked > .sec-b{opacity:.45}
+
+/* ── the section's "?" (scene.js `.grp`) ──────────────────── */
+.sec-h .grp-q{
+    opacity:0;
+    transition:opacity var(--fast) var(--ease),background var(--fast) var(--ease),
+        color var(--fast) var(--ease);
+}
+.sec-h:hover .grp-q,
+.sec-h .grp-q.on,
+.sec-h .grp-q:focus-visible{opacity:1}
+.sec-h .grp-q.on{color:var(--brand-400)}
+.sec-h .grp-q.on:hover{background:var(--brand-a10)}
+
+/* ============================================================
+   02b. GROUP  (A.group)
+   The unit a tab is made of: a short mono header, a chevron, an
+   optional "?" and a body that collapses and remembers itself per
+   key. A group is quieter than a section, no plate, no badge, because inside one page the groups are siblings, not chapters.
+
+   Rules that matter more than their size suggests:
+     · more air BETWEEN groups than inside them (16px vs 8px)
+     · exactly one hairline on the join
+     · the body is NOT indented, one left edge per column
+
+   Prefixed `body ` for the same reason as §01c: core.js ships a
+   baseline copy of these rules in an injected sheet.
+   ============================================================ */
+
+body .mbx-grp{display:flex;flex-direction:column;min-width:0}
+
+body .mbx-grp + .mbx-grp{
+    padding-top:10px;
+    border-top:1px solid var(--line-1);
+}
+
+body .mbx-grp-h{
+    display:flex;
+    align-items:center;
+    gap:7px;
+    min-width:0;
+    height:26px;
+    cursor:pointer;
+    user-select:none;
+}
+body .mbx-grp-h:focus{outline:none}
+body .mbx-grp-h:focus-visible{outline:2px solid var(--brand-a40);outline-offset:1px}
+
+body .mbx-grp-t{
+    flex:1 1 auto;
+    min-width:0;
+    font-family:var(--mono);
+    font-size:var(--fs-xs);
+    font-weight:500;
+    letter-spacing:var(--track-label);
+    text-transform:uppercase;
+    color:var(--text-3);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    transition:color var(--fast) var(--ease);
+}
+body .mbx-grp-h:hover .mbx-grp-t{color:var(--text-1)}
+
+body .mbx-grp-c{
+    display:flex;
+    flex:0 0 auto;
+    color:var(--text-5);
+    transition:transform var(--fast) var(--ease),color var(--fast) var(--ease);
+}
+body .mbx-grp-h:hover .mbx-grp-c{color:var(--text-3)}
+body .mbx-grp.closed .mbx-grp-c{transform:rotate(-90deg)}
+body .mbx-grp.closed .mbx-grp-t{color:var(--text-4)}
+
+/* Anything the caller hangs in the header (a count, a reset button). */
+body .mbx-grp-x{
+    display:flex;
+    align-items:center;
+    gap:4px;
+    flex:0 0 auto;
+    cursor:default;
+}
+
+/* ── the "?" ──────────────────────────────────────────────── */
+body .mbx-grp-q{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex:0 0 auto;
+    width:17px;
+    height:17px;
+    padding:0;
+    border:1px solid transparent;
+    border-radius:999px;
+    background:none;
+    font-family:var(--mono);
+    font-size:var(--fs-xs);
+    font-weight:500;
+    line-height:1;
+    color:var(--text-5);
+    cursor:pointer;
+    opacity:0;
+    transition:opacity var(--fast) var(--ease),color var(--fast) var(--ease),
+        border-color var(--fast) var(--ease),background var(--fast) var(--ease);
+}
+body .mbx-grp-h:hover .mbx-grp-q,
+body .mbx-grp-q:focus-visible,
+body .mbx-grp-q.on{opacity:1}
+body .mbx-grp-q:hover{color:var(--text-1);border-color:var(--line-3)}
+body .mbx-grp-q:focus-visible{outline:2px solid var(--brand-a40);outline-offset:1px}
+
+/* On is a state: tint and outline, never a fill, the words below are
+   the loud thing now. */
+body .mbx-grp-q.on{
+    color:var(--brand-400);
+    border-color:var(--brand-a40);
+    background:var(--brand-a10);
+}
+
+body .mbx-grp-b{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    min-width:0;
+    padding:6px 0 14px;
+}
+body .mbx-grp.closed > .mbx-grp-b{display:none}
+
+/* A group inside a section body owns the full width it was given. */
+body .sec-b > .mbx-grp{margin-left:0;margin-right:0}
+
+/* ============================================================
+   03. ROW  (A.row). THE ROW GRAMMAR
+   The most important rule in this file. Every control row in the
+   product is this row and no row is allowed to invent its own
+   layout: a fixed label column, the control filling the rest, one
+   height, one baseline.
+
+   Label: mono, uppercase, --text-3, ellipsis on overflow. It is a
+   name, not prose, so it never wraps and never grows the row.
+
+   Prefixed `body ` because core.js injects the same grammar after
+   every <link>, the two agree on every number, and the prefix means
+   this file is the one that decides if they ever disagree.
+   ============================================================ */
+
+body .row{
+    display:grid;
+    grid-template-columns:var(--row-lab,96px) minmax(0,1fr);
+    align-items:center;
+    column-gap:10px;
+    row-gap:4px;
+    min-height:30px;
+    min-width:0;
+    padding:0;
+}
+
+body .row-l{
+    align-self:center;
+    font-family:var(--mono);
+    font-size:var(--fs-sm);
+    font-weight:500;
+    line-height:1.2;
+    letter-spacing:.05em;
+    text-transform:uppercase;
+    color:var(--text-3);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+}
+
+.row-c{display:flex;align-items:center;gap:5px;min-width:0}
+.row-c > *{min-width:0}
+
+/* A control fills the column it was given. `flex:1 1 0` and not
+   `1 1 auto` is what makes a multi-field row. X/Y/Z, MIN/MAX, an
+   even sub-grid without a second layout. */
+.row-c > .num,
+.row-c > .seg,
+.row-c > .slider,
+.row-c > .color,
+.row-c > .tgl{flex:1 1 0}
+.row-c > .btn{flex:1 1 auto}
+
+/* A checkbox fills its column like every other control, but its own
+   label stays at the left edge of that column. */
+.row-c > .tgl{justify-content:flex-start}
+
+/* A block laid out by the caller still fills the control column. */
+.row-c > .grid2,
+.row-c > .grid3,
+.row-c > .trio,
+.row-c > .fields{flex:1 1 auto;width:100%}
+
+/* The explicit form of the same idea: any number of fields, evenly
+   divided, one gap. */
+.row-c.fields{
+    display:grid;
+    grid-auto-flow:column;
+    grid-auto-columns:minmax(0,1fr);
+    gap:5px;
+}
+
+/* The helper line hangs off the control, never off the label. Inside
+   a group it waits until that group's "?" is pressed, §09b. */
+.row-h{grid-column:2 / -1}
+
+/* A.row omits the label element entirely, so the control lands first, that is the signal to span both columns. */
+.row-c:first-child{grid-column:1 / -1}
+.row-c:first-child + .row-h{grid-column:1 / -1}
+
+/* ============================================================
+   04. BUTTONS  (A.btn) + keycaps (A.kbd) + chips (A.chip)
+   ============================================================ */
+
+.btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+    height:28px;
+    min-width:0;
+    padding:0 10px;
+    border:1px solid var(--line-2);
+    border-radius:var(--r-2);
+    background:var(--surface-3);
+    color:var(--text-2);
+    font-family:var(--font);
+    font-size:11.5px;
+    font-weight:500;
+    line-height:1;
+    cursor:pointer;
+    white-space:nowrap;
+    transition:background var(--fast) var(--ease),color var(--fast) var(--ease),
+        border-color var(--fast) var(--ease);
+}
+.btn-i{display:flex;flex:0 0 auto;color:var(--text-3);transition:color var(--fast) var(--ease)}
+.btn-l{overflow:hidden;text-overflow:ellipsis}
+.btn:hover{background:var(--surface-4);border-color:var(--line-3);color:var(--text-1)}
+.btn:hover .btn-i{color:var(--text-1)}
+.btn:active{background:var(--surface-5);transform:translateY(0.5px)}
+.btn.wide{width:100%}
+
+.btn.quiet{background:transparent;border-color:var(--line-1)}
+.btn.quiet:hover{background:var(--surface-3);border-color:var(--line-3)}
+
+.btn.ghost{background:transparent;border-color:var(--line-3);color:var(--text-1)}
+.btn.ghost:hover{background:var(--brand-a10);border-color:var(--brand-a40)}
+.btn.ghost:hover .btn-i{color:var(--brand-400)}
+
+/* Filled with the brand: white text, white strokes, darker blue on
+   hover, flat, no glow, no gradient. */
+.btn.primary{
+    background:var(--brand-500);
+    border-color:var(--brand-500);
+    color:var(--brand-ink);
+    font-weight:600;
+}
+.btn.primary .btn-i{color:var(--brand-ink)}
+.btn.primary svg{stroke:var(--brand-ink)}
+.btn.primary:hover{background:var(--brand-600);border-color:var(--brand-600);color:var(--brand-ink)}
+.btn.primary:hover .btn-i{color:var(--brand-ink)}
+.btn.primary:active{background:var(--brand-600);transform:translateY(0.5px)}
+.btn.primary .kbd{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.28);color:var(--brand-ink)}
+
+.btn.danger{border-color:rgba(229,86,75,.38);color:var(--red);background:transparent}
+.btn.danger .btn-i{color:var(--red)}
+.btn.danger:hover{background:var(--red-a);border-color:var(--red);color:var(--red)}
+.btn.danger:hover .btn-i{color:var(--red)}
+
+.btn.disabled,.btn:disabled{
+    opacity:.34;
+    cursor:default;
+    pointer-events:none;
+}
+
+.kbds{display:inline-flex;align-items:center;gap:2px;margin-left:2px}
+.kbd{
+    display:inline-flex;
+    align-items:center;
+    height:16px;
+    padding:0 4px;
+    border:1px solid var(--line-3);
+    border-radius:var(--r-1);
+    background:var(--surface-1);
+    color:var(--text-3);
+    font-family:var(--mono);
+    font-size:10.5px;
+    letter-spacing:.08em;
+}
+
+/* icon buttons, scene.js (.ib) and library.js (.ibtn) */
+.ib,.ibtn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    flex:0 0 auto;
+    width:22px;
+    height:22px;
+    padding:0;
+    border:0;
+    border-radius:var(--r-1);
+    background:transparent;
+    color:var(--text-4);
+    cursor:pointer;
+    transition:background var(--fast) var(--ease),color var(--fast) var(--ease);
+}
+.ib:hover,.ibtn:hover{background:var(--surface-4);color:var(--text-1)}
+.ib:active,.ibtn:active{background:var(--surface-5)}
+.ib.sm{width:19px;height:19px}
+.ib.danger:hover,.ibtn.danger:hover{background:var(--red-a);color:var(--red)}
+.ib:disabled,.ibtn:disabled{opacity:.3;pointer-events:none}
+
+/* chips, light-preset badges (tools.js) and the map state badge (dialogs.js) */
+.chip{
+    display:inline-flex;
+    align-items:center;
+    gap:5px;
+    height:21px;
+    padding:0 8px;
+    border:1px solid var(--line-2);
+    border-radius:999px;
+    background:var(--surface-2);
+    color:var(--text-2);
+    font-size:var(--fs-xs);
+    white-space:nowrap;
+}
+.chip-i{display:flex;flex:0 0 auto;color:var(--text-4)}
+.chip-t{display:block}
+
+button.chip{cursor:pointer;transition:border-color var(--fast) var(--ease),color var(--fast) var(--ease)}
+button.chip:hover{border-color:var(--line-3);color:var(--text-1)}
+button.chip:hover .chip-i{color:var(--brand-400)}
+
+.chip.warn{border-color:rgba(229,169,60,.4);color:var(--yellow)}
+.chip.warn .chip-i{color:var(--yellow)}
+.chip.danger{border-color:rgba(229,86,75,.4);color:var(--red)}
+.chip.danger .chip-i{color:var(--red)}
+.chip.info{border-color:rgba(78,156,229,.4);color:var(--info)}
+.chip.info .chip-i{color:var(--info)}
+
+/* ============================================================
+   05. NUMBER FIELD  (A.num)
+   A darker well sunk into the card, so a field never competes
+   with a button for the same grey.
+   ============================================================ */
+
+.num{
+    display:grid;
+    grid-template-columns:auto minmax(0,1fr) auto;
+    align-items:center;
+    gap:2px;
+    height:var(--field-h);
+    min-width:0;
+    padding:0 5px 0 0;
+    border:1px solid var(--line-2);
+    border-radius:var(--r-2);
+    background:var(--surface-1);
+    transition:border-color var(--fast) var(--ease),background var(--fast) var(--ease);
+}
+.num:hover{border-color:var(--line-3)}
+.num:focus-within{border-color:var(--brand-a40);background:var(--surface-0)}
+.num.scrubbing{border-color:var(--brand-500);background:var(--brand-a06)}
+
+.num-lab{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    min-width:18px;
+    height:100%;
+    padding:0 5px;
+    border-right:1px solid var(--line-1);
+    font-family:var(--mono);
+    font-size:var(--fs-xs);
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    color:var(--text-4);
+    cursor:ew-resize;
+    user-select:none;
+    touch-action:none;
+    transition:color var(--fast) var(--ease),background var(--fast) var(--ease);
+}
+.num-lab:hover{color:var(--text-1);background:var(--surface-3)}
+.num.scrubbing .num-lab{color:var(--brand-400);background:var(--brand-a10)}
+
+/* An unlabelled field carries no text, so the grip needs its own tick. */
+.num-grip{position:relative;min-width:10px;padding:0 3px}
+.num-grip::after{
+    content:"";
+    position:absolute;
+    left:50%;
+    top:50%;
+    width:2px;
+    height:10px;
+    margin:-5px 0 0 -1px;
+    border-radius:999px;
+    background:var(--line-3);
+    transition:background var(--fast) var(--ease);
+}
+.num-grip:hover::after{background:var(--text-1)}
+.num.scrubbing .num-grip::after{background:var(--brand-400)}
+
+.num-in{
+    width:100%;
+    min-width:0;
+    height:100%;
+    padding:0 3px;
+    border:0;
+    background:transparent;
+    color:var(--text-1);
+    font-family:var(--mono);
+    font-size:12px;
+    letter-spacing:.02em;
+    font-variant-numeric:tabular-nums;
+    text-align:right;
+}
+.num-in:focus{outline:none}
+.num-in:disabled{color:var(--text-4)}
+.num-unit{
+    font-family:var(--mono);
+    font-size:var(--fs-xs);
+    color:var(--text-4);
+    letter-spacing:0;
+}
+.num.disabled{opacity:.4;pointer-events:none}
+
+/* ============================================================
+   06. SEGMENTED CONTROL  (A.seg)
+   A capsule of pills: the active option is a raised fill, the
+   same grammar as the topbar switch and the tab strip.
+   ============================================================ */
+
+.seg{
+    display:flex;
+    align-items:stretch;
+    gap:2px;
+    min-width:0;
+    height:var(--field-h);
+    padding:2px;
+    border:1px solid var(--line-2);
+    border-radius:var(--r-2);
+    background:var(--surface-1);
+    overflow:hidden;
+}
+.seg-b{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:4px;
+    flex:1 1 0;
+    min-width:0;
+    padding:0 7px;
+    border:0;
+    border-radius:calc(var(--r-2) - 2px);
+    background:transparent;
+    color:var(--text-4);
+    font-family:var(--mono);
+    font-size:var(--fs-xs);
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    cursor:pointer;
+    transition:background var(--fast) var(--ease),color var(--fast) var(--ease);
+}
+.seg-b:first-child{border-left:0}
+.seg-b span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seg-b:hover{color:var(--text-2);background:var(--surface-3)}
+.seg-b.active{
+    background:var(--surface-4);
+    color:var(--text-1);
+    box-shadow:none;
+}
+.seg.sm{height:22px}
+.seg.sm .seg-b{font-size:8.5px;padding:0 5px}
+
+/* ============================================================
+   07. TOGGLE  (A.toggle)
+   ============================================================ */
+
+.tgl{
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    min-width:0;
+    height:var(--field-h);
+    padding:0 8px 0 6px;
+    border:1px solid var(--line-1);
+    border-radius:var(--r-2);
+    background:transparent;
+    color:var(--text-3);
+    font-family:var(--font);
+    font-size:11.5px;
+    cursor:pointer;
+    transition:background var(--fast) var(--ease),color var(--fast) var(--ease),
+        border-color var(--fast) var(--ease);
+}
+.tgl:hover{background:var(--surface-3);border-color:var(--line-3);color:var(--text-1)}
+
+.tgl-box{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex:0 0 auto;
+    width:15px;
+    height:15px;
+    border:1px solid var(--line-3);
+    border-radius:var(--r-1);
+    background:var(--surface-1);
+    color:transparent;
+    transition:background var(--fast) var(--ease),border-color var(--fast) var(--ease);
+}
+.tgl-lab{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.tgl.on{border-color:var(--brand-a40);color:var(--text-1);background:var(--brand-a06)}
+.tgl.on .tgl-box{background:var(--brand-500);border-color:var(--brand-500);color:var(--brand-ink)}
+.tgl.on .tgl-box .ic{stroke:var(--brand-ink)}
+
+.tgl.sm{height:22px;padding:0 5px;gap:5px;font-size:11.5px}
+.tgl.sm .tgl-box{width:13px;height:13px}
+
+/* ============================================================
+   08. SLIDER  (A.slider)
+   ============================================================ */
+
+.slider{display:flex;flex-direction:column;gap:5px;min-width:0}
+.slider-head{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
+.slider-lab{font-size:11.5px;color:var(--text-3)}
+.slider-val{font-size:var(--fs-sm);color:var(--text-1);letter-spacing:.04em}
+
+.slider-track{
+    position:relative;
+    height:16px;
+    min-width:0;
+    cursor:ew-resize;
+    touch-action:none;
+}
+.slider-track::before{
+    content:"";
+    position:absolute;
+    left:0;right:0;top:7px;
+    height:3px;
+    border-radius:999px;
+    background:var(--surface-4);
+}
+.slider-fill{
+    position:absolute;
+    left:0;top:7px;
+    height:3px;
+    border-radius:999px;
+    background:var(--brand-500);
+    transition:width var(--fast) var(--ease);
+}
+.slider-track.active .slider-fill{transition:none}
+.slider-thumb{
+    position:absolute;
+    top:3px;
+    width:11px;
+    height:11px;
+    margin-left:-5.5px;
+    border-radius:999px;
+    background:var(--text-1);
+    border:2px solid var(--brand-500);
+    transition:left var(--fast) var(--ease);
+}
+.slider-track.active .slider-thumb{transition:none;width:13px;height:13px;top:2px;margin-left:-6.5px}
+.slider-track:focus{outline:none}
+.slider-track:focus-visible{outline:2px solid var(--brand-a40);outline-offset:1px}
+
+/* ============================================================
+   09. COLOUR  (A.color)
+   ============================================================ */
+
+.color{display:flex;flex-direction:column;gap:7px;min-width:0}
+.color-top{display:flex;align-items:center;gap:7px}
+.color-sw{
+    flex:0 0 auto;
+    width:30px;
+    height:28px;
+    border:1px solid var(--line-3);
+    border-radius:var(--r-2);
+}
+.color-hex{
+    flex:1;
+    min-width:0;
+    height:var(--field-h);
+    padding:0 8px;
+    border:1px solid var(--line-2);
+    border-radius:var(--r-2);
+    background:var(--surface-1);
+    color:var(--text-1);
+    font-family:var(--mono);
+    font-size:var(--fs-sm);
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    text-align:center;
+}
+.color-hex:focus{outline:none;border-color:var(--brand-a40)}
+
+.color-tracks{display:flex;flex-direction:column;gap:4px}
+/* the kelvin scale is a second thought under the HSV block */
+.color-kelvin{padding-top:8px;border-top:1px solid var(--line-1)}
+.color-row{display:grid;grid-template-columns:12px minmax(0,1fr) 32px;align-items:center;gap:7px}
+.ct-lab{font-size:var(--fs-xs);color:var(--text-4)}
+.ct-val{font-size:var(--fs-xs);color:var(--text-2);text-align:right;letter-spacing:.04em}
+.ct{position:relative;height:14px;cursor:ew-resize;touch-action:none}
+.ct::before{content:"";position:absolute;left:0;right:0;top:6px;height:3px;border-radius:999px;background:var(--surface-4)}
+/* The only two gradients in the product, see the carve-out in tokens.css. */
+.ct-h::before{background:var(--ramp-hue)}
+.ct-k::before{background:var(--ramp-kelvin)}
+.ct-fill{position:absolute;left:0;top:6px;height:3px;border-radius:999px;background:var(--brand-500)}
+.ct-h .ct-fill,.ct-k .ct-fill{background:transparent}
+.ct-thumb{position:absolute;top:2px;width:4px;height:11px;margin-left:-2px;border-radius:999px;background:var(--text-1)}
+
+.color-presets{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+.color-pre{
+    height:18px;
+    padding:0;
+    border:1px solid var(--line-2);
+    border-radius:var(--r-1);
+    cursor:pointer;
+}
+.color-pre:hover{border-color:var(--text-3)}
+.color-pre.active{border-color:var(--text-1);box-shadow:inset 0 0 0 1px var(--surface-0)}
+
+/* ============================================================
+   09b. GUIDANCE BLOCKS
+   core.js A.note / A.blocked / A.steps / A.disclosure, the
+   "a panel is never dead" family. Used by every tool panel, the
+   inspector, the outliner and the library drawer, so they live
+   here with the other shared controls.
+
+   Every rule below is prefixed with `body `. core.js injects a
+   baseline copy of these rules into <head> AFTER the <link> tags
+   so a panel is legible even against a stale stylesheet; that
+   injected sheet wins every specificity tie. The prefix lifts
+   these rules to (0,1,1) and settles it without one !important.
+   ============================================================ */
+
+/* ── helper line under a control (A.row's third argument) ────
+   Plain words, not a label. Two lines is the ceiling; anything
+   longer belongs in the tool's HOW TO USE block. */
+body .row .row-h,
+body .mbx-help{
+    font-family:var(--font);
+    font-size:11.5px;
+    font-weight:450;
+    line-height:1.45;
+    letter-spacing:0;
+    text-transform:none;
+    color:var(--text-4);
+    white-space:normal;
+}
+
+body .row .row-h{
+    display:-webkit-box;
+    -webkit-box-orient:vertical;
+    -webkit-line-clamp:2;
+    overflow:hidden;
+}
+
+/* HELP ON DEMAND. Inside a group the helper starts hidden, and the
+   group turns the lot on with one class. Outside a group, a popover
+   row, a dialog row, nothing changed and the hint still prints. */
+body .mbx-grp:not(.help-on) .row-help{display:none}
+
+/* A helper under a full-width control still belongs to the control. */
+body .row .row-c:first-child + .row-h{padding-top:1px}
+
+/* ── note: one plain-language explanation ───────────────────
+   A raised plate with a 2px seam, the same grammar as .toast,
+   so a note never reads as a new species. */
+body .mbx-note{
+    position:relative;
+    display:flex;
+    align-items:flex-start;
+    gap:9px;
+    min-width:0;
+    padding:10px 11px;
+    background:var(--surface-3);
+    border:1px solid var(--line-1);
+    border-radius:var(--r-3);
+    box-shadow:inset 2px 0 0 var(--line-3);
+}
+
+body .mbx-note-i{display:flex;flex:none;margin-top:1px;color:var(--text-4)}
+
+body .mbx-note-c{
+    display:flex;
+    flex-direction:column;
+    gap:4px;
+    flex:1 1 auto;
+    min-width:0;
+}
+
+body .mbx-note-h{
+    font-family:var(--mono);
+    font-size:var(--fs-xs);
+    font-weight:500;
+    letter-spacing:var(--track-label);
+    text-transform:uppercase;
+    color:var(--text-3);
+}
+
+body .mbx-note-p{
+    font-family:var(--font);
+    font-size:11.5px;
+    line-height:1.5;
+    letter-spacing:0;
+    text-transform:none;
+    color:var(--text-3);
+}
+body .mbx-note-p:empty{display:none}
+
+/* Keycaps sit inside the sentence, so they must not push the line. */
+body .mbx-note-p .kbds{margin:0 1px;vertical-align:baseline}
+body .mbx-note-p .kbd{position:relative;top:1px}
+
+body .mbx-note-x{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex:none;
+    width:18px;
+    height:18px;
+    margin:-1px -2px 0 0;
+    border:0;
+    border-radius:var(--r-1);
+    background:transparent;
+    color:var(--text-5);
+    cursor:pointer;
+    transition:background var(--fast) var(--ease),color var(--fast) var(--ease);
+}
+body .mbx-note-x:hover{background:var(--surface-4);color:var(--text-1)}
+body .mbx-note-x:focus-visible{outline:2px solid var(--brand-a40);outline-offset:1px}
+
+/* The seam carries the kind, nothing else changes colour. */
+body .mbx-note.k-tip{box-shadow:inset 2px 0 0 var(--brand-500)}
+body .mbx-note.k-tip .mbx-note-i{color:var(--brand-400)}
+body .mbx-note.k-info{box-shadow:inset 2px 0 0 var(--info)}
+body .mbx-note.k-info .mbx-note-i{color:var(--info)}
+body .mbx-note.k-warn{box-shadow:inset 2px 0 0 var(--yellow)}
+body .mbx-note.k-warn .mbx-note-i{color:var(--yellow)}
+body .mbx-note.k-ok{box-shadow:inset 2px 0 0 var(--green)}
+body .mbx-note.k-ok .mbx-note-i{color:var(--green)}
+body .mbx-note.k-help .mbx-note-i{color:var(--text-3)}
+
+/* ── blocked: what the tool needs before it can run ─────────
+   The loudest block in the product, and still flat: a raised
+   plate, a blue tint, one full-width blue CTA. */
+body .mbx-block{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    min-width:0;
+    padding:12px 12px 13px;
+    background:var(--brand-a06);
+    border:1px solid var(--brand-a25);
+    border-radius:var(--r-3);
+    box-shadow:inset 2px 0 0 var(--brand-500);
+}
+
+body .mbx-block-h{display:flex;align-items:center;gap:8px;min-width:0}
+body .mbx-block-i{display:flex;flex:none;color:var(--brand-400)}
+
+body .mbx-block-t{
+    flex:1 1 auto;
+    min-width:0;
+    font-family:var(--mono);
+    font-stretch:100%;
+    font-size:12px;
+    font-weight:500;
+    letter-spacing:var(--track-label);
+    text-transform:uppercase;
+    color:var(--text-1);
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+}
+
+body .mbx-block-x{
+    font-family:var(--font);
+    font-size:12px;
+    line-height:1.55;
+    letter-spacing:0;
+    text-transform:none;
+    color:var(--text-2);
+    white-space:normal;
+}
+body .mbx-block-x .kbd{position:relative;top:1px}
+
+body .mbx-block-a{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+body .mbx-block-a .btn{
+    flex:1 1 auto;
+    justify-content:center;
+    min-width:0;
+    height:30px;
+}
+/* The fix comes first and takes the whole width, there is only one
+   thing to do here, so there is only one full-width button. */
+body .mbx-block-a .btn.primary{flex:1 1 100%}
+
+/* ── step strip: 1 PICK · 2 SHAPE · 3 APPLY ─────────────────
+   Driven by the tool's own phase. Done ticks and goes quiet,
+   the current step takes the only blue in the strip, the rest
+   stay dim so the eye never has to choose. */
+body .mbx-steps{
+    display:flex;
+    align-items:stretch;
+    gap:4px;
+    min-width:0;
+}
+
+body .mbx-step{
+    display:flex;
+    align-items:center;
+    gap:7px;
+    flex:1 1 0;
+    min-width:0;
+    height:28px;
+    padding:0 8px;
+    background:var(--surface-1);
+    border:1px solid var(--line-1);
+    border-radius:var(--r-2);
+    transition:background var(--fast) var(--ease),border-color var(--fast) var(--ease),
+        box-shadow var(--fast) var(--ease);
+}
+
+body .mbx-step-n{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex:none;
+    width:13px;
+    font-family:var(--mono);
+    font-size:var(--fs-xs);
+    font-weight:500;
+    letter-spacing:0;
+    font-variant-numeric:tabular-nums;
+    color:var(--text-5);
+    transition:color var(--fast) var(--ease);
+}
+
+body .mbx-step-l{
+    min-width:0;
+    font-family:var(--mono);
+    font-size:var(--fs-xs);
+    font-weight:500;
+    letter-spacing:var(--track-label);
+    text-transform:uppercase;
+    color:var(--text-5);
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+    transition:color var(--fast) var(--ease);
+}
+
+/* done, behind you, and quiet about it */
+body .mbx-step.done{background:var(--surface-3);border-color:var(--line-1)}
+body .mbx-step.done .mbx-step-n,
+body .mbx-step.done .mbx-step-l{color:var(--text-4)}
+
+/* current, filled blue, the only loud thing in the strip */
+body .mbx-step.on{
+    background:var(--brand-500);
+    border-color:var(--brand-500);
+    box-shadow:none;
+}
+body .mbx-step.on .mbx-step-n{color:rgba(255,255,255,.72)}
+body .mbx-step.on .mbx-step-l{color:var(--brand-ink)}
+
+/* Four or more steps in the strip: tighten every one of them before
+   the labels start clipping. */
+body .mbx-steps > .mbx-step:nth-last-child(n+4):first-child,
+body .mbx-steps > .mbx-step:nth-last-child(n+4):first-child ~ .mbx-step{
+    gap:5px;
+    padding:0 6px;
+}
+body .mbx-steps > .mbx-step:nth-last-child(n+4):first-child .mbx-step-l,
+body .mbx-steps > .mbx-step:nth-last-child(n+4):first-child ~ .mbx-step .mbx-step-l{
+    letter-spacing:.06em;
+}
+
+/* ── disclosure: everything folded away, never deleted ──────
+   A full-width mono header with a chevron and a hairline; the
+   body sits behind a branch line so it reads as subordinate. */
+body .mbx-disc{
+    display:flex;
+    flex-direction:column;
+    min-width:0;
+    margin-top:5px;
+    padding-top:0;
+    border-top:1px solid var(--line-1);
+}
+
+body .mbx-disc-h{
+    display:flex;
+    align-items:center;
+    gap:7px;
+    width:100%;
+    height:28px;
+    padding:0 1px;
+    background:none;
+    border:0;
+    font-family:var(--mono);
+    font-size:var(--fs-xs);
+    font-weight:500;
+    letter-spacing:var(--track-label);
+    text-transform:uppercase;
+    color:var(--text-4);
+    cursor:pointer;
+    transition:color var(--fast) var(--ease);
+}
+body .mbx-disc-h:hover{color:var(--text-2)}
+body .mbx-disc-h:hover .mbx-disc-c{color:var(--brand-400)}
+body .mbx-disc-h:focus-visible{outline:2px solid var(--brand-a40);outline-offset:1px}
+
+body .mbx-disc-l{flex:0 0 auto}
+
+/* The rule that carries the label across the panel. */
+body .mbx-disc-h::after{
+    content:"";
+    flex:1 1 auto;
+    min-width:8px;
+    height:1px;
+    background:var(--line-1);
+}
+
+body .mbx-disc-c{
+    display:flex;
+    flex:none;
+    color:var(--text-5);
+    transform:rotate(-90deg);
+    transition:transform var(--fast) var(--ease),color var(--fast) var(--ease);
+}
+body .mbx-disc.open .mbx-disc-c{transform:rotate(0);color:var(--text-3)}
+body .mbx-disc.open .mbx-disc-h{color:var(--text-2)}
+
+body .mbx-disc-b{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    min-width:0;
+    margin:2px 0 4px 1px;
+    padding:3px 0 3px 11px;
+    border-left:1px solid var(--line-2);
+}
+body .mbx-disc:not(.open) > .mbx-disc-b{display:none}
+
+/* ============================================================
+   10. INSPECTOR, #panel-sel
+   ============================================================ */
+
+/* ── header block ─────────────────────────────────────────── */
+.insp-head{
+    display:flex;
+    flex-direction:column;
+    gap:7px;
+    padding:12px var(--pad) 11px;
+    border-bottom:1px solid var(--line-1);
+    background:transparent;
+    border-radius:var(--r-4) var(--r-4) 0 0;
+}
+
+/* On the OBJECT tab the page scrolls on its own, so the name of the
+   thing being edited stays put while its properties move. It needs an
+   opaque surface to stay legible over the rows sliding under it. */
+#panel[data-tab] .insp-head{
+    position:sticky;
+    top:0;
+    z-index:2;
+    background:rgb(var(--surface-2-rgb) / var(--panel-alpha));
+}
+.insp-name{
+    font-family:var(--disp);
+    font-weight:600;
+    font-size:15.5px;
+    line-height:1.15;
+    letter-spacing:-.01em;
+    color:var(--text-1);
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+}
+.insp-sub{display:flex;align-items:center;gap:7px;min-width:0}
+.insp-id{
+    flex:0 0 auto;
+    padding:2px 7px;
+    border:1px solid var(--line-2);
+    border-radius:999px;
+    background:var(--surface-1);
+    color:var(--text-3);
+    font-size:var(--fs-xs);
+    letter-spacing:.06em;
+}
+.insp-count{
+    flex:1;
+    min-width:0;
+    font-size:var(--fs-xs);
+    color:var(--brand-400);
+    letter-spacing:var(--track-label);
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+}
+
+/* ── transform ──────────────────────────────────────────── */
+
+/* OFFSET MODE. The fields below stop reading as "where it is" and
+   start reading as "how far to move it". scene.js renames the rows;
+   this says it once more on the group header, which is the only thing
+   still on screen when the group is folded. */
+#panel-sel.delta-on .sec[data-key="sel-transform"] .sec-t::after{
+    content:"  ·  Δ OFFSET";
+    color:var(--brand-400);
+}
+
+.xrow{display:flex;align-items:stretch;gap:3px;min-width:0}
+.xrow .num{flex:1 1 auto;min-width:0;padding-right:2px}
+.xrow .num-in{font-size:11.5px}
+.xrow .num-unit{font-size:8.5px}
+
+/* Axis tint, --ax-x/-y/-z are declared on :root in tokens.css. */
+.x-x .num-lab{color:var(--ax-x)}
+.x-y .num-lab{color:var(--ax-y)}
+.x-z .num-lab{color:var(--ax-z)}
+.x-x .num:focus-within,.x-x .num.scrubbing{border-color:var(--ax-x)}
+.x-y .num:focus-within,.x-y .num.scrubbing{border-color:var(--ax-y)}
+.x-z .num:focus-within,.x-z .num.scrubbing{border-color:var(--ax-z)}
+.x-x .num.scrubbing .num-lab,
+.x-y .num.scrubbing .num-lab,
+.x-z .num.scrubbing .num-lab{background:transparent}
+
+/* nudge steppers, a hairline column glued to the field */
+.ib.nudge{
+    width:14px;
+    height:auto;
+    align-self:stretch;
+    border:1px solid var(--line-1);
+    border-radius:var(--r-1);
+    background:var(--surface-3);
+    color:var(--text-5);
+}
+.ib.nudge:hover{background:var(--surface-4);color:var(--brand-400)}
+.ib.nudge .ic{width:11px;height:11px}
+
+/* A read-only value standing in the control column. It is a value,
+   not a field, so it gets no box, only the height every other
+   control in a row has, so the row keeps its rhythm. */
+.row-c > .ro{
+    display:flex;
+    align-items:center;
+    min-height:var(--field-h);
+    min-width:0;
+}
+
+/* ── dimensions / identity ────────────────────────────────── */
+.kv{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:7px;
+    height:26px;
+    padding:0 9px;
+    min-width:0;
+    background:var(--surface-1);
+    border-radius:var(--r-2);
+}
+.kv.wide{grid-column:1 / -1}
+.kv-k{font-size:var(--fs-xs);color:var(--text-4);letter-spacing:.08em;flex:0 0 auto}
+.kv-v{
+    font-size:var(--fs-sm);
+    color:var(--text-1);
+    letter-spacing:.02em;
+    text-align:right;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+}
+
+/* ── multi-field control blocks ─────────────────────────── */
+.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.grid3 .btn,.grid2 .btn{padding:0 5px}
+.grid3 .btn .btn-l{font-size:11.5px}
+
+/* Buttons that live inside those blocks are short and mono: one word
+   each, field-height, so a row of them keeps the panel's rhythm. */
+.btn.ag-b{height:26px;padding:0 3px;font-size:var(--fs-xs);letter-spacing:.08em}
+.btn.trio-b{height:26px;padding:0;font-size:var(--fs-sm);letter-spacing:.1em}
+
+/* ── quick actions ────────────────────────────────────────── */
+.qa{display:flex;flex-direction:column;gap:6px}
+/* Three-up buttons have no room for a keycap, the title attribute keeps it. */
+.qa .grid3 .kbds,.qa .grid2 .kbds{display:none}
+.qa .btn.wide{margin-top:2px;height:30px}
+
+/* ── empty state ──────────────────────────────────────────── */
+.insp-empty{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    padding:2px 0;
+}
+.insp-empty .mbx-help{line-height:1.55}
+
+/* ── inline rename (shared with the outliner) ─────────────── */
+.ren-in{
+    flex:1;
+    min-width:0;
+    height:22px;
+    padding:0 6px;
+    border:1px solid var(--brand-500);
+    border-radius:var(--r-1);
+    background:var(--surface-0);
+    color:var(--text-1);
+    font-family:var(--font);
+    font-size:11.5px;
+}
+.ren-in:focus{outline:none}
+
+/* ============================================================
+   11. OUTLINER, #panel-scene
+   List rows are rounded items with real gaps between them, never table cells glued together.
+   ============================================================ */
+
+.empty-line{
+    padding:10px 2px;
+    font-size:var(--fs-xs);
+    letter-spacing:var(--track-label);
+    color:var(--text-5);
+    text-align:center;
+}
+
+/* ── layers ───────────────────────────────────────────────── */
+.layer-list{display:flex;flex-direction:column;gap:3px}
+
+.lr{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    height:32px;
+    padding:0 7px 0 7px;
+    min-width:0;
+    background:var(--surface-1);
+    border-radius:var(--r-2);
+    cursor:pointer;
+    transition:background var(--fast) var(--ease);
+}
+.lr:hover{background:var(--surface-3)}
+.lr.active{background:var(--brand-a10);box-shadow:inset 2px 0 0 var(--brand-500)}
+.lr.active:hover{background:var(--brand-a15)}
+
+.lr-radio{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex:0 0 auto;
+    width:14px;
+    height:14px;
+    border:1px solid var(--line-3);
+    border-radius:999px;
+    color:transparent;
+}
+.lr-radio.on{background:var(--brand-500);border-color:var(--brand-500);color:var(--brand-ink)}
+.lr-radio.on .ic{stroke:var(--brand-ink)}
+
+.lr-name{
+    flex:1;
+    min-width:0;
+    font-size:12px;
+    color:var(--text-2);
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+}
+.lr.active .lr-name{color:var(--text-1)}
+.lr-n{
+    flex:0 0 auto;
+    font-size:var(--fs-xs);
+    color:var(--text-4);
+    letter-spacing:.06em;
+}
+.lr .ib{opacity:.55}
+.lr:hover .ib,.lr.active .ib{opacity:1}
+
+/* ── object tree ──────────────────────────────────────────── */
+.tree{display:flex;flex-direction:column;gap:8px;min-width:0}
+
+.tree-head{
+    display:flex;
+    align-items:center;
+    gap:5px;
+    height:28px;
+    padding:0 5px 0 8px;
+    border:1px solid var(--line-2);
+    border-radius:var(--r-2);
+    background:var(--surface-1);
+    transition:border-color var(--fast) var(--ease);
+}
+.tree-head:focus-within{border-color:var(--brand-a40)}
+.tree-qi{display:flex;flex:0 0 auto;color:var(--text-4)}
+.tree-q{
+    flex:1;
+    min-width:0;
+    height:100%;
+    border:0;
+    background:transparent;
+    color:var(--text-1);
+    font-family:var(--mono);
+    font-size:var(--fs-sm);
+    letter-spacing:.04em;
+}
+.tree-q:focus{outline:none}
+.tree-q::placeholder{color:var(--text-5);letter-spacing:var(--track-label)}
+
+.tree-scroll{
+    max-height:340px;
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    border:1px solid var(--line-1);
+    border-radius:var(--r-3);
+    background:var(--surface-1);
+}
+.tree-pad{width:100%}
+.tree-rows{display:flex;flex-direction:column;padding:3px}
+
+.tree-row{
+    display:flex;
+    align-items:center;
+    gap:5px;
+    min-width:0;
+    border-radius:var(--r-1);
+    cursor:pointer;
+    transition:background var(--fast) var(--ease);
+}
+.tree-row + .tree-row{margin-top:1px}
+
+/* bucket rows (group / layer headers) */
+.br{
+    height:28px;
+    padding:0 7px 0 5px;
+    background:transparent;
+    color:var(--text-3);
+}
+.br:hover{background:var(--surface-2)}
+.br-c{display:flex;flex:0 0 auto;color:var(--text-4)}
+.br-i{display:flex;flex:0 0 auto;color:var(--text-4)}
+.br-t{
+    flex:1;
+    min-width:0;
+    font-size:var(--fs-xs);
+    letter-spacing:var(--track-label);
+    color:var(--text-3);
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+}
+.br-n{flex:0 0 auto;letter-spacing:.06em}
+.br.r-layer{padding-left:13px}
+.br.r-layer .br-i{color:var(--text-5)}
+.br .ib{opacity:0}
+.br:hover .ib{opacity:1}
+
+/* object rows */
+.or{
+    height:30px;
+    padding:0 6px 0 7px;
+    color:var(--text-2);
+}
+.or:hover{background:var(--surface-2)}
+.or.on{background:var(--brand-a10);color:var(--text-1)}
+.or.on:hover{background:var(--brand-a15)}
+.or-i{flex:0 0 auto;letter-spacing:.04em}
+.or.on .or-i{color:var(--brand-400)}
+.or-t{
+    flex:1;
+    min-width:0;
+    font-size:12px;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+}
+.or-m{
+    flex:0 1 auto;
+    max-width:38%;
+    font-size:8.5px;
+    letter-spacing:.02em;
+    color:var(--text-5);
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+}
+.or.hidden .or-t{color:var(--text-4);text-decoration:line-through}
+.or.locked .or-t{color:var(--text-3)}
+.or.locked{box-shadow:inset 2px 0 0 var(--line-3)}
+.or.locked.on{box-shadow:inset 2px 0 0 var(--brand-500)}
+.or .ib{opacity:0}
+.or:hover .ib,.or.on .ib,.or.hidden .ib,.or.locked .ib{opacity:1}
+
+/* Indentation: objects sit one notch inside their bucket. */
+.tree-rows .r-obj{padding-left:17px}
+
+/* ── lights ───────────────────────────────────────────────── */
+.light-list{display:flex;flex-direction:column;gap:3px}
+
+.lg{
+    display:flex;
+    align-items:center;
+    gap:7px;
+    height:34px;
+    padding:0 6px 0 9px;
+    min-width:0;
+    background:var(--surface-1);
+    border-radius:var(--r-2);
+    cursor:pointer;
+    transition:background var(--fast) var(--ease);
+}
+.lg:hover{background:var(--surface-3)}
+.lg.on{background:var(--brand-a10);box-shadow:inset 2px 0 0 var(--brand-500)}
+.lg.on:hover{background:var(--brand-a15)}
+.lg.off{opacity:.5}
+
+.lg-dot{
+    flex:0 0 auto;
+    width:10px;
+    height:10px;
+    border:1px solid rgb(var(--surface-0-rgb) / .7);
+    border-radius:999px;
+}
+.lg-t{
+    flex:1;
+    min-width:0;
+    font-size:12px;
+    color:var(--text-2);
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+}
+.lg.on .lg-t{color:var(--text-1)}
+.lg-b{
+    flex:0 0 auto;
+    padding:2px 6px;
+    border:1px solid var(--line-2);
+    border-radius:999px;
+    background:var(--surface-2);
+    font-size:8.5px;
+    letter-spacing:.08em;
+    color:var(--text-4);
+}
+.lg-a{display:flex;flex:0 0 auto;color:var(--brand-400)}
+.lg .ib{opacity:.55}
+.lg:hover .ib,.lg.on .ib{opacity:1}
+
+/* ── removed world props ──────────────────────────────────── */
+.hides{display:flex;flex-direction:column;gap:8px}
+.hide-list{display:flex;flex-direction:column;gap:3px;max-height:200px;overflow-y:auto;overscroll-behavior:contain}
+
+.hd{
+    display:flex;
+    align-items:center;
+    gap:7px;
+    height:30px;
+    padding:0 5px 0 8px;
+    min-width:0;
+    background:var(--surface-1);
+    border-radius:var(--r-2);
+}
+.hd:hover{background:var(--surface-3)}
+.hd-i{flex:0 0 auto;letter-spacing:.04em}
+.hd-t{
+    flex:1;
+    min-width:0;
+    font-size:12px;
+    color:var(--text-3);
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+}
+.hd-c{flex:0 0 auto;font-size:8.5px;letter-spacing:.02em;color:var(--text-5)}
+.hd .ib{opacity:.55}
+.hd:hover .ib{opacity:1}
+
+/* ============================================================
+   12. LIBRARY DRAWER, content emitted by library.js
+   ============================================================ */
+
+/* ── head: title bar ──────────────────────────────────────── */
+.dr-bar{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    height:38px;
+    padding:0 8px 0 var(--pad);
+    border-bottom:1px solid var(--line-1);
+    background:transparent;
+}
+.dr-t{
+    flex:1;
+    min-width:0;
+    font-size:var(--fs-xs);
+    letter-spacing:var(--track-label);
+    color:var(--text-3);
+}
+.dr-n{
+    flex:0 0 auto;
+    font-size:var(--fs-xs);
+    letter-spacing:.06em;
+    color:var(--text-2);
+    padding:2px 7px;
+    border:1px solid var(--line-2);
+    border-radius:999px;
+    background:var(--surface-2);
+}
+.dr-x{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex:0 0 auto;
+    width:24px;
+    height:24px;
+    border:0;
+    border-radius:var(--r-2);
+    background:transparent;
+    color:var(--text-4);
+    cursor:pointer;
+    transition:background var(--fast) var(--ease),color var(--fast) var(--ease);
+}
+.dr-x:hover{background:var(--surface-3);color:var(--text-1)}
+
+/* ── head: pick-mode banner ───────────────────────────────── */
+.dr-pick{
+    display:flex;
+    align-items:center;
+    gap:7px;
+    height:30px;
+    padding:0 8px 0 10px;
+    background:var(--brand-a10);
+    border-bottom:1px solid var(--brand-a25);
+    box-shadow:inset 2px 0 0 var(--brand-500);
+}
+.dr-pick-i{display:flex;flex:0 0 auto;color:var(--brand-400)}
+.dr-pick-t{
+    flex:1;
+    min-width:0;
+    font-size:var(--fs-xs);
+    letter-spacing:var(--track-label);
+    color:var(--brand-300);
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+}
+.dr-pick-x{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex:0 0 auto;
+    width:22px;
+    height:22px;
+    border:0;
+    border-radius:var(--r-1);
+    background:transparent;
+    color:var(--text-3);
+    cursor:pointer;
+}
+.dr-pick-x:hover{background:var(--surface-3);color:var(--text-1)}
+#drawer.picking .pcard:hover{border-color:var(--brand-500)}
+
+/* ── head: search ─────────────────────────────────────────── */
+.dr-find{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    height:32px;
+    margin:10px var(--pad) 0;
+    padding:0 5px 0 9px;
+    border:1px solid var(--line-2);
+    border-radius:var(--r-2);
+    background:var(--surface-2);
+    transition:border-color var(--fast) var(--ease);
+}
+.dr-find:focus-within{border-color:var(--brand-a40)}
+.dr-find-i{display:flex;flex:0 0 auto;color:var(--text-4)}
+.dr-in{
+    flex:1;
+    min-width:0;
+    height:100%;
+    border:0;
+    background:transparent;
+    color:var(--text-1);
+    font-family:var(--mono);
+    font-size:var(--fs-sm);
+    letter-spacing:.04em;
+    text-transform:none;
+}
+.dr-in:focus{outline:none}
+.dr-in::placeholder{color:var(--text-5);letter-spacing:.06em}
+.dr-clear{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex:0 0 auto;
+    width:20px;
+    height:20px;
+    border:0;
+    border-radius:var(--r-1);
+    background:transparent;
+    color:var(--text-4);
+    cursor:pointer;
+}
+.dr-clear:hover{background:var(--surface-3);color:var(--text-1)}
+
+/* ── head: tabs + actions ─────────────────────────────────── */
+.seg.dr-tabs{margin:8px var(--pad) 0;height:26px}
+.seg.dr-tabs .seg-b{font-size:8.5px;letter-spacing:.06em;padding:0 4px}
+
+.dr-acts{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:6px;margin:8px var(--pad) 0}
+.btn.dr-eye,.btn.dr-newset{height:26px;font-size:var(--fs-xs);letter-spacing:.08em;font-family:var(--mono)}
+
+/* ── head: browse switches ────────────────────────────────
+   Two switches that say what browsing COSTS.
+   WITH PICTURE is pure data, so it stays quiet: tint and seam.
+   3D PREVIEW is the only control in this drawer that can reach the
+   game engine, so it is the loud one, and only while it is on:
+   filled blue, exactly like a primary button. */
+
+.dr-filters{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:5px;
+    margin:8px var(--pad) 0;
+}
+
+.dr-filt,.dr-3d{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    flex:1 1 0;
+    min-width:0;
+    height:24px;
+    padding:0 8px;
+    border:1px solid var(--line-2);
+    border-radius:999px;
+    background:transparent;
+    color:var(--text-3);
+    font-size:8.5px;
+    letter-spacing:.08em;
+    cursor:pointer;
+    transition:background var(--fast) var(--ease),color var(--fast) var(--ease),
+        border-color var(--fast) var(--ease),box-shadow var(--fast) var(--ease);
+}
+.dr-filt-i,.dr-3d-i{
+    display:flex;
+    flex:0 0 auto;
+    color:var(--text-4);
+    transition:color var(--fast) var(--ease);
+}
+.dr-filt-l,.dr-3d-l{
+    flex:1 1 auto;
+    min-width:0;
+    text-align:left;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+}
+.dr-filt:hover,.dr-3d:hover{background:var(--surface-2);border-color:var(--line-3);color:var(--text-1)}
+.dr-filt:hover .dr-filt-i,.dr-3d:hover .dr-3d-i{color:var(--text-1)}
+.dr-filt:focus{outline:none}
+.dr-3d:focus{outline:none}
+.dr-filt:focus-visible,.dr-3d:focus-visible{outline:2px solid var(--brand-a40);outline-offset:1px}
+
+/* how many props survive the filter, the real number, in mono */
+.dr-filt-n{
+    flex:0 0 auto;
+    color:var(--text-5);
+    letter-spacing:.02em;
+    font-variant-numeric:tabular-nums;
+    transition:color var(--fast) var(--ease);
+}
+
+/* ON. A filter is a STATE, not an action: tint, never a fill. */
+.dr-filt.on{
+    background:var(--brand-a10);
+    border-color:var(--brand-a40);
+    color:var(--text-1);
+    box-shadow:none;
+}
+.dr-filt.on .dr-filt-i,.dr-filt.on .dr-filt-n{color:var(--brand-400)}
+.dr-filt.on:hover{background:var(--brand-a15);border-color:var(--brand-a40)}
+
+/* Remembered but inert, no atlas, or a curated tab that always shows
+   everything. The switch keeps its position and drops its authority. */
+.dr-filt.on.na{
+    background:transparent;
+    border-color:var(--line-1);
+    color:var(--text-4);
+    box-shadow:none;
+}
+.dr-filt.on.na .dr-filt-i,.dr-filt.on.na .dr-filt-n{color:var(--text-5)}
+
+/* Filled with the brand: white text and strokes. */
+.dr-3d.on{
+    background:var(--brand-500);
+    border-color:var(--brand-500);
+    color:var(--brand-ink);
+    font-weight:600;
+}
+.dr-3d.on .dr-3d-i{color:var(--brand-ink)}
+.dr-3d.on svg{stroke:var(--brand-ink)}
+.dr-3d.on:hover{background:var(--brand-600);border-color:var(--brand-600);color:var(--brand-ink)}
+.dr-3d.on:hover .dr-3d-i{color:var(--brand-ink)}
+
+.dr-3d-s{
+    flex:0 0 auto;
+    padding:0 4px;
+    border:1px solid var(--line-2);
+    border-radius:999px;
+    color:var(--text-5);
+    letter-spacing:.06em;
+    transition:color var(--fast) var(--ease),border-color var(--fast) var(--ease);
+}
+.dr-3d.on .dr-3d-s{
+    background:rgba(255,255,255,.16);
+    border-color:rgba(255,255,255,.28);
+    color:var(--brand-ink);
+}
+
+/* The honest tally, full width under the two switches. */
+.dr-tally{
+    flex:1 0 100%;
+    padding:2px 2px 0;
+    font-size:8.5px;
+    letter-spacing:.06em;
+    color:var(--text-5);
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+}
+.dr-tally:empty{display:none}
+
+/* ── head: category chips ─────────────────────────────────── */
+.dr-cats{
+    display:flex;
+    flex-wrap:wrap;
+    gap:4px;
+    padding:10px var(--pad) 12px;
+    border-bottom:1px solid var(--line-1);
+}
+.cat{
+    display:inline-flex;
+    align-items:center;
+    gap:5px;
+    height:22px;
+    padding:0 8px;
+    border:1px solid var(--line-2);
+    border-radius:999px;
+    background:var(--surface-2);
+    color:var(--text-3);
+    font-size:8.5px;
+    letter-spacing:.06em;
+    cursor:pointer;
+    transition:background var(--fast) var(--ease),color var(--fast) var(--ease),
+        border-color var(--fast) var(--ease);
+}
+.cat:hover{background:var(--surface-3);border-color:var(--line-3);color:var(--text-1)}
+.cat-l{text-transform:uppercase}
+.cat-n{color:var(--text-5);font-variant-numeric:tabular-nums}
+.cat.active{
+    background:var(--brand-500);
+    border-color:var(--brand-500);
+    color:var(--brand-ink);
+    font-weight:600;
+}
+.cat.active .cat-n{color:var(--brand-ink);opacity:.72}
+.cat.cat-more{background:transparent;color:var(--text-4)}
+.cat.cat-more .ic{stroke:currentColor}
+
+/* ── body: card grid ──────────────────────────────────────── */
+.lib-grid{
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:8px;
+    padding:10px var(--pad);
+}
+
+.pcard{
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    min-width:0;
+    border:1px solid var(--line-1);
+    border-radius:var(--r-3);
+    background:var(--surface-2);
+    cursor:pointer;
+    overflow:hidden;
+    transition:border-color var(--fast) var(--ease),background var(--fast) var(--ease);
+}
+.pcard:hover{border-color:var(--line-3);background:var(--surface-3)}
+.pcard:focus{outline:none}
+.pcard:focus-visible{outline:2px solid var(--brand-a40);outline-offset:1px}
+
+.ph{
+    position:relative;
+    width:100%;
+    aspect-ratio:1 / 1;
+    background:rgb(var(--surface-0-rgb) / .8);
+    overflow:hidden;
+}
+.pimg{
+    position:absolute;
+    inset:0;
+    background-repeat:no-repeat;
+    transition:transform var(--fast) var(--ease);
+}
+.pcard:hover .pimg{transform:scale(1.02)}
+
+.ph.no-img{display:flex;align-items:center;justify-content:center}
+.ph-l{
+    font-size:var(--fs-xl);
+    color:var(--text-5);
+    letter-spacing:.02em;
+    transition:color var(--fast) var(--ease);
+}
+.pcard:hover .ph-l{color:var(--brand-400)}
+
+.nm{
+    padding:5px 6px 6px;
+    font-size:10.5px;
+    letter-spacing:.01em;
+    text-transform:none;
+    color:var(--text-4);
+    border-top:1px solid var(--line-1);
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+    transition:color var(--fast) var(--ease);
+}
+.pcard:hover .nm{color:var(--text-1)}
+
+.fav,.pmenu{
+    position:absolute;
+    top:3px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    width:20px;
+    height:20px;
+    padding:0;
+    border:0;
+    border-radius:var(--r-1);
+    background:rgb(var(--surface-0-rgb) / .78);
+    color:var(--text-3);
+    cursor:pointer;
+    opacity:0;
+    transition:opacity var(--fast) var(--ease),color var(--fast) var(--ease),
+        background var(--fast) var(--ease);
+}
+.fav{right:3px}
+.pmenu{left:3px}
+.pcard:hover .fav,.pcard:hover .pmenu,.pcard:focus-within .fav,.pcard:focus-within .pmenu{opacity:1}
+.fav:hover,.pmenu:hover{background:var(--surface-4);color:var(--text-1)}
+.fav.on{opacity:1;color:var(--yellow)}
+.fav.on .ic{fill:var(--yellow);stroke:var(--yellow)}
+
+/* ── body: infinite-scroll footer + empty states ──────────── */
+.lib-more{
+    padding:12px var(--pad) 18px;
+    font-size:var(--fs-xs);
+    letter-spacing:var(--track-label);
+    color:var(--text-5);
+    text-align:center;
+    border-top:1px solid var(--line-1);
+}
+.lib-more:empty{display:none}
+
+.lib-empty{
+    display:flex;
+    flex-direction:column;
+    gap:7px;
+    padding:28px var(--pad);
+    text-align:center;
+}
+.lib-empty-t{
+    font-size:var(--fs-sm);
+    letter-spacing:var(--track-label);
+    color:var(--text-3);
+}
+.lib-empty-h{font-size:11.5px;line-height:1.5;color:var(--text-4)}
+
+/* Blue rule under the headline, the only accent in an empty drawer. */
+.lib-empty .lib-empty-t::after{
+    content:"";
+    display:block;
+    height:2px;
+    border-radius:999px;
+    margin:9px auto 0;
+    width:56px;
+    background:var(--brand-a25);
+}
+
+/* The way out of an empty grid the picture filter caused. */
+.btn.lib-empty-b{
+    margin:4px auto 0;
+    height:28px;
+    font-family:var(--mono);
+    font-size:var(--fs-xs);
+    letter-spacing:.08em;
+}
+
+
+/* ── collections ──────────────────────────────────────────── */
+.coll-head{
+    display:flex;
+    align-items:center;
+    gap:7px;
+    height:34px;
+    padding:0 var(--pad);
+    border-bottom:1px solid var(--line-1);
+    background:transparent;
+}
+.coll-back{
+    display:inline-flex;
+    align-items:center;
+    gap:4px;
+    height:22px;
+    padding:0 7px 0 4px;
+    border:1px solid var(--line-2);
+    border-radius:999px;
+    background:transparent;
+    color:var(--text-3);
+    font-size:8.5px;
+    letter-spacing:.08em;
+    cursor:pointer;
+    transition:color var(--fast) var(--ease),border-color var(--fast) var(--ease);
+}
+.coll-back:hover{color:var(--text-1);border-color:var(--line-3)}
+.coll-name{
+    flex:1;
+    min-width:0;
+    font-size:var(--fs-xs);
+    letter-spacing:var(--track-label);
+    color:var(--text-3);
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+}
+.coll-head .btn{height:24px;font-size:var(--fs-xs);letter-spacing:.08em}
+
+.coll-list{display:flex;flex-direction:column;gap:3px;padding:10px var(--pad)}
+.crow{
+    display:flex;
+    align-items:center;
+    gap:9px;
+    height:34px;
+    padding:0 5px 0 9px;
+    min-width:0;
+    background:var(--surface-2);
+    border-radius:var(--r-2);
+    cursor:pointer;
+    transition:background var(--fast) var(--ease),box-shadow var(--fast) var(--ease);
+}
+.crow:hover{background:var(--surface-3);box-shadow:inset 2px 0 0 var(--brand-500)}
+.crow-i{flex:0 0 auto;letter-spacing:.04em}
+.crow-n{
+    flex:1;
+    min-width:0;
+    font-size:12px;
+    color:var(--text-2);
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+}
+.crow:hover .crow-n{color:var(--text-1)}
+.crow-c{flex:0 0 auto;font-size:var(--fs-xs);color:var(--text-4);letter-spacing:.06em}
+.crow-a{display:flex;align-items:center;gap:2px;flex:0 0 auto;opacity:0;transition:opacity var(--fast) var(--ease)}
+.crow:hover .crow-a{opacity:1}
+.coll-none{padding:20px var(--pad);text-align:center;display:flex;flex-direction:column;gap:7px}
+
+/* ── custom props tab ── */
+.cst{display:flex;flex-direction:column;gap:14px;padding:12px var(--pad) 20px}
+.cst-intro{font-size:11.5px;line-height:1.55;color:var(--text-4)}
+.cst-sec{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    padding:10px;
+    background:var(--surface-2);
+    border:1px solid var(--line-1);
+    border-radius:var(--r-3);
+}
+.cst-t{font-size:var(--fs-xs);letter-spacing:.1em;color:var(--text-3)}
+.cst-hint{font-size:11px;line-height:1.5;color:var(--text-4)}
+.cst-in,.cst-res{
+    width:100%;
+    min-width:0;
+    padding:7px 9px;
+    background:var(--surface-1);
+    border:1px solid var(--line-2);
+    border-radius:var(--r-2);
+    color:var(--text-1);
+    font-size:12px;
+    line-height:1.5;
+    resize:vertical;
+}
+.cst-res{height:30px;resize:none}
+.cst-in:focus,.cst-res:focus{outline:none;border-color:var(--brand-a40)}
+.cst-row{display:flex;align-items:center;gap:8px}
+.cst-row .cst-res{flex:1 1 auto}
+.cst-row-r{display:flex;justify-content:flex-end}
+.cst-scan{display:flex;flex-direction:column;gap:8px;padding-top:2px}
+.cst-scan-t{font-size:var(--fs-xs);letter-spacing:.06em;color:var(--text-2)}
+.cst-err{font-size:11.5px;line-height:1.5;color:var(--warn)}
+.cst-chips{display:flex;flex-wrap:wrap;gap:4px}
+.cst-chip{
+    padding:2px 7px;
+    background:var(--surface-3);
+    border:1px solid var(--line-2);
+    border-radius:var(--r-2);
+    font-size:11px;
+    color:var(--text-2);
+}
+.cst-chip.more{color:var(--text-4)}
+.cst-list-h{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cst-list-h .btn{height:24px;font-size:var(--fs-xs);letter-spacing:.08em}
+.cst-list{display:flex;flex-direction:column;gap:3px}
+.cst-prop{
+    display:flex;
+    align-items:center;
+    gap:9px;
+    padding:6px 5px 6px 9px;
+    min-width:0;
+    background:var(--surface-2);
+    border-radius:var(--r-2);
+    cursor:pointer;
+    transition:background var(--fast) var(--ease),box-shadow var(--fast) var(--ease);
+}
+.cst-prop:hover{background:var(--surface-3);box-shadow:inset 2px 0 0 var(--brand-500)}
+.cst-prop.off{cursor:default;opacity:.75}
+.cst-prop.off:hover{box-shadow:none}
+.cst-dot{
+    flex:0 0 auto;
+    width:7px;height:7px;
+    border-radius:50%;
+    background:var(--text-5);
+}
+.cst-dot.ok{background:var(--success)}
+.cst-p-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.cst-p-n{
+    font-size:12px;
+    color:var(--text-2);
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+}
+.cst-prop:hover .cst-p-n{color:var(--text-1)}
+.cst-p-s{display:flex;align-items:center;gap:8px;min-width:0;font-size:10.5px;color:var(--text-4)}
+.cst-p-s .cst-why{color:var(--warn);letter-spacing:.04em}
+.cst-from{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cst-p-a{display:flex;align-items:center;gap:2px;flex:0 0 auto;opacity:0;transition:opacity var(--fast) var(--ease)}
+.cst-prop:hover .cst-p-a{opacity:1}
+.cst-none{padding:20px var(--pad);text-align:center;display:flex;flex-direction:column;gap:7px}
+
+/* ── card menu (floating, positioned inline by library.js) ── */
+.lib-menu{
+    display:flex;
+    flex-direction:column;
+    min-width:184px;
+    padding:4px;
+    border:1px solid var(--line-2);
+    border-radius:var(--r-4);
+    background:var(--surface-3);
+    box-shadow:var(--shadow-lg);
+}
+.lib-menu-i{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    height:28px;
+    padding:0 8px;
+    border:0;
+    border-radius:var(--r-2);
+    background:transparent;
+    color:var(--text-2);
+    font-size:var(--fs-xs);
+    letter-spacing:.08em;
+    text-align:left;
+    cursor:pointer;
+    transition:background var(--fast) var(--ease),color var(--fast) var(--ease);
+}
+.lib-menu-i .ic{flex:0 0 auto;color:var(--text-4)}
+.lib-menu-i:hover{background:var(--brand-a10);color:var(--text-1)}
+.lib-menu-i:hover .ic{color:var(--brand-400)}
+
+/* ── "add to collection" modal body ───────────────────────── */
+.coll-pick{display:flex;flex-direction:column;gap:6px;min-width:260px}
+.coll-pick-m{
+    padding:8px 10px;
+    background:var(--surface-1);
+    border-left:2px solid var(--brand-500);
+    border-radius:var(--r-1);
+    font-size:var(--fs-sm);
+    letter-spacing:.02em;
+    text-transform:none;
+    color:var(--text-1);
+    word-break:break-all;
+}
+.btn.coll-pick-b{width:100%;justify-content:flex-start;height:30px}
+.btn.coll-pick-new{width:100%;margin-top:3px;height:32px}

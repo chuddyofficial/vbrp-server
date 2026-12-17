@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gang menu</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app" class="hidden">
+    <div class="shell" role="dialog" aria-modal="true" aria-label="Gang management">
+        <aside class="side">
+            <div class="brand">
+                <span id="brandDot" class="brand-dot" aria-hidden="true"></span>
+                <div class="brand-text">
+                    <div id="brandName" class="brand-name"></div>
+                    <div id="brandRank" class="brand-rank"></div>
+                </div>
+            </div>
+            <nav id="nav" class="nav" aria-label="Sections"></nav>
+            <div class="side-foot">
+                <button id="leaveBtn" class="btn btn-ghost btn-danger-text" type="button">Leave gang</button>
+            </div>
+        </aside>
+        <div class="main">
+            <header class="top">
+                <div class="top-id">
+                    <h1 id="topTitle"></h1>
+                    <p id="topMotto" class="muted"></p>
+                </div>
+                <div class="top-right">
+                    <span id="topLevel" class="pill"></span>
+                    <button id="closeBtn" class="icon-btn" type="button" aria-label="Close (Esc)">
+                        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+                    </button>
+                </div>
+            </header>
+            <section id="view" class="view" tabindex="-1" aria-live="polite"></section>
+        </div>
+    </div>
+
+    <div id="modalRoot" class="modal-root hidden"></div>
+    <div id="toasts" class="toasts" aria-live="polite"></div>
+</div>
+
+<div id="invite" class="invite hidden" role="alertdialog" aria-modal="true" aria-labelledby="inviteTitle">
+    <div class="invite-card">
+        <h2 id="inviteTitle">Gang invitation</h2>
+        <p id="inviteText"></p>
+        <div class="invite-bar"><span id="inviteBar"></span></div>
+        <div class="row end">
+            <button id="inviteNo" class="btn" type="button">Decline</button>
+            <button id="inviteYes" class="btn btn-primary" type="button">Accept</button>
+        </div>
+    </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

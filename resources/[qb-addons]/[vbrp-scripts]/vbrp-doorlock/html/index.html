@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>VBRP Doorlock</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Keypad -->
+    <div id="keypad" class="kp hidden">
+        <div class="kp-card" id="kpCard">
+            <header class="kp-head">
+                <img src="badge.png" class="badge" alt="">
+                <div class="kp-titles">
+                    <div class="eyebrow">VBRP Security</div>
+                    <div class="kp-title" id="kpName">Door</div>
+                </div>
+                <button class="icon-btn" id="kpClose" title="Close (Esc)">
+                    <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                </button>
+            </header>
+
+            <div class="kp-screen">
+                <div class="kp-status">
+                    <span class="kp-light" id="kpLight"></span>
+                    <span class="kp-state" id="kpState">Locked</span>
+                </div>
+                <div class="kp-dots" id="kpDots"></div>
+                <div class="kp-msg" id="kpMsg">Enter the access code</div>
+            </div>
+
+            <div class="kp-grid" id="kpGrid">
+                <button data-key="1">1</button>
+                <button data-key="2">2<small>ABC</small></button>
+                <button data-key="3">3<small>DEF</small></button>
+                <button data-key="4">4<small>GHI</small></button>
+                <button data-key="5">5<small>JKL</small></button>
+                <button data-key="6">6<small>MNO</small></button>
+                <button data-key="7">7<small>PQRS</small></button>
+                <button data-key="8">8<small>TUV</small></button>
+                <button data-key="9">9<small>WXYZ</small></button>
+                <button data-key="clear" class="kp-fn">Clear</button>
+                <button data-key="0">0</button>
+                <button data-key="enter" class="kp-enter">
+                    <svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+                </button>
+            </div>
+            <div class="kp-foot">Keyboard works too &middot; Esc to close</div>
+        </div>
+    </div>
+
+    <!-- Admin panel -->
+    <div id="admin" class="adm hidden">
+        <div class="adm-panel">
+            <header class="adm-head">
+                <img src="badge.png" class="badge badge-lg" alt="">
+                <div class="adm-titles">
+                    <div class="eyebrow">VBRP Staff Tools</div>
+                    <div class="adm-title">Door Manager</div>
+                </div>
+                <div class="adm-stats" id="admStats"></div>
+                <button class="icon-btn" id="admClose" title="Close (Esc)">
+                    <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                </button>
+            </header>
+
+            <!-- List view -->
+            <section class="adm-view" id="viewList">
+                <div class="toolbar">
+                    <label class="search">
+                        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+                        <input id="search" type="text" placeholder="Search by name, id, job or gang" autocomplete="off" spellcheck="false">
+                    </label>
+                    <div class="seg" id="filter">
+                        <button data-filter="all" class="on">All</button>
+                        <button data-filter="locked">Locked</button>
+                        <button data-filter="unlocked">Unlocked</button>
+                        <button data-filter="keypad">Keypad</button>
+                    </div>
+                    <button class="btn btn-primary" id="btnNew">
+                        <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+                        New door
+                    </button>
+                </div>
+                <div class="list" id="doorList"></div>
+            </section>
+
+            <!-- Editor view -->
+            <section class="adm-view hidden" id="viewEdit">
+                <div class="edit-head">
+                    <button class="btn btn-ghost" id="btnBack">
+                        <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+                        All doors
+                    </button>
+                    <div class="edit-title" id="editTitle">New door</div>
+                </div>
+
+                <div class="edit-body">
+                    <div class="edit-col">
+                        <div class="card">
+                            <div class="card-title">Door</div>
+                            <label class="field">
+                                <span>Name</span>
+                                <input id="fName" type="text" maxlength="60" placeholder="e.g. MRPD Armory" autocomplete="off" spellcheck="false">
+                            </label>
+                            <div class="field">
+                                <span>Lock type</span>
+                                <div class="seg seg-wide" id="fType">
+                                    <button data-type="standard">
+                                        <svg viewBox="0 0 24 24"><circle cx="8" cy="14" r="3.5"/><path d="M11 12.5l8-6M16 9l2 2.2M14 10.5l1.6 1.8"/></svg>
+                                        Standard
+                                    </button>
+                                    <button data-type="keypad">
+                                        <svg viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M9 8h.01M12 8h.01M15 8h.01M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"/></svg>
+                                        Keypad
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="keypad-only">
+                                <label class="field">
+                                    <span>Keypad code <em id="codeHint">3-8 digits</em></span>
+                                    <input id="fCode" type="text" inputmode="numeric" maxlength="8" placeholder="e.g. 4512" autocomplete="off" spellcheck="false">
+                                </label>
+                            </div>
+                            <div class="field">
+                                <span>Door parts <em>one for a single door, two for a double door</em></span>
+                                <div class="parts" id="fParts"></div>
+                                <button class="btn btn-cyan" id="btnPick">
+                                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle cx="12" cy="12" r="1.2"/></svg>
+                                    Select door in world
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="edit-col">
+                        <div class="card">
+                            <div class="card-title">Behaviour</div>
+                            <div class="row2">
+                                <label class="field">
+                                    <span>Max distance <em>metres</em></span>
+                                    <input id="fDist" type="number" min="1" max="15" step="0.5">
+                                </label>
+                                <label class="field">
+                                    <span>Auto relock <em>seconds, 0 = never</em></span>
+                                    <input id="fRelock" type="number" min="0" max="3600" step="1">
+                                </label>
+                            </div>
+                            <div class="toggles">
+                                <label class="toggle"><input type="checkbox" id="fSlides"><i></i><span>Sliding gate</span></label>
+                                <label class="toggle"><input type="checkbox" id="fGarage"><i></i><span>Garage door</span></label>
+                                <label class="toggle"><input type="checkbox" id="fDuty"><i></i><span>On duty only</span></label>
+                            </div>
+                            <div class="keypad-only">
+                                <label class="field">
+                                    <span>Alert job type <em>after 5 wrong codes, blank = none</em></span>
+                                    <input id="fAlert" type="text" list="dlJobTypes" maxlength="30" placeholder="e.g. leo" autocomplete="off" spellcheck="false">
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="edit-col">
+                        <div class="card card-grow">
+                            <div class="card-title">Access <em>anyone matching one entry may lock and unlock</em></div>
+
+                            <div class="acc" data-acc="jobs">
+                                <div class="acc-head"><span>Jobs</span><em>minimum grade</em><button class="btn btn-mini" data-add="jobs">+ Add job</button></div>
+                                <div class="acc-rows"></div>
+                            </div>
+                            <div class="acc" data-acc="jobTypes">
+                                <div class="acc-head"><span>Job types</span><em>e.g. leo, ems</em><button class="btn btn-mini" data-add="jobTypes">+ Add type</button></div>
+                                <div class="acc-rows"></div>
+                            </div>
+                            <div class="acc" data-acc="gangs">
+                                <div class="acc-head"><span>Gangs</span><em>minimum grade</em><button class="btn btn-mini" data-add="gangs">+ Add gang</button></div>
+                                <div class="acc-rows"></div>
+                            </div>
+                            <div class="acc" data-chips="citizenids">
+                                <div class="acc-head"><span>Citizen IDs</span><em>press Enter to add</em></div>
+                                <div class="chips"><input type="text" maxlength="20" placeholder="e.g. ABC12345" autocomplete="off" spellcheck="false"></div>
+                            </div>
+                            <div class="acc" data-chips="items">
+                                <div class="acc-head"><span>Items</span><em>holding any of these opens it</em></div>
+                                <div class="chips"><input type="text" maxlength="50" placeholder="e.g. keycard" autocomplete="off" spellcheck="false"></div>
+                            </div>
+                            <div class="keypad-only">
+                                <label class="toggle toggle-block"><input type="checkbox" id="fBypass"><i></i><span>People on this list skip the code <em>they open it with E like a normal door</em></span></label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="edit-foot">
+                    <div class="form-msg" id="formMsg"></div>
+                    <button class="btn btn-ghost" id="btnCancel">Cancel</button>
+                    <button class="btn btn-primary" id="btnSave">
+                        <svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+                        Save door
+                    </button>
+                </div>
+            </section>
+        </div>
+
+        <div class="confirm hidden" id="confirm">
+            <div class="confirm-card">
+                <div class="confirm-icon">
+                    <svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13"/></svg>
+                </div>
+                <div class="confirm-title" id="confirmTitle">Delete door?</div>
+                <div class="confirm-text" id="confirmText"></div>
+                <div class="confirm-actions">
+                    <button class="btn btn-ghost" id="confirmNo">Keep it</button>
+                    <button class="btn btn-danger" id="confirmYes">Delete</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="toast hidden" id="toast"></div>
+
+        <datalist id="dlJobs"></datalist>
+        <datalist id="dlGangs"></datalist>
+        <datalist id="dlJobTypes"></datalist>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

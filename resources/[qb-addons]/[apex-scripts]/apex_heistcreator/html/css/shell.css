@@ -1,0 +1,428 @@
+/* ============================================================
+   APEX HEIST CREATOR, shell.css
+   Apex Studio: the workstation chrome, layout frame, #topbar,
+   #rail, #status, the #drawer shell and the popovers (.pop).
+   Markup comes from shell.js; the drawer's contents belong to
+   library.js and panels.css, the right column's to panels.css.
+   Same metrics as apex_mapbuilder: topbar 52, rail 64, panel 404,
+   status 32, drawer 352 (tokens.css).
+   ============================================================ */
+
+/* ==========================================================
+   1. LAYOUT FRAME
+   ========================================================== */
+
+#topbar{
+    position:fixed;top:0;left:0;right:0;height:var(--topbar-h);
+    z-index:var(--z-chrome)
+}
+
+#rail{
+    position:fixed;top:var(--topbar-h);bottom:var(--status-h);left:0;
+    width:var(--rail-w);
+    z-index:var(--z-chrome)
+}
+
+#panel{
+    position:fixed;top:var(--topbar-h);bottom:var(--status-h);right:0;
+    width:var(--panel-w);
+    z-index:var(--z-chrome)
+}
+
+#status{
+    position:fixed;left:0;right:0;bottom:0;height:var(--status-h);
+    z-index:var(--z-chrome)
+}
+
+#drawer{
+    position:fixed;top:var(--topbar-h);bottom:var(--status-h);left:var(--rail-w);
+    width:var(--drawer-w);
+    z-index:var(--z-drawer)
+}
+
+/* ==========================================================
+   2. TOPBAR
+   ========================================================== */
+
+#topbar{
+    display:flex;align-items:center;gap:12px;
+    padding:0 10px 0 12px;
+    background:var(--panel-bg);
+    border-bottom:1px solid var(--line-1)
+}
+
+#tb-left{display:flex;align-items:center;gap:12px;min-width:0;flex:0 1 auto}
+#tb-center{display:flex;align-items:center;justify-content:center;flex:1 1 auto;min-width:0}
+#tb-right{display:flex;align-items:center;gap:4px;flex:0 0 auto}
+
+/* ── wordmark ── */
+.tb-brand{display:flex;align-items:center;gap:8px;flex:none}
+.tb-mark{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:26px;height:26px;align-self:center;flex:none;
+    background:var(--brand-500);color:var(--brand-ink);
+    border-radius:var(--r-3)
+}
+.tb-mark svg{stroke:var(--brand-ink)}
+.tb-name{font-family:var(--disp);font-weight:600;font-size:13.5px;letter-spacing:-.01em;color:var(--text-1);white-space:nowrap}
+.tb-ver{
+    font-size:10px;color:var(--text-4);align-self:center;
+    padding:1px 6px;border:1px solid var(--line-2);border-radius:999px;
+    background:var(--surface-2);letter-spacing:.04em
+}
+
+/* ── heist chip ── */
+.tb-map{
+    display:flex;align-items:center;gap:7px;
+    height:30px;min-width:0;max-width:240px;padding:0 11px;
+    background:var(--surface-2);
+    border:1px solid var(--line-1);
+    border-radius:var(--r-2);
+    color:var(--text-2);
+    transition:border-color var(--fast) var(--ease), color var(--fast) var(--ease),
+               background var(--fast) var(--ease)
+}
+.tb-map:hover{border-color:var(--line-2);background:var(--surface-3);color:var(--text-1)}
+.tb-map.open{border-color:var(--brand-a40);color:var(--text-1)}
+.tb-map-i{display:flex;flex:none;color:var(--text-4)}
+.tb-map:hover .tb-map-i, .tb-map.open .tb-map-i{color:var(--brand-400)}
+.tb-map-name{
+    font-size:12px;min-width:0;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap
+}
+.tb-map-dot{
+    flex:none;width:6px;height:6px;border-radius:999px;
+    background:var(--line-3);
+    transition:background var(--fast) var(--ease)
+}
+.tb-map.dirty{color:var(--text-1)}
+.tb-map.dirty .tb-map-dot{background:var(--yellow)}
+
+/* ── step strip ──────────────────────────────────────────
+   Five pills in a capsule. A completed part ticks and reads calm; the
+   part on screen is the filled blue pill, the same grammar as every
+   other segmented control in the family. */
+.tb-steps{
+    display:flex;align-items:stretch;gap:3px;
+    height:32px;padding:3px;
+    background:var(--surface-2);
+    border:1px solid var(--line-1);
+    border-radius:999px;
+    max-width:100%;min-width:0
+}
+.tb-step{
+    display:flex;align-items:center;gap:6px;
+    padding:0 11px 0 7px;
+    border:0;border-radius:999px;background:transparent;
+    color:var(--text-4);
+    transition:background var(--fast) var(--ease), color var(--fast) var(--ease)
+}
+.tb-step:hover{background:var(--surface-3);color:var(--text-1)}
+.tb-step-n{
+    display:flex;align-items:center;justify-content:center;
+    width:16px;height:16px;flex:none;
+    border:1px solid var(--line-3);border-radius:999px;
+    font-size:9.5px;color:var(--text-4);
+    transition:background var(--fast) var(--ease), border-color var(--fast) var(--ease), color var(--fast) var(--ease)
+}
+.tb-step-l{font-size:10.5px;letter-spacing:.08em;white-space:nowrap}
+.tb-step.ok .tb-step-n{background:var(--green-a);border-color:rgba(52,199,123,.5);color:var(--green)}
+.tb-step.ok{color:var(--text-2)}
+.tb-step.active{background:var(--brand-500);color:var(--brand-ink)}
+.tb-step.active .tb-step-n{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.4);color:var(--brand-ink)}
+.tb-step.active .tb-step-n svg{stroke:var(--brand-ink)}
+
+/* ── LIVE pill ── */
+.tb-live{
+    display:inline-flex;align-items:center;gap:7px;
+    height:28px;padding:0 11px 0 9px;
+    border:1px solid var(--line-2);border-radius:999px;
+    background:var(--surface-2);color:var(--text-3);
+    transition:border-color var(--fast) var(--ease), color var(--fast) var(--ease), background var(--fast) var(--ease)
+}
+.tb-live:hover{border-color:var(--line-3);color:var(--text-1)}
+.tb-live-dot{width:7px;height:7px;border-radius:999px;background:var(--line-4);flex:none;transition:background var(--fast) var(--ease)}
+.tb-live-l{font-size:10.5px;letter-spacing:.1em}
+.tb-live.on{border-color:rgba(52,199,123,.5);background:var(--green-a);color:var(--green)}
+.tb-live.on .tb-live-dot{background:var(--green);box-shadow:0 0 0 3px rgba(52,199,123,.18)}
+.tb-live.off{opacity:.55}
+.tb-live.off:hover{opacity:.9}
+
+/* ── action cluster ── */
+.tb-sep{flex:none;width:1px;height:18px;background:var(--line-2);margin:0 4px}
+
+.btn.tb-b{min-width:30px;padding:0 7px}
+.btn.tb-test{padding:0 11px 0 9px;letter-spacing:.06em}
+.btn.tb-save{padding:0 13px 0 11px}
+.tb-save-k{display:inline-flex;margin-left:3px}
+.btn.tb-b.active{background:var(--brand-a10);border-color:var(--brand-a40);color:var(--text-1)}
+.btn.tb-b.active .btn-i{color:var(--brand-400)}
+
+.btn.tb-exit:hover{background:var(--red);border-color:var(--red);color:#FFFFFF}
+.btn.tb-exit:hover svg{stroke:#FFFFFF}
+
+/* ==========================================================
+   3. RAIL
+   ========================================================== */
+
+#rail{
+    display:flex;flex-direction:column;justify-content:space-between;
+    background:var(--panel-bg);
+    border-right:1px solid var(--line-1)
+}
+
+#rail-tools, #rail-foot{background:transparent;border:0}
+
+#rail-tools{display:flex;flex-direction:column;gap:4px;padding:8px 7px;overflow:visible}
+#rail-foot{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 7px 10px}
+
+.rail-b{
+    position:relative;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    width:100%;height:46px;
+    background:transparent;border:0;
+    border-radius:var(--r-3);
+    color:var(--text-3);
+    transition:color var(--fast) var(--ease), background var(--fast) var(--ease)
+}
+.rail-b:hover{color:var(--text-1);background:var(--surface-3)}
+
+/* The active section: the flat blue tile, the one filled thing on the left edge. */
+.rail-b.active{color:var(--brand-ink);background:var(--brand-500);box-shadow:none}
+
+.rail-i{display:flex}
+.rail-x{font-size:7.5px;color:var(--text-5);letter-spacing:.08em;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rail-b:hover .rail-x{color:var(--text-4)}
+.rail-b.active .rail-x{color:rgba(255,255,255,.72)}
+
+/* tooltips: visibility, not only opacity, so the CEF compositor cannot paint them */
+.rail-t{
+    position:absolute;left:calc(100% + 10px);top:50%;
+    display:flex;align-items:center;gap:7px;
+    height:28px;padding:0 10px;
+    background:var(--surface-3);
+    border:1px solid var(--line-2);
+    border-radius:var(--r-3);
+    box-shadow:var(--shadow-md);
+    white-space:nowrap;
+    visibility:hidden;
+    opacity:0;pointer-events:none;
+    transform:translate(-4px, -50%);
+    transition:opacity var(--fast) var(--ease), transform var(--fast) var(--ease),
+               visibility 0s linear var(--fast);
+    z-index:5
+}
+.rail-b:hover .rail-t{visibility:visible;opacity:1;transform:translate(0, -50%);transition-delay:0s}
+.rail-t-l{font-size:11.5px;color:var(--text-1)}
+
+.rail-sep{width:26px;height:1px;background:var(--line-1);margin:5px auto}
+
+.rail-o{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+    width:50px;height:38px;
+    background:transparent;
+    border:1px solid transparent;
+    border-radius:var(--r-3);
+    color:var(--text-3);
+    transition:color var(--fast) var(--ease), background var(--fast) var(--ease),
+               border-color var(--fast) var(--ease)
+}
+.rail-o:hover{color:var(--text-1);background:var(--surface-3)}
+.rail-o.on{color:var(--brand-400);background:var(--brand-a10);border-color:var(--brand-a25)}
+.rail-o.open{color:var(--text-1);background:var(--surface-3);border-color:var(--line-2)}
+.rail-o-i{display:flex}
+.rail-o-v{font-size:7.5px;color:var(--text-5);letter-spacing:.06em}
+.rail-o.on .rail-o-v{color:var(--brand-400)}
+.rail-o:hover .rail-o-v{color:var(--text-4)}
+
+/* ==========================================================
+   4. STATUS BAR
+   ========================================================== */
+
+#status{
+    display:flex;align-items:center;gap:12px;
+    padding:0 12px;
+    background:var(--panel-bg);
+    border-top:1px solid var(--line-1)
+}
+
+#st-left{display:flex;align-items:center;flex:0 1 auto;min-width:0;overflow:hidden}
+#st-center{display:flex;align-items:center;justify-content:center;flex:1 1 auto;min-width:0;overflow:hidden}
+#st-right{display:flex;align-items:center;flex:0 0 auto}
+
+#st-left > * + *, #st-right > * + *{
+    margin-left:12px;padding-left:12px;
+    border-left:1px solid var(--line-1)
+}
+
+.st-coords{display:flex;align-items:center;gap:10px;flex:none}
+.st-axis{display:flex;align-items:baseline;gap:4px}
+.st-axis-x .st-k{color:var(--ax-x)}
+.st-axis-y .st-k{color:var(--ax-y)}
+.st-axis-z .st-k{color:var(--ax-z)}
+
+.st-item{display:flex;align-items:center;gap:5px;min-width:0;white-space:nowrap;flex:none}
+.st-i{display:flex;flex:none;color:var(--text-5)}
+.st-k{font-size:10px;color:var(--text-5);white-space:nowrap}
+.st-v{font-size:12px;color:var(--text-2);white-space:nowrap}
+.st-model .st-v{max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.st-item.off .st-v, #st-left.off .st-v{color:var(--text-5)}
+.st-item.warn .st-v{color:var(--yellow)}
+.st-pay:not(.off) .st-v{color:var(--text-1)}
+.st-diff .dots{margin-left:2px}
+.st-cam{margin-left:12px}
+.st-cam.u-hidden{display:none}
+
+/* The teaching line: the loudest thing on the bar, a blue seam on its left. */
+.st-hint{
+    display:flex;align-items:center;gap:9px;min-width:0;
+    padding:2px 10px;max-width:100%;
+    background:var(--surface-2);border-radius:var(--r-1);
+    box-shadow:inset 2px 0 0 var(--brand)
+}
+.st-tool{
+    flex:none;font-size:10.5px;color:var(--brand-400);
+    padding-right:9px;border-right:1px solid var(--line-2)
+}
+.st-tool.placing{color:var(--brand-300)}
+
+/* Turning the placement ghost, for whoever would rather click than reach
+   for the arrow keys. Only on screen while a point is being placed. */
+.st-turn{flex:none;display:flex;align-items:center;gap:4px;padding-left:9px;border-left:1px solid var(--line-2)}
+.st-turn-b{
+    flex:none;width:22px;height:20px;padding:0;
+    display:flex;align-items:center;justify-content:center;
+    font-family:var(--mono);font-size:12px;line-height:1;
+    color:var(--text-2);background:var(--surface-3);
+    border:1px solid var(--line-2);border-radius:var(--r-0);cursor:pointer
+}
+.st-turn-b.wide{width:auto;padding:0 6px;font-size:9.5px;letter-spacing:.06em}
+.st-turn-b:hover{color:var(--text-1);border-color:var(--brand-400);background:var(--brand-a10)}
+.st-turn-v{
+    flex:none;min-width:34px;text-align:center;
+    font-size:10px;color:var(--brand-300);letter-spacing:.04em
+}
+body.placing .st-hint{box-shadow:inset 2px 0 0 var(--brand-400);background:var(--brand-a10)}
+.st-hint-t{
+    font-family:var(--font);font-size:12px;font-weight:500;line-height:1.35;
+    color:var(--text-1);letter-spacing:0;text-transform:none;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap
+}
+
+/* ==========================================================
+   5. DRAWER SHELL  (contents belong to library.js / panels.css)
+   ========================================================== */
+
+#drawer{
+    display:flex;flex-direction:column;
+    background:var(--panel-bg);
+    border-right:1px solid var(--line-1);
+    box-shadow:var(--shadow-lg);
+    transform:translateX(calc(-100% - var(--rail-w)));
+    opacity:0;pointer-events:none;
+    transition:transform var(--med) var(--ease), opacity var(--fast) var(--ease)
+}
+#drawer.open{transform:translateX(0);opacity:1;pointer-events:auto}
+
+#drawer-head{flex:none;border-bottom:1px solid var(--line-1)}
+#drawer-body{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-gutter:stable}
+
+/* ==========================================================
+   6. POPOVERS
+   ========================================================== */
+
+.pop{
+    display:flex;flex-direction:column;
+    min-width:216px;max-width:308px;max-height:72vh;
+    background:var(--surface-2);
+    border:1px solid var(--line-2);
+    border-radius:var(--r-4);
+    box-shadow:var(--shadow-lg);
+    overflow:hidden;
+    z-index:var(--z-overlay);
+    animation:rise-in var(--fast) var(--ease)
+}
+.pop-head{
+    flex:none;display:flex;align-items:center;
+    height:30px;padding:0 12px;
+    font-family:var(--mono);
+    font-size:var(--fs-xs);letter-spacing:var(--track-label);text-transform:uppercase;
+    color:var(--text-4);
+    background:var(--surface-1);
+    border-bottom:1px solid var(--line-1);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+}
+.pop-body{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;padding:6px}
+.pop-item{
+    display:flex;align-items:center;gap:9px;
+    width:100%;height:30px;padding:0 8px;
+    background:transparent;border:0;
+    border-radius:var(--r-2);
+    color:var(--text-2);
+    transition:background var(--fast) var(--ease), color var(--fast) var(--ease)
+}
+.pop-item:hover{background:var(--surface-3);color:var(--text-1)}
+.pop-item.active{color:var(--text-1);background:var(--brand-a10);box-shadow:inset 2px 0 0 var(--brand-500)}
+.pop-item.danger{color:var(--red)}
+.pop-item.danger:hover{background:var(--red-a)}
+.pop-item.disabled{opacity:.34;pointer-events:none}
+.pop-i{display:flex;flex:none;color:var(--text-4)}
+.pop-item:hover .pop-i{color:var(--text-2)}
+.pop-item.active .pop-i, .pop-item.danger .pop-i{color:inherit}
+.pop-l{flex:1 1 auto;min-width:0;font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pop-v{flex:none;font-size:var(--fs-xs);color:var(--text-4)}
+.pop-sep{height:1px;background:var(--line-1);margin:5px 4px}
+.pop-empty{padding:18px 10px;text-align:center;font-size:var(--fs-xs);color:var(--text-5)}
+
+/* the throwaway textarea used to copy text out of CEF */
+.u-copybuf{position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0;pointer-events:none}
+
+/* ==========================================================
+   7. BODY STATES
+   ========================================================== */
+
+/* dev harness only (?still=1): no motion, so headless captures are deterministic */
+body.still *, body.still *::before, body.still *::after{transition:none!important;animation:none!important}
+
+body.placing #capture{cursor:crosshair}
+body.freecam #capture{cursor:default}
+body.placing .rail-b.active{box-shadow:0 0 0 2px var(--brand-a25)}
+
+/* ==========================================================
+   8. SMALL SCREENS
+   ========================================================== */
+
+@media (max-width:1500px){
+    :root{--panel-w:364px;--drawer-w:320px}
+    .tb-map{max-width:170px}
+    .tb-step{padding:0 8px 0 6px}
+    .tb-step-l{letter-spacing:.05em}
+    .st-model{display:none}
+}
+
+@media (max-width:1280px){
+    .tb-name{display:none}
+    .tb-step-l{display:none}
+    .tb-step{padding:0 6px}
+    .st-pay{display:none}
+}
+
+@media (max-height:760px){
+    :root{--topbar-h:46px;--status-h:28px}
+    .rail-b{height:40px}
+    .rail-x{display:none}
+    .rail-o{height:32px}
+    .rail-o-v{display:none}
+    #rail-tools{gap:2px;padding:6px 7px}
+}
+
+/* The two library drawers in the rail. Same shape as a section button, but
+   they open a drawer rather than switching the page, so the active state is
+   an outline instead of the filled blue tile the sections use. */
+.rail-b.rail-d .rail-x{font-size:7px;letter-spacing:.05em;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rail-b.rail-d.active{
+    color:var(--brand-300);
+    background:var(--brand-a10);
+    box-shadow:inset 0 0 0 1px var(--brand-a40)
+}
+.rail-b.rail-d.active .rail-x{color:var(--brand-300)}

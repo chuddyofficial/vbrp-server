@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<!-- VBRP intrusion terminal. Same NUI messages and callback as the original mhacking: start / displayMsg / fail / show in, POST https://mhacking/callback out. No CDN, no jQuery, no backdrop-filter. -->
+<style>
+:root {
+    --pink: #ff4f9e;
+    --pink-2: #ff7ab8;
+    --cyan: #2fd8ee;
+    --green: #6dffb0;
+    --red: #ff5a6a;
+    --text: #f4f6fb;
+    --mono: Consolas, "Lucida Console", "Courier New", monospace;
+}
+html { font-size: calc(100vh / 67.5); overflow: hidden; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: transparent; width: 100%; height: 100%; overflow: hidden; font-family: "Segoe UI", Arial, sans-serif; color: var(--text); user-select: none; }
+audio { display: none; }
+
+#root { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; }
+#root.on { display: flex; }
+
+.panel {
+    position: relative;
+    width: 51rem;
+    padding: 1.1rem 1.3rem 1rem;
+    border-radius: 1rem;
+    background: linear-gradient(180deg, rgba(14, 17, 27, .86), rgba(9, 11, 18, .9));
+    border: 1px solid rgba(255, 79, 158, .45);
+    box-shadow: 0 1.4rem 3.5rem rgba(0, 0, 0, .55), 0 0 2.2rem rgba(255, 79, 158, .12);
+    overflow: hidden;
+}
+.panel::before { /* accent line */
+    content: ""; position: absolute; left: 0; right: 0; top: 0; height: .22rem;
+    background: linear-gradient(90deg, var(--pink), var(--cyan));
+}
+.panel::after { /* badge watermark */
+    content: ""; position: absolute; right: -4rem; bottom: -4rem; width: 20rem; height: 20rem;
+    background: url(badge.png) center / contain no-repeat; opacity: .04; pointer-events: none;
+}
+
+.head { display: flex; align-items: center; gap: .8rem; margin-bottom: .8rem; position: relative; z-index: 1; }
+.head img { width: 2.6rem; height: 2.6rem; border-radius: .5rem; }
+.head .t1 { font-size: 1.15rem; font-weight: 700; letter-spacing: .12em; }
+.head .t2 { font-size: .8rem; letter-spacing: .1em; color: rgba(255, 255, 255, .5); margin-top: .1rem; }
+.head .sp { flex: 1; }
+.timer {
+    font-family: var(--mono); font-size: 1.7rem; font-weight: 700; min-width: 7.6rem; text-align: center;
+    padding: .2rem .8rem; border-radius: .6rem; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .12);
+}
+.timer.low { color: var(--red); border-color: rgba(255, 90, 106, .6); }
+.timer.hit { animation: hit .35s; }
+@keyframes hit { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-.4rem); } 75% { transform: translateX(.4rem); } }
+
+.bar { height: .28rem; border-radius: 9px; background: rgba(255, 255, 255, .1); margin-bottom: .9rem; overflow: hidden; position: relative; z-index: 1; }
+.bar i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, var(--pink), var(--pink-2)); }
+
+.legend { display: flex; gap: .8rem; margin-bottom: .8rem; position: relative; z-index: 1; }
+.key {
+    flex: 1; display: flex; align-items: center; gap: .6rem; padding: .45rem .7rem; border-radius: .6rem;
+    background: rgba(255, 255, 255, .04); border: 1px solid rgba(255, 255, 255, .1); font-size: .85rem;
+}
+.key b { font-family: var(--mono); letter-spacing: .08em; }
+.key .dot { width: .8rem; height: .8rem; border-radius: 3px; flex: none; }
+.key.l .dot { background: var(--cyan); box-shadow: 0 0 .6rem rgba(47, 216, 238, .6); }
+.key.r .dot { background: var(--pink); box-shadow: 0 0 .6rem rgba(255, 79, 158, .6); }
+.key .st { margin-left: auto; font-size: .72rem; letter-spacing: .1em; color: rgba(255, 255, 255, .45); }
+.key.ok { border-color: rgba(109, 255, 176, .5); }
+.key.ok .st { color: var(--green); }
+
+#game { position: relative; z-index: 1; }
+table { border-collapse: separate; border-spacing: 2px; width: 100%; table-layout: fixed; }
+td, th {
+    height: 2.15rem; text-align: center; font-family: var(--mono); font-size: 1.15rem; font-weight: 700; padding: 0;
+    color: rgba(255, 255, 255, .5); background: rgba(255, 255, 255, .035); border-radius: .3rem;
+}
+th { background: rgba(255, 255, 255, .06); border: 1px dashed rgba(255, 255, 255, .12); }
+td.bl, th.bl { color: #04202a; background: var(--cyan); box-shadow: 0 0 .7rem rgba(47, 216, 238, .55); }
+td.br, th.br { color: #2a0614; background: var(--pink); box-shadow: 0 0 .7rem rgba(255, 79, 158, .55); }
+td.done, th.done { color: #05230f; background: var(--green); box-shadow: 0 0 .7rem rgba(109, 255, 176, .5); }
+
+.foot { margin-top: .7rem; text-align: center; font-size: .8rem; letter-spacing: .08em; color: rgba(255, 255, 255, .45); position: relative; z-index: 1; }
+
+#screen {
+    position: absolute; inset: 0; z-index: 20; display: none; align-items: center; justify-content: center; text-align: center;
+    background: rgba(8, 10, 16, .93); border-radius: 1rem;
+}
+#screen.on { display: flex; }
+#screentext { font-size: 2.2rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; }
+#screentext .small { display: block; margin-top: .8rem; font-size: 1rem; letter-spacing: .1em; font-weight: 400; color: rgba(255, 255, 255, .6); text-transform: none; }
+#screentext.good { color: var(--green); }
+#screentext.bad { color: var(--red); }
+#screentext .flash { animation: flash .6s steps(2) infinite; }
+@keyframes flash { 50% { opacity: .25; } }
+</style>
+</head>
+<body>
+<audio id="audiocorrect" src="snd/correct.ogg"></audio>
+<audio id="audiowrong" src="snd/wrong.ogg"></audio>
+<audio id="audiobeep" src="snd/beep.ogg"></audio>
+<audio id="audiostart" src="snd/start.ogg"></audio>
+<audio id="audiofail" src="snd/fail.ogg"></audio>
+<audio id="audiofinish" src="snd/finish.ogg"></audio>
+
+<div id="root">
+    <div class="panel">
+        <div class="head">
+            <img src="badge.png" alt="">
+            <div>
+                <div class="t1">INTRUSION TERMINAL</div>
+                <div class="t2">VICE BEACH ROLEPLAY</div>
+            </div>
+            <div class="sp"></div>
+            <div class="timer" id="timer">--.--s</div>
+        </div>
+        <div class="bar"><i id="bar"></i></div>
+        <div class="legend">
+            <div class="key l" id="keyL"><span class="dot"></span><span><b>W A S D</b> + <b>SPACE</b></span><span class="st" id="stL">SEARCHING</span></div>
+            <div class="key r" id="keyR"><span class="dot"></span><span><b>ARROWS</b> + <b>ENTER</b></span><span class="st" id="stR">SEARCHING</span></div>
+        </div>
+        <div id="game"></div>
+        <div class="foot">Slide each block onto the hex string that never changes, then confirm. A wrong confirm costs time.</div>
+        <div id="screen"><div id="screentext"></div></div>
+    </div>
+</div>
+
+<script>
+(function () {
+    var HEX = '0123456789ABCDEF';
+    var ROWS = 9, COLS = 18;
+    var PENALTY = 5000;
+
+    var root = document.getElementById('root');
+    var screenEl = document.getElementById('screen');
+    var screenText = document.getElementById('screentext');
+    var timerEl = document.getElementById('timer');
+    var barEl = document.getElementById('bar');
+    var keyEl = [document.getElementById('keyL'), document.getElementById('keyR')];
+    var stEl = [document.getElementById('stL'), document.getElementById('stR')];
+
+    // cells[r][c], r 0 = lane row above the grid, c 1..COLS (index 0 unused)
+    var cells = [];
+    var game = document.getElementById('game');
+    var table = document.createElement('table');
+    for (var r = 0; r <= ROWS; r++) {
+        var tr = document.createElement('tr');
+        cells[r] = [null];
+        for (var c = 1; c <= COLS; c++) {
+            var td = document.createElement(r === 0 ? 'th' : 'td');
+            td.innerHTML = '&nbsp;';
+            tr.appendChild(td);
+            cells[r][c] = td;
+        }
+        table.appendChild(tr);
+    }
+    game.appendChild(table);
+
+    var gameTable = [], lastReseed = [], shown = [], cls = [];
+    for (r = 0; r <= ROWS; r++) { gameTable[r] = []; lastReseed[r] = []; shown[r] = []; cls[r] = []; }
+
+    var solutions = ['', ''];
+    var solutionPos = [[0, 0], [0, 0]];
+    var userPos = [[0, 1], [0, 15]];
+    var solved = [false, false];
+    var gameStarted = false;
+    var mistakes = 0;
+    var endTime = 0, startTime = 0, now = 0;
+    var thread = null, lastBeep = 0;
+    var timers = [];
+
+    function later(fn, ms) { var id = setTimeout(fn, ms); timers.push(id); return id; }
+    function clearLater() { timers.forEach(clearTimeout); timers = []; }
+
+    function rnd(a, b) { return Math.floor(Math.random() * (b - a + 1)) + a; }
+    function post(data) {
+        try {
+            fetch('https://mhacking/callback', { method: 'POST', headers: { 'Content-Type': 'application/json; charset=UTF-8' }, body: JSON.stringify(data) }).catch(function () {});
+        } catch (e) {}
+    }
+    function sound(id, vol) {
+        try {
+            var a = document.getElementById(id);
+            a.load(); a.volume = vol;
+            var p = a.play(); if (p && p.catch) p.catch(function () {});
+        } catch (e) {}
+    }
+    function bigMsg(html, kind) {
+        screenText.className = kind || '';
+        screenText.innerHTML = html;
+    }
+    function bigShow(on) { screenEl.className = on ? 'on' : ''; }
+
+    function setStatus(i, text, ok) {
+        stEl[i].textContent = text;
+        keyEl[i].className = 'key ' + (i ? 'r' : 'l') + (ok ? ' ok' : '');
+    }
+
+    function genSolutions(s) {
+        solutions = ['', ''];
+        solutionPos[0] = [rnd(1, ROWS), rnd(1, COLS - s)];
+        for (;;) {
+            solutionPos[1] = [rnd(1, ROWS), rnd(1, COLS - s)];
+            if (solutionPos[0][0] !== solutionPos[1][0]) break;
+            if (solutionPos[0][1] + s < solutionPos[1][1]) break;
+            if (solutionPos[0][1] > solutionPos[1][1] + s) break;
+        }
+        for (var i = 0; i < s; i++) {
+            solutions[0] += HEX.charAt(rnd(0, 15));
+            solutions[1] += HEX.charAt(rnd(0, 15));
+        }
+        userPos = [[0, 1], [0, COLS + 1 - s]];
+    }
+
+    function inBlock(pos, len, r, c) { return r === pos[0] && c >= pos[1] && c < pos[1] + len; }
+
+    function render() {
+        var len = solutions[0].length;
+        for (var r = 0; r <= ROWS; r++) {
+            for (var c = 1; c <= COLS; c++) {
+                if (r > 0 && lastReseed[r][c] < now - 200) {
+                    gameTable[r][c] = HEX.charAt(rnd(0, 15));
+                    lastReseed[r][c] = now;
+                }
+                var txt = r === 0 ? ' ' : gameTable[r][c];
+                var k = '';
+                for (var i = 0; i < 2; i++) {
+                    if (r > 0 && inBlock(solutionPos[i], len, r, c)) txt = solutions[i].charAt(c - solutionPos[i][1]);
+                }
+                for (i = 0; i < 2; i++) {
+                    if (inBlock(userPos[i], len, r, c)) {
+                        txt = solutions[i].charAt(c - userPos[i][1]);
+                        k = solved[i] ? 'done' : (i ? 'br' : 'bl');
+                    }
+                }
+                if (shown[r][c] !== txt) { cells[r][c].textContent = txt; shown[r][c] = txt; }
+                if (cls[r][c] !== k) { cells[r][c].className = k; cls[r][c] = k; }
+            }
+        }
+    }
+
+    function stop() { if (thread) { clearInterval(thread); thread = null; } gameStarted = false; }
+
+    function tick() {
+        now = Date.now();
+        if (now >= endTime) {
+            stop();
+            timerEl.textContent = '0.00s';
+            bigMsg('Hack failed', 'bad'); bigShow(true);
+            later(function () { sound('audiofail', 1); post({ success: false, remainingtime: 0 }); }, 1200);
+            return;
+        }
+        var left = (endTime - now) / 1000;
+        timerEl.textContent = left.toFixed(2) + 's';
+        timerEl.className = 'timer' + (left < 5 ? ' low' : '');
+        barEl.style.width = Math.max(0, Math.min(100, (endTime - now) / (endTime - startTime) * 100)) + '%';
+        if (lastBeep < now - 600) { sound('audiobeep', 0.08); lastBeep = now; }
+        render();
+    }
+
+    function startGame(size, seconds) {
+        for (var r = 0; r <= ROWS; r++) for (var c = 1; c <= COLS; c++) { lastReseed[r][c] = 0; shown[r][c] = null; cls[r][c] = null; }
+        solved = [false, false];
+        mistakes = 0;
+        genSolutions(size);
+        setStatus(0, 'SEARCHING', false); setStatus(1, 'SEARCHING', false);
+        timerEl.className = 'timer';
+        startTime = Date.now();
+        endTime = startTime + seconds * 1000;
+        gameStarted = true;
+        if (thread) clearInterval(thread);
+        thread = setInterval(tick, 30);
+    }
+
+    function wrong() {
+        sound('audiowrong', 1);
+        mistakes++;
+        endTime -= mistakes * PENALTY;
+        timerEl.className = 'timer hit';
+        void timerEl.offsetWidth;
+        timerEl.className = 'timer hit';
+    }
+
+    function confirm(i) {
+        if (solved[i]) return;
+        if (userPos[i][0] === solutionPos[i][0] && userPos[i][1] === solutionPos[i][1]) {
+            solved[i] = true;
+            setStatus(i, 'LOCKED', true);
+            sound('audiocorrect', 1);
+            render();
+            if (solved[0] && solved[1]) {
+                var remaining = endTime - Date.now();
+                stop();
+                timerEl.textContent = Math.max(0, remaining / 1000).toFixed(2) + 's';
+                bigMsg('Access granted', 'good');
+                later(function () {
+                    bigShow(true);
+                    sound('audiofinish', 1);
+                    later(function () { post({ success: true, remainingtime: remaining }); }, 2000);
+                }, 1500);
+            }
+        } else {
+            wrong();
+        }
+    }
+
+    document.onkeydown = function (e) {
+        if (!gameStarted) return;
+        var k = e.keyCode || e.which;
+        var len = solutions[0].length;
+        var a = userPos[0], b = userPos[1];
+        if (!solved[0]) {
+            if (k === 87 && a[0] > 0) a[0]--;
+            else if (k === 65 && a[1] > 1) a[1]--;
+            else if (k === 83 && a[0] < ROWS) a[0]++;
+            else if (k === 68 && a[1] < COLS + 1 - len) a[1]++;
+            else if (k === 32) confirm(0);
+        }
+        if (!solved[1]) {
+            if (k === 38 && b[0] > 0) b[0]--;
+            else if (k === 37 && b[1] > 1) b[1]--;
+            else if (k === 40 && b[0] < ROWS) b[0]++;
+            else if (k === 39 && b[1] < COLS + 1 - len) b[1]++;
+            else if (k === 13) confirm(1);
+        }
+        if (gameStarted) { now = Date.now(); render(); }
+    };
+
+    window.addEventListener('message', function (event) {
+        var item = event.data || {};
+
+        if ('start' in item && 's' in item && 'd' in item) {
+            clearLater(); stop();
+            bigMsg('<span class="flash">Starting hack</span><span class="small">Find the constant code blocks</span>');
+            bigShow(true);
+            timerEl.textContent = '--.--s'; timerEl.className = 'timer'; barEl.style.width = '100%';
+            sound('audiostart', 1);
+            later(function () { bigShow(false); startGame(item.s, item.d); }, 3000);
+        }
+
+        if ('displayMsg' in item) {
+            bigMsg('<span class="flash">' + String(item.displayMsg).replace(/</g, '&lt;') + '</span>');
+        }
+
+        if (item.fail) endTime = Date.now();
+
+        if ('show' in item) {
+            if (item.show) {
+                root.className = 'on';
+            } else {
+                clearLater(); stop();
+                root.className = '';
+                bigShow(false);
+            }
+        }
+    });
+})();
+</script>
+</body>
+</html>

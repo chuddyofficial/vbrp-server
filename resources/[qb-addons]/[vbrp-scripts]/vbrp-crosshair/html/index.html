@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Crosshair</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<canvas id="live" width="256" height="256"></canvas>
+
+<div id="editor" class="hidden">
+  <div class="card">
+    <div class="top"><img src="badge.png" alt=""><div><b>CROSSHAIR</b><span>Make it yours. Changes show instantly.</span></div><button id="x" class="close" title="Close">×</button></div>
+
+    <div class="preview"><canvas id="prev" width="220" height="220"></canvas></div>
+
+    <div class="grid">
+      <label>Style
+        <select id="style">
+          <option value="cross">Cross</option><option value="tee">T-shape</option><option value="dot">Dot</option>
+          <option value="circle">Circle</option><option value="circledot">Circle + dot</option><option value="chevron">Chevron</option><option value="x">X</option>
+        </select>
+      </label>
+      <label>Show
+        <select id="show"><option value="aim">While aiming</option><option value="armed">With a gun out</option><option value="always">Always</option></select>
+      </label>
+      <label class="rng">Size <output id="o_size"></output><input id="size" type="range" min="2" max="60"></label>
+      <label class="rng">Thickness <output id="o_thickness"></output><input id="thickness" type="range" min="1" max="10"></label>
+      <label class="rng">Centre gap <output id="o_gap"></output><input id="gap" type="range" min="0" max="40"></label>
+      <label class="rng">Opacity <output id="o_opacity"></output><input id="opacity" type="range" min="10" max="100"></label>
+      <label class="rng">Outline <output id="o_outlineThickness"></output><input id="outlineThickness" type="range" min="0" max="4"></label>
+      <label>Colour <input id="color" type="color"></label>
+    </div>
+
+    <div class="swatches" id="sw"></div>
+    <div class="checks">
+      <label><input id="dot" type="checkbox"> Centre dot</label>
+      <label><input id="outline" type="checkbox"> Outline</label>
+      <label><input id="enabled" type="checkbox"> Crosshair on</label>
+    </div>
+
+    <div class="presets" id="presets"></div>
+
+    <div class="foot"><button id="reset">Reset</button><button id="save" class="ok">Save and close</button></div>
+  </div>
+</div>
+<script src="app.js"></script>
+</body></html>

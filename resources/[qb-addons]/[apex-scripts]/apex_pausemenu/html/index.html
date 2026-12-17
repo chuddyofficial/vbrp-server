@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Pause Menu</title>
+
+    <!-- ─── Fonts + icons (CDN, same set as apex_banking) ───
+         Inter + JetBrains Mono via Google Fonts, Font Awesome 6.5.1.
+         No local font/image files — the wordmark is plain text. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous">
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════
+     NOTIFICATION FALLBACK
+     A toast host the NUI prints into when Lua sends `notify`.
+     Position is re-classed at runtime from Config.notify.position.
+     ═══════════════════════════════════════════════════════ -->
+<div id="notify-container" class="notify-container pos-top-right" aria-live="polite"></div>
+
+<!-- ═══════════════════════════════════════════════════════
+     ESC — ADVANCED PAUSE MENU  ·  AAA full-bleed redesign
+     ─────────────────────────────────────────────────────
+     The menu is NO LONGER a centered boxed window. #esc-overlay
+     spans the whole screen; the (Lua-blurred) game world stays
+     visible THROUGH the open areas — negative space reads as the
+     cinematic world, never "empty". Readability comes from layered
+     CSS gradient SCRIMS (no backdrop-filter — CEF bug), not an
+     opaque fill: a left-weighted darkening + top/bottom vignette +
+     a subtle brand glow.
+
+     .esc-shell is now the FULL-BLEED stage (3-row grid: header /
+     stage / footer). It keeps the .esc-shell class + data-theme so
+     every app.js hook (theme apply, admin-on toggle, open/close)
+     resolves UNCHANGED. Chrome is now hairlines + translucent
+     surfaces over the world — no bordered card windows.
+     Hidden until Lua sends `open`.
+     ═══════════════════════════════════════════════════════ -->
+<div id="esc-overlay" hidden>
+
+    <!-- Cinematic scrim layers (pure CSS gradients, decorative). -->
+    <div class="esc-scrim" aria-hidden="true"></div>
+    <!-- Ambient brand AURORA — slow-drifting brand-tinted radial blobs behind
+         the panel (CSS keyframes, low-opacity, NO backdrop-filter). The whole
+         layer also shifts a few px with the cursor (mouse parallax) via the
+         --par-x / --par-y vars set in app.js. Disabled under reduced-motion. -->
+    <div class="esc-aurora" aria-hidden="true">
+        <span class="esc-aurora-blob b1"></span>
+        <span class="esc-aurora-blob b2"></span>
+        <span class="esc-aurora-blob b3"></span>
+    </div>
+    <div class="esc-glow"  aria-hidden="true"></div>
+    <!-- Ambient premium motes — tiny brand particles drifting up behind the
+         panel. Filled once by app.js buildParticles(); reduced-motion safe. -->
+    <div class="esc-particles" id="esc-particles" aria-hidden="true"></div>
+
+    <div class="esc-shell" data-theme="dark">
+
+        <!-- ─── HEADER BAND — sits ON the world, no box ────
+             Left  = brand wordmark (last word accented) — CLICK → HOME
+             Center= nav (HOME/MAP/RULES/PAGES/KEYBINDS/SETTINGS/UI + extras)
+             Right = ADMIN MODE (admins only) + theme toggle + QUIT GAME
+             A hairline divider sits under the whole band. -->
+        <header class="esc-topbar">
+            <!-- Brand area is clickable → showView('home') (bound once in app.js). -->
+            <button class="esc-topbar-left" id="esc-brand-home" type="button" title="Home">
+                <div class="esc-brand-mark"><i class="fa-solid fa-pause"></i></div>
+                <div class="esc-wordmark" id="esc-wordmark">
+                    <span id="wm-first">XYZ</span> <span class="wm-accent" id="wm-second">RP</span>
+                </div>
+            </button>
+
+            <nav class="esc-nav" id="esc-nav">
+                <!-- Built dynamically in app.js so Config.features /
+                     Config.navExtra can add/remove items. -->
+            </nav>
+
+            <div class="esc-topbar-right">
+                <!-- Live in-game clock + location (filled by the `env` message). -->
+                <div class="esc-env" id="esc-env" hidden>
+                    <span class="esc-env-item"><i class="fa-regular fa-clock"></i><span class="mono" id="esc-env-time">--:--</span></span>
+                    <span class="esc-env-item esc-env-loc" id="esc-env-loc-item"><i class="fa-solid fa-location-dot"></i><span id="esc-env-loc">—</span></span>
+                </div>
+                <button class="icon-btn esc-theme-toggle" id="esc-theme-toggle" title="Theme">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+                <button class="btn btn-danger esc-quit" id="esc-quit">
+                    <i class="fa-solid fa-power-off"></i> <span data-i18n="btn_quit">QUIT GAME</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- ─── STAGE: identity rail + main area ──────────── -->
+        <div class="esc-body">
+
+            <!-- ─── LEFT IDENTITY RAIL — floats over the dark-left
+                 scrim. Avatar + big name, subtle mono ID/CID, player
+                 info as key→value LINES split by hairlines (no boxed
+                 rows), socials pinned at the bottom. ────────────── -->
+            <aside class="esc-sidebar" id="esc-sidebar">
+
+                <!-- Identity header — avatar + name + premium ID/CID chips + tagline.
+                     ID is a brand-tinted chip; CID is a neutral mono chip that
+                     truncates (ellipsis) with a title set in app.js renderSidebar. -->
+                <div class="esc-profile">
+                    <div class="esc-avatar"><i class="fa-solid fa-user"></i></div>
+                    <div class="esc-profile-meta">
+                        <span class="esc-pname" id="esc-pname">—</span>
+                        <div class="esc-pids">
+                            <code class="esc-chip esc-chip-id mono" id="esc-pid">ID #0</code>
+                            <!-- CID chip: truncated value + a copy button INSIDE it, on
+                                 the right of the ellipsis. Copies the FULL cid. Hidden
+                                 with the chips under the charId feature gate. -->
+                            <code class="esc-chip esc-chip-cid mono" id="esc-pcid">
+                                <span class="esc-cid-text" id="esc-pcid-text">CID —</span>
+                                <button class="esc-cid-copy" id="esc-cid-copy" type="button" data-i18n-title="notify_copied" title="Copy">
+                                    <i class="fa-regular fa-copy"></i>
+                                </button>
+                            </code>
+                        </div>
+                        <span class="esc-ptag" id="esc-ptag">Your story starts here.</span>
+                    </div>
+                </div>
+
+                <!-- Info lines — each toggled by Config.features.
+                     Rendered as hairline-separated key→value lines. -->
+                <div class="esc-info-rows" id="esc-info-rows">
+                    <div class="esc-info-row" data-feat="job">
+                        <span class="esc-ir-left"><i class="fa-solid fa-briefcase"></i><span data-i18n="info_job">JOB</span></span>
+                        <span class="esc-ir-val" id="esc-val-job">—</span>
+                    </div>
+                    <div class="esc-info-row" data-feat="gang">
+                        <span class="esc-ir-left"><i class="fa-solid fa-users-rectangle"></i><span data-i18n="info_gang">GANG</span></span>
+                        <span class="esc-ir-val" id="esc-val-gang">NONE</span>
+                    </div>
+                    <div class="esc-info-row" data-feat="cash">
+                        <span class="esc-ir-left"><i class="fa-solid fa-wallet"></i><span data-i18n="info_cash">CASH</span></span>
+                        <span class="esc-ir-val money" id="esc-val-cash">$0</span>
+                    </div>
+                    <div class="esc-info-row" data-feat="bank">
+                        <span class="esc-ir-left"><i class="fa-solid fa-building-columns"></i><span data-i18n="info_bank">BANK</span></span>
+                        <span class="esc-ir-val money" id="esc-val-bank">$0</span>
+                    </div>
+                    <div class="esc-info-row" data-feat="playtime">
+                        <span class="esc-ir-left"><i class="fa-solid fa-clock"></i><span data-i18n="info_playtime">PLAYTIME</span></span>
+                        <span class="esc-ir-val mono" id="esc-val-playtime">00:00</span>
+                    </div>
+                    <div class="esc-info-row" data-feat="onlinePlayers">
+                        <span class="esc-ir-left"><i class="fa-solid fa-signal"></i><span data-i18n="info_players">CURRENT PLAYERS</span></span>
+                        <span class="esc-ir-val mono" id="esc-val-players">0/0</span>
+                    </div>
+                </div>
+
+                <!-- Flex spacer — pushes socials to the bottom of the rail. -->
+                <div class="esc-sidebar-spacer"></div>
+
+                <!-- Socials — minimal icon buttons pinned at the bottom -->
+                <div class="esc-socials" id="esc-socials" data-feat="socials">
+                    <div class="esc-socials-head">
+                        <span class="esc-socials-title" data-i18n="socials_title">SOCIALS</span>
+                        <span class="esc-socials-desc" data-i18n="socials_desc">Join the community and stay up to date.</span>
+                    </div>
+                    <div class="esc-socials-row" id="esc-socials-row">
+                        <!-- Buttons injected from Config.socials -->
+                    </div>
+                </div>
+            </aside>
+
+            <!-- ─── MAIN AREA — immersive content over the world ── -->
+            <main class="esc-main" id="esc-main">
+
+                <!-- ─── HOME ─────────────────────────────── -->
+                <section class="esc-view" data-view="home">
+
+                    <!-- Hero — personalised welcome (fills the top of home). -->
+                    <div class="esc-hero" id="esc-hero">
+                        <div class="esc-hero-text">
+                            <span class="esc-hero-greet" data-i18n="home_welcome">Welcome back,</span>
+                            <span class="esc-hero-name" id="esc-hero-name">—</span>
+                            <span class="esc-hero-sub" id="esc-hero-sub"></span>
+                        </div>
+                    </div>
+
+                    <!-- Console-style tiles: MAP + GAME SETTINGS -->
+                    <div class="esc-launch-grid">
+                        <button class="esc-launch-card" id="esc-card-map" data-feat="mapCard">
+                            <span class="esc-launch-ic"><i class="fa-solid fa-map-location-dot"></i></span>
+                            <div class="esc-launch-body">
+                                <strong data-i18n="map_card_title">MAP</strong>
+                                <small data-i18n="map_card_desc">Locate yourself through the Map of Los Santos.</small>
+                            </div>
+                            <span class="esc-launch-go" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span>
+                        </button>
+
+                        <button class="esc-launch-card" id="esc-card-settings" data-feat="settingsCard">
+                            <span class="esc-launch-ic"><i class="fa-solid fa-gear"></i></span>
+                            <div class="esc-launch-body">
+                                <strong data-i18n="settings_card_title">GAME SETTINGS</strong>
+                                <small data-i18n="settings_card_desc">Quick access to the game settings menu.</small>
+                            </div>
+                            <span class="esc-launch-go" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span>
+                        </button>
+                    </div>
+
+                    <!-- PAGES CAROUSEL — auto-rotating summaries of the custom
+                         pages; advances on its own, PAUSES on hover, and each
+                         slide has a "See more" that opens the full page. Built
+                         in app.js renderPagesCarousel(). Hidden if no pages. -->
+                    <div class="esc-pcar" id="esc-pcar" data-feat="pages" hidden>
+                        <div class="esc-pcar-head">
+                            <h3 data-i18n="pages_title">PAGES</h3>
+                            <div class="esc-pcar-dots" id="esc-pcar-dots"></div>
+                        </div>
+                        <div class="esc-pcar-viewport">
+                            <div class="esc-pcar-track" id="esc-pcar-track"></div>
+                        </div>
+                    </div>
+
+                    <!-- PROJECT NEWS — overlaid editorial section, not a box -->
+                    <div class="esc-news" id="esc-news" data-feat="projectNews">
+                        <div class="section-head">
+                            <div>
+                                <h3 data-i18n="news_title">PROJECT NEWS</h3>
+                                <span class="muted" data-i18n="news_desc">Latest updates &amp; announcements.</span>
+                            </div>
+                            <div class="esc-news-ctl">
+                                <button class="icon-btn esc-news-add admin-only" id="esc-news-add" title="Add" hidden>
+                                    <i class="fa-solid fa-plus"></i>
+                                </button>
+                                <button class="icon-btn" id="esc-news-prev" title="Previous"><i class="fa-solid fa-chevron-left"></i></button>
+                                <span class="esc-news-count mono" id="esc-news-count">0/0</span>
+                                <button class="icon-btn" id="esc-news-next" title="Next"><i class="fa-solid fa-chevron-right"></i></button>
+                            </div>
+                        </div>
+                        <div class="esc-news-stage" id="esc-news-stage">
+                            <!-- Current announcement rendered here -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ─── RULES VIEW ───────────────────────── -->
+                <section class="esc-view esc-panel" data-view="rules" hidden>
+                    <div class="esc-panel-head">
+                        <div>
+                            <div class="esc-panel-eyebrow"><i class="fa-solid fa-scale-balanced"></i> <span data-i18n="nav_rules">RULES</span></div>
+                            <h2 class="esc-panel-title" data-i18n="rules_title">SERVER RULES</h2>
+                        </div>
+                        <div class="esc-panel-actions" id="esc-rules-actions">
+                            <button class="btn btn-ghost btn-sm admin-only" id="esc-rules-add" hidden><i class="fa-solid fa-plus"></i> <span data-i18n="btn_add">ADD</span></button>
+                            <button class="btn btn-ghost btn-sm admin-only" id="esc-rules-mode" hidden><i class="fa-solid fa-eye"></i> <span data-i18n="btn_preview">PREVIEW</span></button>
+                            <button class="btn btn-primary btn-sm admin-only" id="esc-rules-save" hidden><i class="fa-solid fa-floppy-disk"></i> <span data-i18n="btn_save">SAVE</span></button>
+                        </div>
+                    </div>
+                    <div class="esc-panel-body" id="esc-rules-body">
+                        <!-- Rule points injected here -->
+                    </div>
+                </section>
+
+                <!-- ─── PAGES VIEW ───────────────────────── -->
+                <section class="esc-view esc-panel" data-view="pages" hidden>
+                    <div class="esc-panel-head">
+                        <div>
+                            <div class="esc-panel-eyebrow"><i class="fa-solid fa-book-open"></i> <span data-i18n="nav_pages">PAGES</span></div>
+                            <h2 class="esc-panel-title" data-i18n="pages_title">PAGES</h2>
+                        </div>
+                        <div class="esc-panel-actions">
+                            <button class="btn btn-ghost btn-sm admin-only" id="esc-pages-add" hidden><i class="fa-solid fa-plus"></i> <span data-i18n="btn_add">ADD</span></button>
+                            <button class="btn btn-ghost btn-sm admin-only" id="esc-pages-mode" hidden><i class="fa-solid fa-eye"></i> <span data-i18n="btn_preview">PREVIEW</span></button>
+                            <button class="btn btn-primary btn-sm admin-only" id="esc-pages-save" hidden><i class="fa-solid fa-floppy-disk"></i> <span data-i18n="btn_save">SAVE</span></button>
+                        </div>
+                    </div>
+                    <div class="esc-pages-layout">
+                        <div class="esc-pages-list" id="esc-pages-list">
+                            <!-- Page list items injected here -->
+                        </div>
+                        <div class="esc-pages-detail" id="esc-pages-detail">
+                            <!-- Selected page rendered here -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ─── KEYBINDS VIEW ────────────────────── -->
+                <section class="esc-view esc-panel" data-view="keybinds" hidden>
+                    <div class="esc-panel-head">
+                        <div>
+                            <div class="esc-panel-eyebrow"><i class="fa-solid fa-keyboard"></i> <span data-i18n="nav_keybinds">KEYBINDS</span></div>
+                            <h2 class="esc-panel-title" data-i18n="keybinds_title">KEYBINDS</h2>
+                        </div>
+                        <div class="esc-panel-actions">
+                            <button class="btn btn-ghost btn-sm admin-only" id="esc-keys-add" hidden><i class="fa-solid fa-plus"></i> <span data-i18n="btn_add">ADD</span></button>
+                            <button class="btn btn-primary btn-sm admin-only" id="esc-keys-save" hidden><i class="fa-solid fa-floppy-disk"></i> <span data-i18n="btn_save">SAVE</span></button>
+                        </div>
+                    </div>
+                    <div class="esc-panel-body esc-keys-layout" id="esc-keys-body">
+                        <!-- Keybind table injected here -->
+                    </div>
+
+                    <!-- ─── 3D KEYBOARD PICKER ───────────────────
+                         A tactile, perspective-tilted keyboard rendered
+                         entirely in HTML/CSS. Doubles as a live MAP of the
+                         server's bound keys; in admin edit mode it becomes
+                         the click-to-assign picker for the row being edited.
+                         Keys are injected by app.js (buildKeyboard) so the
+                         layout stays data-driven. Net-new hooks only. -->
+                    <div class="esc-kbd-wrap" id="esc-kbd-wrap" aria-hidden="false">
+                        <div class="esc-kbd-status" id="esc-kbd-status">
+                            <i class="fa-solid fa-keyboard"></i>
+                            <span id="esc-kbd-status-text" data-i18n="keyboard_hint">Click a key on the board to bind it.</span>
+                        </div>
+                        <div class="esc-kbd-scene">
+                            <div class="esc-kbd-deck" id="esc-kbd-deck">
+                                <!-- Key rows injected here by app.js -->
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ─── UI SETTINGS VIEW ─────────────────── -->
+                <section class="esc-view esc-panel" data-view="ui" hidden>
+                    <div class="esc-panel-head">
+                        <div>
+                            <div class="esc-panel-eyebrow"><i class="fa-solid fa-sliders"></i> <span data-i18n="nav_ui">UI SETTINGS</span></div>
+                            <h2 class="esc-panel-title" data-i18n="ui_title">UI SETTINGS</h2>
+                        </div>
+                        <div class="esc-panel-actions">
+                            <button class="btn btn-ghost btn-sm" id="esc-ui-reset"><i class="fa-solid fa-rotate-left"></i> <span data-i18n="btn_reset">RESET</span></button>
+                        </div>
+                    </div>
+                    <div class="esc-panel-body esc-ui-body">
+                        <div class="esc-setting-group" data-feat="themeToggle">
+                            <div class="setting-row">
+                                <div>
+                                    <strong data-i18n="ui_theme">Theme</strong>
+                                    <span class="muted">Dark or light interface palette.</span>
+                                </div>
+                                <div class="esc-seg" id="esc-theme-seg">
+                                    <button class="esc-seg-btn active" data-theme-val="dark"><i class="fa-solid fa-moon"></i> <span data-i18n="ui_theme_dark">Dark</span></button>
+                                    <button class="esc-seg-btn" data-theme-val="light" data-feat="lightMode"><i class="fa-solid fa-sun"></i> <span data-i18n="ui_theme_light">Light</span></button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="esc-setting-group" data-feat="accentPicker">
+                            <div class="section-head">
+                                <div>
+                                    <h3 data-i18n="ui_accent">Accent Color</h3>
+                                    <span class="muted">Recolours buttons, accents and active states.</span>
+                                </div>
+                                <div class="color-pick">
+                                    <label class="color-swatch-big">
+                                        <input type="color" id="esc-accent-input" value="#1F5EFF">
+                                    </label>
+                                    <code class="iban-chip" id="esc-accent-hex">#1F5EFF</code>
+                                </div>
+                            </div>
+                            <div class="color-presets" id="esc-accent-presets"></div>
+                        </div>
+
+                        <div class="esc-setting-group">
+                            <div class="setting-row">
+                                <div>
+                                    <strong data-i18n="ui_language">Language</strong>
+                                    <span class="muted">Switches the menu language locally.</span>
+                                </div>
+                                <select class="apex-select esc-lang-select" id="esc-lang-select"></select>
+                            </div>
+                            <div class="setting-row" data-feat="mapAnimation">
+                                <div>
+                                    <strong data-i18n="ui_map_anim">Map Holding Animation</strong>
+                                    <span class="muted">Play the map-holding emote while the menu is open.</span>
+                                </div>
+                                <label class="apex-switch">
+                                    <input type="checkbox" id="esc-mapanim-toggle">
+                                    <span class="apex-switch-track"><span class="apex-switch-thumb"></span></span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="info-note">
+                            <i class="fa-solid fa-circle-info"></i>
+                            <span>Theme, accent, language and animation preferences are saved on this PC and restored every time you open the menu.</span>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+
+        <!-- ─── FOOTER — slim status line on the world (hairline top).
+                 Cosmetic chrome; only the version text has a JS hook. ── -->
+        <footer class="esc-footer">
+            <span class="esc-footer-left">
+                <i class="fa-solid fa-pause"></i>
+                <span data-i18n="footer_hint">Pause Menu</span>
+            </span>
+            <span class="esc-footer-right">
+                <span class="esc-footer-ver mono" id="esc-footer-ver"></span>
+                <span class="esc-footer-dot" aria-hidden="true"></span>
+                <span data-i18n="footer_status">Connected</span>
+                <kbd>ESC</kbd>
+            </span>
+        </footer>
+    </div>
+
+    <!-- ADMIN MODE — a floating premium FAB pill pinned to the BOTTOM-RIGHT
+         of the overlay (above the footer band, clear of the QUIT button). It
+         lives in the overlay, not a view, so it's reachable on EVERY screen.
+         Kept id="esc-admin-toggle" so the existing click handler + the
+         syncAdminToggle() hidden/.active logic bind unchanged. Shown only for
+         admins (State.isAdmin + feat('adminMode')); gets .active while ON. -->
+    <button class="esc-admin-fab" id="esc-admin-toggle" type="button" hidden>
+        <i class="fa-solid fa-pen-ruler"></i>
+        <span class="esc-admin-fab-label" data-i18n="btn_admin_mode">ADMIN MODE</span>
+    </button>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     CONFIRM MODAL — used by QUIT GAME + destructive admin ops
+     ═══════════════════════════════════════════════════════ -->
+<div id="esc-confirm-overlay" class="solid-overlay" hidden>
+    <div class="alert-panel">
+        <div id="esc-confirm-title" class="alert-title">Confirm</div>
+        <div id="esc-confirm-content" class="alert-content"></div>
+        <div class="alert-actions">
+            <button class="btn btn-ghost"  id="esc-confirm-no"  data-i18n="btn_cancel">CANCEL</button>
+            <button class="btn btn-danger" id="esc-confirm-yes">Confirm</button>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     PROMPT MODAL — single-field text input (titles, urls, icons…)
+     ═══════════════════════════════════════════════════════ -->
+<div id="esc-prompt-overlay" class="solid-overlay" hidden>
+    <div class="input-panel">
+        <div class="menu-head">
+            <div id="esc-prompt-title" class="menu-title">Input</div>
+            <button class="close-btn" id="esc-prompt-x"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="input-fields">
+            <div class="form-row">
+                <label id="esc-prompt-label">Value</label>
+                <input class="apex-input" id="esc-prompt-input" spellcheck="false">
+            </div>
+        </div>
+        <div class="input-actions">
+            <button class="btn btn-ghost"   id="esc-prompt-cancel" data-i18n="btn_cancel">CANCEL</button>
+            <button class="btn btn-primary" id="esc-prompt-ok">Confirm</button>
+        </div>
+    </div>
+</div>
+
+<script src="js/app.js"></script>
+</body>
+</html>

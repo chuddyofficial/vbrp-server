@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<title>Apex Mapbuilder</title>
+<link rel="stylesheet" href="css/tokens.css?v=47">
+<link rel="stylesheet" href="css/base.css?v=47">
+<link rel="stylesheet" href="css/shell.css?v=47">
+<link rel="stylesheet" href="css/panels.css?v=47">
+<link rel="stylesheet" href="css/tools.css?v=47">
+<link rel="stylesheet" href="css/overlays.css?v=47">
+</head>
+<!-- UI stays hidden until Lua sends 'open'; app.js swaps the body class. -->
+<body class="closed">
+
+<!-- world input layer: every pointer event is forwarded to Lua from here -->
+<div id="capture"></div>
+<div id="marquee"></div>
+
+<div id="hud">
+    <div id="hud-cross"></div>
+    <div id="hud-chips"></div>
+</div>
+
+<header id="topbar" class="ui">
+    <div id="tb-left"></div>
+    <div id="tb-center"></div>
+    <div id="tb-right"></div>
+</header>
+
+<nav id="rail" class="ui">
+    <div id="rail-tools"></div>
+    <div id="rail-foot"></div>
+</nav>
+
+<aside id="drawer" class="ui">
+    <div id="drawer-head"></div>
+    <div id="drawer-body"></div>
+</aside>
+
+<aside id="panel" class="ui">
+    <section id="panel-tool"></section>
+    <section id="panel-sel"></section>
+    <section id="panel-scene"></section>
+    <section id="panel-ask"></section>
+</aside>
+
+<footer id="status" class="ui">
+    <div id="st-left"></div>
+    <div id="st-center"></div>
+    <div id="st-right"></div>
+</footer>
+
+<div id="overlays">
+    <div id="palette"></div>
+    <div id="modal-root"></div>
+    <div id="ctx"></div>
+    <div id="tour"></div>
+    <div id="progress"></div>
+    <div id="toasts"></div>
+</div>
+
+<script src="js/core.js?v=47"></script>
+<script src="js/shell.js?v=47"></script>
+<script src="js/library.js?v=47"></script>
+<script src="js/scene.js?v=47"></script>
+<script src="js/tools.js?v=47"></script>
+<script src="js/ask.js?v=47"></script>
+<script src="js/dialogs.js?v=47"></script>
+<script src="js/app.js?v=47"></script>
+</body>
+</html>

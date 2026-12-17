@@ -1,0 +1,51 @@
+:root{--pink:#ff4f9e;--cyan:#2fd8ee;--ink:#eef1f8;--mute:#8f98ad;--glass:rgba(12,15,24,.88);--card:rgba(255,255,255,.045);--line:rgba(255,255,255,.09)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-size:calc(100vh/67.5)}
+body{font-family:"Segoe UI",Arial,sans-serif;color:var(--ink);background:transparent;overflow:hidden;user-select:none}
+.hidden{display:none!important}
+#app{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(5,7,12,.45)}
+.panel{width:104rem;max-height:64rem;overflow:hidden;background:var(--glass);border:.1rem solid var(--line);border-radius:1.4rem;box-shadow:0 1.5rem 5rem rgba(0,0,0,.6),0 0 0 .1rem rgba(255,79,158,.15);padding:1.6rem 2.4rem 1.6rem}
+header{display:flex;align-items:center;gap:1.4rem;padding-bottom:1.2rem;border-bottom:.1rem solid var(--line);margin-bottom:1.2rem}
+.badge{width:4.6rem;height:4.6rem;object-fit:contain}
+.htext{flex:1}
+h1{font-size:2.6rem;font-weight:700;letter-spacing:.05rem;background:linear-gradient(90deg,var(--pink),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+.htext p{font-size:1.25rem;color:var(--mute);margin-top:.2rem}
+.reset{text-align:right;padding:.7rem 1.3rem;border:.1rem solid var(--line);border-radius:.9rem;background:var(--card)}
+.reset .lbl{display:block;font-size:1rem;color:var(--mute);text-transform:uppercase;letter-spacing:.1rem}
+.reset .val{font-size:1.9rem;font-weight:700;color:var(--cyan);font-variant-numeric:tabular-nums}
+.x{width:3.4rem;height:3.4rem;border-radius:50%;border:.1rem solid var(--line);background:var(--card);color:var(--ink);font-size:2.2rem;cursor:pointer;line-height:1}
+.x:hover{border-color:var(--pink);color:var(--pink)}
+section{margin-bottom:1.2rem}
+.sechead{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
+h2{font-size:1.5rem;font-weight:600}
+.chip{font-size:1.2rem;font-weight:600;padding:.35rem 1rem;border-radius:2rem;color:var(--pink);background:rgba(255,79,158,.12);border:.1rem solid rgba(255,79,158,.35)}
+.chip.cyan{color:var(--cyan);background:rgba(47,216,238,.1);border-color:rgba(47,216,238,.35)}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:.9rem}
+.day{position:relative;min-height:11.4rem;padding:1rem .9rem;border-radius:1rem;background:var(--card);border:.1rem solid var(--line);display:flex;flex-direction:column;gap:.5rem}
+.day .dn{font-size:1.1rem;color:var(--mute);text-transform:uppercase;letter-spacing:.1rem;font-weight:600}
+.day .r{font-size:1.2rem;line-height:1.3;color:var(--ink)}
+.day .r b{color:var(--cyan);font-weight:700}
+.day .r.coin b{color:var(--pink)}
+.day .tag{margin-top:auto;font-size:1.05rem;font-weight:700;text-transform:uppercase;letter-spacing:.08rem;color:var(--mute)}
+.day.claimed{opacity:.6;border-color:rgba(47,216,238,.3)}
+.day.claimed .tag{color:var(--cyan)}
+.day.today{border-color:var(--pink);background:rgba(255,79,158,.1);box-shadow:0 0 1.6rem rgba(255,79,158,.35)}
+.day.today .tag{color:var(--pink)}
+.day.locked .r{opacity:.65}
+.claim{margin-top:1rem;width:100%;height:3.8rem;border:0;border-radius:1rem;font-size:1.5rem;font-weight:700;letter-spacing:.05rem;color:#fff;cursor:pointer;background:linear-gradient(90deg,var(--pink),#b34fff 60%,var(--cyan))}
+.claim:hover:not(:disabled){box-shadow:0 0 2rem rgba(255,79,158,.5)}
+.claim:disabled{background:var(--card);color:var(--mute);cursor:default;border:.1rem solid var(--line)}
+.bar{height:1.1rem;border-radius:1rem;background:rgba(255,255,255,.07);overflow:hidden}
+.fill{height:100%;width:0;border-radius:1rem;background:linear-gradient(90deg,var(--cyan),var(--pink));transition:width .5s}
+.barlbl{font-size:1.15rem;color:var(--mute);margin:.5rem 0 1rem}
+.ms{display:grid;grid-template-columns:repeat(6,1fr);gap:.9rem}
+.m{padding:.9rem 1.1rem;border-radius:1rem;background:var(--card);border:.1rem solid var(--line);display:flex;flex-direction:column;gap:.35rem;min-height:14rem}
+.m .mh{display:flex;flex-direction:column}
+.m .hh{font-size:1.7rem;font-weight:700;color:var(--cyan)}
+.m .nm{font-size:1rem;color:var(--mute)}
+.m .r{font-size:1.15rem;color:var(--ink)}
+.m button{margin-top:auto;height:2.8rem;border-radius:.7rem;border:.1rem solid var(--pink);background:rgba(255,79,158,.18);color:#fff;font-weight:700;font-size:1.15rem;cursor:pointer}
+.m button:hover{background:var(--pink)}
+.m.reached{border-color:rgba(255,79,158,.55)}
+.m.done{opacity:.5}
+.m .st{margin-top:auto;font-size:1.05rem;color:var(--mute);text-transform:uppercase;letter-spacing:.08rem;font-weight:600}

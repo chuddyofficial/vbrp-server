@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vice Beach Roleplay - Welcome</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app" class="app" hidden>
+    <div class="veil"></div>
+
+    <section class="card" role="dialog" aria-modal="true" aria-labelledby="pageTitle">
+
+        <header class="head">
+            <div class="brand">
+                <img class="badge" src="img/badge.png" alt="">
+                <div class="brand-text">
+                    <span class="brand-name" id="serverName">Vice Beach Roleplay</span>
+                    <span class="brand-sub" id="pageKicker">Welcome</span>
+                </div>
+            </div>
+
+            <div class="timer" id="timer" title="Closes by itself when this reaches 0">
+                <svg viewBox="0 0 44 44" aria-hidden="true">
+                    <circle class="t-bg" cx="22" cy="22" r="19"></circle>
+                    <circle class="t-fg" id="timerArc" cx="22" cy="22" r="19"></circle>
+                </svg>
+                <span class="t-num" id="timerNum">60</span>
+                <button type="button" class="t-btn" id="btnPause" aria-label="Pause the countdown">Pause</button>
+            </div>
+        </header>
+
+        <main class="body" id="body" aria-live="polite"></main>
+
+        <footer class="foot">
+            <button type="button" class="btn btn-ghost" id="btnSkip">Skip</button>
+            <div class="dots" id="dots" role="tablist" aria-label="Pages"></div>
+            <div class="nav">
+                <button type="button" class="btn" id="btnBack">Back</button>
+                <button type="button" class="btn btn-primary" id="btnNext">Next</button>
+            </div>
+        </footer>
+
+        <div class="bar"><i id="barFill"></i></div>
+    </section>
+</div>
+<script src="script.js"></script>
+</body>
+</html>

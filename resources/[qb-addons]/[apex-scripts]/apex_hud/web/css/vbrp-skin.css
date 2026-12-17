@@ -1,0 +1,137 @@
+/* ═══════════════ VBRP HUD SKIN ("vbrp" style) ═══════════════════════════════
+   Loaded after hud.css. Everything is scoped to html.skin-vbrp, which js/vbrp-skin.js
+   sets unless Config.HudStyle = 'classic'. Pure visual layer: no layout changes,
+   no new data. No backdrop-filter, no blur: chips are opaque-ish dark glass so
+   they stay readable on any background. Only opacity / transform animate. */
+
+html.skin-vbrp {
+  --vs-pink: #ff4f9e;
+  --vs-cyan: #2fd8ee;
+  --vs-glass: rgba(12, 15, 24, .84);
+  --vs-glass-2: rgba(12, 15, 24, .7);
+  --vs-line: rgba(255, 255, 255, .11);
+  --vs-red: #ff4d5e;
+  --vs-green: #5be3a1;
+  --vs-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), 0 6px 16px -8px rgba(0, 0, 0, .85), 0 1px 2px rgba(0, 0, 0, .5);
+}
+
+/* ── one shared chip material ──────────────────────────────────────────── */
+html.skin-vbrp .st-pills .st-item,
+html.skin-vbrp .cp-tape,
+html.skin-vbrp .cp-chip,
+html.skin-vbrp .loc-card,
+html.skin-vbrp .loc-chipA,
+html.skin-vbrp .loc-chipB,
+html.skin-vbrp .clk,
+html.skin-vbrp .idn-chip,
+html.skin-vbrp .idn-dock,
+html.skin-vbrp .idn-card,
+html.skin-vbrp .vc-pill,
+html.skin-vbrp .wp-chip,
+html.skin-vbrp .wp-card,
+html.skin-vbrp .wp-slot {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .05) 0%, rgba(255, 255, 255, 0) 60%), var(--vs-glass);
+  border-color: var(--vs-line);
+  box-shadow: var(--vs-shadow);
+}
+
+/* ── vitals: compact pills, show only when relevant ───────────────────── */
+html.skin-vbrp .st { gap: 6px; }
+html.skin-vbrp .st-pills .st-item {
+  height: 34px; padding: 0 11px 0 5px; gap: 7px; border-radius: 12px;
+  transition: opacity 260ms ease, max-width 260ms ease, margin 260ms ease, padding 260ms ease;
+}
+html.skin-vbrp .st-pills .st-ic { width: 24px; height: 24px; border-radius: 8px; background: var(--stc-a12); color: var(--stc); }
+html.skin-vbrp .st-pills .st-val {
+  font-size: 13px; font-weight: 700; color: #fff; min-width: 22px; text-align: right;
+  font-variant-numeric: tabular-nums; text-shadow: 0 1px 2px rgba(0, 0, 0, .6);
+}
+html.skin-vbrp .st-pills .st-track { height: 3px; background: rgba(255, 255, 255, .08); }
+html.skin-vbrp .st-pills .st-fill { border-radius: 0 2px 2px 0; }
+
+/* full values step back (never the "bad when high" stress, never a low one) */
+html.skin-vbrp .st-item.full:not(.vh):not(.low):not(.crit) { opacity: .5; }
+
+/* low: pulsing ring + red value; critical: faster, stronger */
+html.skin-vbrp .st-item.low::after,
+html.skin-vbrp .st-item.crit::after {
+  content: ''; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none;
+  border: 1px solid var(--vs-red);
+  box-shadow: 0 0 10px -2px rgba(255, 77, 94, .65);
+  animation: vs-ring 1.3s ease-in-out infinite;
+}
+html.skin-vbrp .st-item.crit::after { animation-duration: .7s; border-width: 1.5px; }
+html.skin-vbrp .st-item.low .st-val, html.skin-vbrp .st-item.crit .st-val { color: #ff8b97; }
+html.skin-vbrp .st-item.low .st-ic { background: rgba(255, 77, 94, .16); color: var(--vs-red); }
+/* the stock icon pulse replaced by the ring, so the pill itself stays calm */
+html.skin-vbrp .st-item.crit .st-ic { animation: none; }
+html.skin-vbrp .st-item.low .st-fill { animation: none; background: var(--vs-red); }
+@keyframes vs-ring { 0%, 100% { opacity: .15; } 50% { opacity: 1; } }
+
+/* ── compass / street / zone ──────────────────────────────────────────── */
+html.skin-vbrp .loc-chipA .loc-street { color: #fff; font-weight: 650; text-shadow: 0 1px 2px rgba(0, 0, 0, .55); }
+html.skin-vbrp .loc-chipB { background: rgba(47, 216, 238, .13); border-color: rgba(47, 216, 238, .38); }
+html.skin-vbrp .loc-chipB .loc-zone { color: var(--vs-cyan); font-weight: 750; }
+html.skin-vbrp .cp-strip b { color: #fff; }
+html.skin-vbrp .clk .clk-t { color: #fff; font-weight: 700; text-shadow: 0 1px 2px rgba(0, 0, 0, .55); }
+
+/* ── voice / radio ────────────────────────────────────────────────────── */
+html.skin-vbrp .vc-pill { height: 28px; }
+html.skin-vbrp .vc-pill.talking { border-color: rgba(255, 79, 158, .6); box-shadow: var(--vs-shadow), 0 0 12px -3px rgba(255, 79, 158, .7); }
+html.skin-vbrp .vc-pill .vc-radio { color: var(--vs-cyan); background: rgba(47, 216, 238, .13); border-color: rgba(47, 216, 238, .35); }
+
+/* ── cash / bank / job: fade in on change (vbrp.js), flash green / red ── */
+html.skin-vbrp .idn-v { color: #fff; font-variant-numeric: tabular-nums; text-shadow: 0 1px 2px rgba(0, 0, 0, .5); }
+html.skin-vbrp .idn-card .idn-l { color: rgba(255, 255, 255, .5); }
+html.skin-vbrp [data-f="cash"] .idn-v { color: #b8f5d6; }
+html.skin-vbrp [data-f="bank"] .idn-v { color: #b6eef7; }
+html.skin-vbrp [data-f="job"] .idn-v { color: #ffc2dc; }
+html.skin-vbrp .idn-v.vs-up { animation: vs-up 2.4s ease-out 1; }
+html.skin-vbrp .idn-v.vs-down { animation: vs-down 2.4s ease-out 1; }
+@keyframes vs-up { 0% { color: var(--vs-green); transform: translateY(-2px); } 100% { transform: none; } }
+@keyframes vs-down { 0% { color: var(--vs-red); transform: translateY(2px); } 100% { transform: none; } }
+
+/* ── weapon ───────────────────────────────────────────────────────────── */
+html.skin-vbrp .wp-chip { height: 34px; }
+html.skin-vbrp .wp-ammo .wp-clip { color: #fff; }
+
+/* ── vehicle cluster: speed, fuel, engine, seatbelt, indicators ───────── */
+html.skin-vbrp .sp-classic::before {
+  width: 190px; height: 190px;
+  background: radial-gradient(closest-side, rgba(12, 15, 24, .86) 0%, rgba(12, 15, 24, .7) 66%, transparent 100%);
+}
+html.skin-vbrp .sp-classic .sp-speed { color: #fff; text-shadow: 0 2px 8px rgba(0, 0, 0, .8); }
+html.skin-vbrp .sp-classic .sp-unit { color: rgba(255, 255, 255, .7); }
+html.skin-vbrp .sp-classic .sp-micro {
+  width: 128px; margin: -2px auto 0; padding: 6px 9px; gap: 6px;
+  background: var(--vs-glass); border: 1px solid var(--vs-line); border-radius: 10px; box-shadow: var(--vs-shadow);
+}
+html.skin-vbrp .sp-classic .sp-mb { gap: 7px; }
+html.skin-vbrp .sp-classic .sp-mb-ic { font-size: 12px; color: rgba(255, 255, 255, .78); }
+html.skin-vbrp .sp-classic .sp-mb-track { height: 4px; }
+html.skin-vbrp .sp-classic .sp-status {
+  margin-top: 6px; padding: 3px 6px; gap: 3px; width: max-content; margin-left: auto; margin-right: auto;
+  background: var(--vs-glass-2); border: 1px solid var(--vs-line); border-radius: 9px;
+}
+html.skin-vbrp .sp-st { color: rgba(255, 255, 255, .45); font-size: 12px; }
+html.skin-vbrp .sp-st.on { color: var(--vs-pink); background: rgba(255, 79, 158, .14); }
+html.skin-vbrp .sp-belt { color: var(--vs-red); }
+html.skin-vbrp .sp-belt.on, html.skin-vbrp .sp-belt.buckled { color: var(--vs-green); }
+html.skin-vbrp .sp-fuel .sp-mb-track i { background: #ffb347; }
+html.skin-vbrp .sp-eng .sp-mb-track i { background: var(--vs-cyan); }
+html.skin-vbrp .sp-mb.lowres .sp-mb-track i { background: var(--vs-red); }
+html.skin-vbrp .sp-limit { color: #fff; }
+
+@media (prefers-reduced-motion: reduce) {
+  html.skin-vbrp .st-item.low::after, html.skin-vbrp .st-item.crit::after { animation: none; opacity: .8; }
+  html.skin-vbrp .idn-v.vs-up, html.skin-vbrp .idn-v.vs-down { animation: none; }
+}
+html.no-anim.skin-vbrp .st-item.low::after, html.no-anim.skin-vbrp .st-item.crit::after { animation: none; opacity: .8; }
+
+/* ── 1366x768 and smaller: the HUD scales with the viewport width/height,
+   keep chips from crowding the minimap ───────────────────────────────── */
+@media (max-height: 800px) {
+  html.skin-vbrp .st-pills .st-item { height: 31px; }
+  html.skin-vbrp .st-pills .st-val { font-size: 12px; }
+  html.skin-vbrp .sp-classic .sp-micro { width: 116px; }
+}

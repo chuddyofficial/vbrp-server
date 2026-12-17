@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vice Beach News</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body class="dark">
+<div id="app">
+  <header class="top">
+    <div class="brand"><span class="logo"></span><b>VBRP</b><i>NEWS</i></div>
+    <div class="seg" role="tablist">
+      <button id="tabLive" class="on" data-tab="live" role="tab"><span class="dot"></span>Live</button>
+      <button id="tabTop" data-tab="top" role="tab">Top Stories</button>
+    </div>
+  </header>
+  <main id="scroll">
+    <section id="paneLive"></section>
+    <section id="paneTop" hidden></section>
+  </main>
+  <div id="story" class="story" hidden>
+    <div class="story-bar"><button id="storyBack" type="button">&lsaquo; Back</button></div>
+    <div id="storyBody" class="story-body"></div>
+  </div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

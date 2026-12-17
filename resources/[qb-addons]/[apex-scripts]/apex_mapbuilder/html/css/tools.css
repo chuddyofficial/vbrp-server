@@ -1,0 +1,680 @@
+/* ============================================================
+   APEX MAPBUILDER, tools.css
+   Apex Studio: the #panel-tool body of all eight tools.
+   Owns: .tool-host / .tool-head / .tool / .tx-* and every other
+   class emitted inside a tool panel by js/tools.js.
+   Everything is scoped by .tool-host or .tool so the generic
+   names (card, note, acts, pal, stats…) can never leak into
+   the library drawer, the inspector or the outliner.
+   Form controls (.num .seg .tgl .slider .color), .row, .sec,
+   .btn, .chip and .kbd belong to other stylesheets.
+   ============================================================ */
+
+/* ── 1. HOST ─────────────────────────────────────────────── */
+
+.tool-host{
+    display:flex;
+    flex-direction:column;
+    min-width:0;
+}
+
+.tool-head{
+    position:sticky;                  /* the active tool must stay named while the panel scrolls */
+    top:0;
+    z-index:2;
+    display:flex;
+    align-items:center;
+    gap:9px;
+    height:38px;
+    padding:0 var(--pad);
+    background:rgb(var(--surface-2-rgb) / var(--panel-alpha));
+    border-bottom:1px solid var(--line-1);
+    border-radius:var(--r-4) var(--r-4) 0 0;
+}
+
+.tool-ico{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    width:24px;
+    height:24px;
+    border-radius:var(--r-2);
+    background:var(--brand-a10);
+    color:var(--brand-400);
+}
+
+.tool-name{
+    flex:1 1 auto;
+    min-width:0;
+    font-size:var(--fs-lg);
+    color:var(--text-1);
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+}
+
+.tool{
+    display:flex;
+    flex-direction:column;
+    min-width:0;
+}
+
+/* Loose children of the body (gates, action bars, foot blocks). */
+.tool > .callout{margin:var(--pad)}
+
+.tool > .acts,
+.tool > .foot{
+    padding:14px var(--pad);
+    border-top:1px solid var(--line-1);
+}
+
+.tool > .foot{
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+}
+
+/* The panel's last group ends on air, so the foot draws that boundary
+   exactly once, the same deal every other join in the column gets.
+   (tools.js writes the same rule into its injected sheet; both say the
+   line belongs to the foot, so it can never end up drawn twice.) */
+#panel .tool-host .tool > .mbx-grp + .foot,
+#panel .tool-host .tool > .mbx-grp + .acts{
+    border-top:1px solid var(--line-1);
+}
+
+/* ── 1b. THE TOOL PAGE  (tools.js `tx-` family) ───────────
+   A tool page is three things and nothing else:
+
+       .tx-top       the lead, the step strip and the blocked card,
+                     in ONE block with ONE hairline under it
+       .mbx-grp      the controls, in collapsible groups
+       .foot         the tool's actions, then HOW TO USE
+
+   tools.js injects a baseline copy of these rules into <head> after
+   the <link> tags, so a panel is legible even against a stale
+   stylesheet, which means that sheet wins every specificity tie.
+   Prefixing `#panel ` settles it in this file's favour with one id
+   and no !important. */
+
+/* ── the top block ───────────────────────────────────────── */
+
+#panel .tool-host .tool > .tx-top{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    min-width:0;
+    padding:12px var(--pad) 14px;
+    border-bottom:1px solid var(--line-1);
+}
+/* Everything inside can be hidden by SIMPLE at once, an empty block
+   must not leave a hairline floating under the tool's name. */
+#panel .tool-host .tool > .tx-top:empty{display:none}
+
+/* ── lead ────────────────────────────────────────────────── */
+
+/* One sentence: what this tool is for. SIMPLE drops it (tools.js tags
+   it), the rail, the tool's name above it and the status bar below
+   all say the same thing in fewer words. */
+#panel .tool-host .tool .tx-lead{
+    margin:0;
+    padding:0;
+    font-family:var(--font);
+    font-size:12px;
+    line-height:1.55;
+    letter-spacing:0;
+    color:var(--text-2);
+}
+
+/* ── groups on the tool page ─────────────────────────────
+   The controls themselves live in A.group blocks, whose look belongs
+   to panels.css §02b. Only what is specific to a TOOL page is written
+   here: the group pays for the column's side padding itself, so the
+   page can still run a card or a bar of buttons edge to edge.
+
+   The join carries the boundary, exactly once. The first group really
+   on screen must therefore not open with a line of its own, in SIMPLE
+   whole groups can step aside, so which group is first is a live
+   question: tools.js marks the answer `.first-vis`. */
+
+#panel .tool-host .tool > .mbx-grp{
+    margin:0;
+    padding:10px var(--pad) 0;
+    border-top:1px solid var(--line-1);
+}
+#panel .tool-host .tool > .tx-top + .mbx-grp,
+#panel .tool-host .tool > .mbx-grp.first-vis{border-top:0}
+
+#panel .tool-host .tool > .mbx-grp > .mbx-grp-h{height:26px}
+#panel .tool-host .tool > .mbx-grp > .mbx-grp-b{gap:8px;padding:6px 0 14px}
+
+/* A stack of rows rebuilt as a block, the array redraws its layout
+   whenever the shape changes, keeps the group's own rhythm instead of
+   collapsing to a single gap. */
+#panel .tool-host .tool .tx-stack{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    min-width:0;
+}
+
+/* A checkbox is the one control that gains nothing from filling the
+   column: it reads as a field, left-aligned, like every other one. */
+#panel .tool-host .tool .row-c > .tgl{justify-content:flex-start}
+
+/* The follow-up sentence inside a blocked card: true, useful, and
+   deliberately quieter than the button so it never competes with it. */
+#panel .tool-host .tool .tx-blocked-n{
+    margin:0;
+    font-family:var(--font);
+    font-size:11.5px;
+    line-height:1.5;
+    letter-spacing:0;
+    text-transform:none;
+    color:var(--text-3);
+}
+
+/* ── how-to footer ───────────────────────────────────────
+   The 2-4 real gestures of the active tool, keycaps in line
+   with the sentence that explains them. */
+
+.tool-host .tool .tx-howto{
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+    min-width:0;
+}
+
+.tool-host .tool .tx-howto-h{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-family:var(--mono);
+    font-size:var(--fs-xs);
+    font-weight:500;
+    letter-spacing:var(--track-label);
+    text-transform:uppercase;
+    color:var(--text-4);
+}
+.tool-host .tool .tx-howto-h::after{
+    content:"";
+    flex:1 1 auto;
+    min-width:8px;
+    height:1px;
+    background:var(--line-1);
+}
+
+.tool-host .tool .tx-howto .keys-t{color:var(--text-3)}
+
+/* The per-tool cursor readout ("NO PROP UNDER THE CURSOR") is a live
+   debug line: true, and useless until you know the tool. */
+body:not(.mode-advanced) .tool .readout.hover{display:none}
+
+/* ── 2. SHARED PARTS ─────────────────────────────────────── */
+
+.tool .note{
+    margin:0;
+    font-size:var(--fs-xs);
+    line-height:1.7;
+    color:var(--text-4);
+}
+
+.tool .seedrow,
+.tool .pathbar{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    min-width:0;
+}
+.tool .seedrow > .num,
+.tool .pathbar > .readout{flex:1 1 auto;min-width:0}
+
+/* Multi-option mode controls wrap instead of squeezing to nothing. */
+.tool .seg.wrap{flex-wrap:wrap;height:auto;min-height:var(--field-h)}
+.tool .seg.wrap .seg-b{flex:1 0 auto;min-height:22px}
+
+/* ── 3. ACTION BARS ──────────────────────────────────────── */
+
+.tool .acts{
+    display:flex;
+    align-items:center;
+    gap:7px;
+    flex-wrap:wrap;
+}
+
+.tool .acts .btn{flex:1 1 auto;justify-content:center;min-width:0;height:30px}
+.tool .acts .btn.primary{flex:2 1 60%}
+.tool .acts .btn.danger{flex:1 1 100%}
+
+/* ── 4. READOUTS ─────────────────────────────────────────── */
+
+.tool .readout{
+    display:flex;
+    align-items:center;
+    min-height:28px;
+    padding:0 10px;
+    background:var(--surface-1);
+    border:1px solid var(--line-1);
+    border-radius:var(--r-2);
+    box-shadow:inset 2px 0 0 var(--line-3);
+    font-size:var(--fs-sm);
+    color:var(--text-3);
+}
+
+/* The hero figure of the array / scatter / erase panels. */
+.tool .readout.big{
+    min-height:42px;
+    padding:0 12px;
+    background:var(--surface-1);
+    box-shadow:inset 2px 0 0 var(--brand-500);
+    border-color:var(--line-2);
+    font-family:var(--disp);
+    font-weight:600;
+    font-size:16.5px;
+    letter-spacing:-.01em;
+    color:var(--text-1);
+}
+
+.tool .readout.points,
+.tool .readout.count{color:var(--text-2)}
+
+.tool .readout.target.live{
+    color:var(--text-1);
+    box-shadow:inset 2px 0 0 var(--brand-500);
+}
+
+/* AREA: the hero figure is a count that is often zero, so an empty box has to
+   look empty instead of wearing the brand seam like a result. */
+.tool-region .readout.big:not(.live){
+    color:var(--text-4);
+    box-shadow:inset 2px 0 0 var(--line-3);
+}
+
+/* ── 5. CALLOUTS (no-selection gates, cap warnings) ──────── */
+
+.tool .callout{
+    display:grid;
+    grid-template-columns:16px minmax(0,1fr);
+    align-items:start;
+    gap:9px;
+    padding:11px 12px;
+    background:var(--surface-3);
+    border:1px solid var(--line-1);
+    border-radius:var(--r-3);
+    box-shadow:inset 2px 0 0 var(--info);
+}
+.tool .callout.warn{box-shadow:inset 2px 0 0 var(--yellow)}
+
+.tool .callout-i{display:flex;color:var(--info);margin-top:1px}
+.tool .callout.warn .callout-i{color:var(--yellow)}
+
+.tool .callout-t{
+    font-size:12px;
+    line-height:1.55;
+    color:var(--text-2);
+}
+
+/* ── 6. KEY LISTS  (the HOW TO USE block) ────────────────── */
+
+.tool .keys{
+    list-style:none;
+    margin:0;
+    padding:0;
+}
+
+/* The same label column as every .row in the panel, the one
+   `--row-lab` number declared on #panel, so the keycaps line up with
+   the controls above them instead of starting their own grid. */
+.tool .keys-r{
+    display:grid;
+    grid-template-columns:var(--row-lab,96px) minmax(0,1fr);
+    align-items:center;
+    gap:10px;
+    min-height:24px;
+    padding:2px 0;
+}
+
+.tool .keys-r .kbds{justify-self:start}
+
+.tool .keys-t{
+    font-size:11.5px;
+    line-height:1.5;
+    color:var(--text-3);
+}
+
+/* ── 7. SMALL ICON BUTTONS ───────────────────────────────── */
+
+.tool .ibtn{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex:0 0 auto;
+    width:28px;
+    height:28px;
+    padding:0;
+    background:var(--surface-3);
+    border:1px solid var(--line-2);
+    border-radius:var(--r-2);
+    color:var(--text-3);
+    cursor:pointer;
+    transition:background var(--fast) var(--ease),color var(--fast) var(--ease),border-color var(--fast) var(--ease);
+}
+.tool .ibtn:hover{background:var(--surface-4);border-color:var(--line-3);color:var(--text-1)}
+.tool .ibtn.danger:hover{border-color:var(--red);color:var(--red)}
+.tool .ibtn:focus-visible{outline:2px solid var(--brand-a40);outline-offset:1px}
+
+/* ── 8. TEXT FIELD ───────────────────────────────────────── */
+
+.tool .tool-input{
+    width:100%;
+    height:var(--field-h);
+    padding:0 10px;
+    background:var(--surface-1);
+    border:1px solid var(--line-2);
+    border-radius:var(--r-2);
+    color:var(--text-1);
+    font-size:var(--fs-sm);
+    outline:none;
+    transition:border-color var(--fast) var(--ease);
+}
+.tool .tool-input::placeholder{color:var(--text-5)}
+.tool .tool-input:focus{border-color:var(--brand-a40)}
+
+/* ── 9. PLACE, model card ───────────────────────────────── */
+
+.tool .card{
+    display:grid;
+    grid-template-columns:32px minmax(0,1fr) 16px;
+    align-items:center;
+    gap:11px;
+    width:100%;
+    padding:10px 12px;
+    background:var(--surface-3);
+    border:1px solid var(--line-2);
+    border-radius:var(--r-3);
+    box-shadow:inset 2px 0 0 var(--brand-500);
+    text-align:left;
+    cursor:pointer;
+    transition:background var(--fast) var(--ease),border-color var(--fast) var(--ease);
+}
+.tool .card:hover{background:var(--surface-4);border-color:var(--line-3)}
+.tool .card:focus-visible{outline:2px solid var(--brand-a40);outline-offset:1px}
+
+.tool .card.empty{
+    border-style:dashed;
+    border-color:var(--line-3);
+    background:var(--surface-1);
+    box-shadow:none;
+}
+
+.tool .card-i{
+    display:flex;align-items:center;justify-content:center;
+    width:32px;height:32px;
+    border-radius:var(--r-2);
+    background:var(--brand-a10);
+    color:var(--brand-400);
+}
+.tool .card.empty .card-i{background:var(--surface-3);color:var(--text-5)}
+
+.tool .card-t{display:flex;flex-direction:column;gap:3px;min-width:0}
+
+.tool .card-n{
+    font-size:12px;
+    color:var(--text-1);
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+}
+.tool .card.empty .card-n{color:var(--text-4)}
+
+.tool .card-s{
+    font-size:12px;
+    color:var(--text-4);
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+}
+
+.tool .card-c{display:flex;align-items:center;justify-content:flex-end;color:var(--text-4)}
+
+/* ── 10. SCATTER, weighted prop palette ─────────────────── */
+
+/* The "01, 02…" row counters are retired here too (pedido do Gonçalo). They
+   were generated in CSS rather than in JS, which is why they outlived the
+   sweep that took the rest of them out. The column they occupied goes with
+   them, leaving it would just be a 26px hole. */
+.tool .pal{
+    display:flex;
+    flex-direction:column;
+    gap:5px;
+}
+
+.tool .pal-r{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) 36px 60px 26px;
+    align-items:center;
+    gap:7px;
+    padding:6px 8px;
+    background:var(--surface-1);
+    border:1px solid var(--line-1);
+    border-radius:var(--r-2);
+    transition:background var(--fast) var(--ease);
+}
+.tool .pal-r:hover{background:var(--surface-3)}
+
+.tool .pal-n{
+    font-size:12px;
+    color:var(--text-1);
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+}
+
+.tool .pal-p{
+    text-align:right;
+    font-size:var(--fs-xs);
+    color:var(--brand-400);
+}
+
+.tool .pal-w{width:60px}
+
+/* Empty palette: the dashed strip IS the "add a prop" affordance. */
+.tool .pal > .note{
+    padding:16px 12px;
+    text-align:center;
+    color:var(--text-5);
+    border:1px dashed var(--line-3);
+    border-radius:var(--r-2);
+    background:var(--surface-1);
+}
+
+/* ── 11. LIGHT, presets ─────────────────────────────────── */
+
+.tool .lit-presets{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    margin-top:9px;
+}
+
+.tool-light .acts .btn{flex:1 1 40%}
+
+/* ── 12. PREFAB, cards ──────────────────────────────────── */
+
+.tool .pf{
+    display:flex;
+    flex-direction:column;
+    gap:5px;
+}
+
+.tool .pf-r{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    align-items:center;
+    gap:9px;
+    padding:9px 10px;
+    background:var(--surface-1);
+    border:1px solid var(--line-1);
+    border-radius:var(--r-2);
+    transition:background var(--fast) var(--ease),box-shadow var(--fast) var(--ease);
+}
+.tool .pf-r:hover{background:var(--surface-3);box-shadow:inset 2px 0 0 var(--brand-500)}
+
+.tool .pf-t{display:flex;flex-direction:column;gap:3px;min-width:0}
+
+.tool .pf-n{
+    font-size:var(--fs-md);
+    color:var(--text-1);
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+}
+
+.tool .pf-m{
+    font-size:var(--fs-xs);
+    letter-spacing:var(--track-label);
+    color:var(--text-4);
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+}
+
+.tool .pf-a{display:flex;align-items:center;gap:4px}
+
+/* ── 13. MEASURE, legs, totals, raw table ───────────────── */
+
+/* One leg of the tape per row: which two points, how long, and the
+   climb when there is one. Reads top-to-bottom like the tape itself. */
+.tool .legs{
+    display:flex;
+    flex-direction:column;
+    border:1px solid var(--line-1);
+    border-radius:var(--r-3);
+    overflow:hidden;
+    min-width:0;
+}
+
+/* .row-c is a flex row and only hands `flex:1` to the controls it knows, so a
+   block the caller built has to claim the column itself or it shrinks to its
+   content and floats short of the right edge. */
+.tool .row-c > .legs,
+.tool .row-c > .stats,
+.tool .row-c > .ms-wrap{flex:1 1 auto;width:100%}
+
+.tool .leg{
+    display:flex;
+    align-items:baseline;
+    gap:8px;
+    padding:7px 10px;
+    background:var(--surface-1);
+    font-variant-numeric:tabular-nums;
+}
+.tool .leg + .leg{border-top:1px solid var(--line-1)}
+
+.tool .leg-i{
+    flex:0 0 auto;
+    font-size:var(--fs-xs);
+    letter-spacing:var(--track-label);
+    color:var(--text-4);
+}
+
+.tool .leg-v{
+    flex:1 1 auto;
+    text-align:right;
+    font-size:var(--fs-sm);
+    color:var(--text-1);
+}
+
+.tool .leg-z{
+    flex:0 0 auto;
+    min-width:62px;
+    text-align:right;
+    font-size:var(--fs-xs);
+    color:var(--text-4);
+}
+
+.tool .leg-empty{
+    padding:18px 10px;
+    text-align:center;
+    background:var(--surface-1);
+    font-size:var(--fs-xs);
+    letter-spacing:var(--track-label);
+    color:var(--text-5);
+}
+
+.tool .ms-wrap{
+    overflow-x:auto;
+    margin:0 -2px;
+    padding:0 2px;
+}
+
+.tool .ms{
+    width:100%;
+    border-collapse:collapse;
+    font-size:var(--fs-sm);
+    font-variant-numeric:tabular-nums;
+}
+
+.tool .ms th{
+    padding:0 7px 6px;
+    text-align:right;
+    font-size:var(--fs-xs);
+    font-weight:500;
+    letter-spacing:var(--track-label);
+    color:var(--text-4);
+    border-bottom:1px solid var(--line-2);
+}
+/* every column is a number now, the old left-aligned "#" index is gone */
+
+.tool .ms td{
+    padding:5px 7px;
+    text-align:right;
+    color:var(--text-2);
+    border-bottom:1px solid var(--line-1);
+}
+
+.tool .ms tbody tr:hover td{background:var(--surface-2)}
+
+.tool .ms .ms-l{color:var(--text-1)}
+
+.tool .ms .ms-empty td{
+    padding:22px 7px;
+    text-align:center;
+    color:var(--text-5);
+    letter-spacing:var(--track-label);
+}
+.tool .ms .ms-empty:hover td{background:transparent}
+
+.tool .stats{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:7px;
+}
+
+.tool .stat{
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+    padding:11px 12px;
+    background:var(--surface-1);
+    border:1px solid var(--line-1);
+    border-radius:var(--r-3);
+    min-width:0;
+}
+.tool .stat:first-child{border-color:var(--brand-a25);background:var(--brand-a06)}
+
+.tool .stat-l{
+    font-size:var(--fs-xs);
+    letter-spacing:var(--track-label);
+    color:var(--text-4);
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+}
+
+.tool .stat-v{
+    font-size:var(--fs-xl);
+    line-height:1.1;
+    color:var(--text-1);
+    font-variant-numeric:tabular-nums;
+}

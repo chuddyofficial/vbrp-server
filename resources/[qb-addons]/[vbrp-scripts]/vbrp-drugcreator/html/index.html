@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Drug Creator</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div id="growzone-screen" class="screen hidden">
+        <div class="panel">
+            <div class="panel-header">
+                <h1>Grow Zone</h1>
+                <button class="close-btn" id="growzone-close">&times;</button>
+            </div>
+            <div class="slot-grid" id="growzone-slots"></div>
+        </div>
+    </div>
+
+    <div id="recipe-screen" class="screen hidden">
+        <div class="panel">
+            <div class="panel-header">
+                <h1>Lab Recipe</h1>
+                <button class="close-btn" id="recipe-close">&times;</button>
+            </div>
+
+            <div class="recipe-body">
+                <div class="recipe-column">
+                    <label>Search Item</label>
+                    <input type="text" id="item-search" placeholder="Search by name...">
+                    <div class="item-list" id="item-results"></div>
+                </div>
+
+                <div class="recipe-column">
+                    <label>Selected Item</label>
+                    <div id="selected-item" class="selected-item">
+                        <span class="muted">No item selected</span>
+                    </div>
+
+                    <label for="strain-name">Strain / Batch Name</label>
+                    <input type="text" id="strain-name" maxlength="100" placeholder="e.g. Purple Haze">
+
+                    <label for="effect-preset">Effect Preset</label>
+                    <select id="effect-preset"></select>
+
+                    <button id="recipe-save" class="primary-btn">Save Recipe</button>
+                    <p id="recipe-error" class="error-text"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/script.js"></script>
+</body>
+</html>

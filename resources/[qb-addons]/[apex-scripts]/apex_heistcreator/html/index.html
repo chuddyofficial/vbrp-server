@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<title>Apex Heist Creator</title>
+<link rel="stylesheet" href="css/tokens.css?v=38">
+<link rel="stylesheet" href="css/base.css?v=38">
+<link rel="stylesheet" href="css/shell.css?v=38">
+<link rel="stylesheet" href="css/panels.css?v=38">
+<link rel="stylesheet" href="css/overlays.css?v=38">
+<link rel="stylesheet" href="css/hud.css?v=38">
+<link rel="stylesheet" href="css/minigames.css?v=38">
+</head>
+<!-- UI stays hidden until Lua sends 'open'; app.js swaps the body class. -->
+<body class="closed">
+
+<!-- world input layer: every pointer event is forwarded to Lua from here -->
+<div id="capture"></div>
+
+<div id="hud">
+    <div id="hud-cross"></div>
+    <div id="hud-hover"></div>
+</div>
+
+<header id="topbar" class="ui">
+    <div id="tb-left"></div>
+    <div id="tb-center"></div>
+    <div id="tb-right"></div>
+</header>
+
+<nav id="rail" class="ui">
+    <div id="rail-tools"></div>
+    <div id="rail-foot"></div>
+</nav>
+
+<aside id="drawer" class="ui">
+    <div id="drawer-head"></div>
+    <div id="drawer-body"></div>
+</aside>
+
+<aside id="panel" class="ui">
+    <div id="panel-tabs"></div>
+    <div id="panel-body"></div>
+</aside>
+
+<footer id="status" class="ui">
+    <div id="st-left"></div>
+    <div id="st-center"></div>
+    <div id="st-right"></div>
+</footer>
+
+<!-- player-side surfaces: live outside the creator chrome -->
+<div id="worldicon" hidden>
+    <div class="wi-ring"><span class="wi-i"></span></div>
+    <div class="wi-tag"><span class="wi-key">E</span><span class="wi-label"></span></div>
+</div>
+<section id="heisthud"></section>
+<section id="minigame"></section>
+<section id="result"></section>
+<section id="ropetune"></section>
+
+<div id="overlays">
+    <div id="palette"></div>
+    <div id="modal-root"></div>
+    <div id="ctx"></div>
+    <div id="progress"></div>
+    <div id="toasts"></div>
+</div>
+
+<script src="js/core.js?v=38"></script>
+<script src="js/shell.js?v=38"></script>
+<script src="js/library.js?v=38"></script>
+<script src="js/editor.js?v=38"></script>
+<script src="js/ai.js?v=38"></script>
+<script src="js/dialogs.js?v=38"></script>
+<script src="js/hud.js?v=38"></script>
+<script src="js/minigames.js?v=38"></script>
+<script src="js/app.js?v=38"></script>
+</body>
+</html>

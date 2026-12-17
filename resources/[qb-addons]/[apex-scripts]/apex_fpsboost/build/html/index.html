@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Apex FPS Boost</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" crossorigin="anonymous" />
+</head>
+<body>
+
+<div id="app" class="hidden">
+
+  <!-- ═══ PANEL ═══ -->
+  <div class="panel" id="panel">
+
+    <!-- Header -->
+    <div class="panel-header">
+      <div class="panel-header-left">
+        <div class="panel-logo">
+          <i class="fa-solid fa-rocket"></i>
+        </div>
+        <div>
+          <div class="panel-title" id="txt-panel-title">FPS Boost</div>
+          <div class="panel-subtitle" id="txt-panel-subtitle">Performance Optimizer</div>
+        </div>
+      </div>
+      <div class="panel-header-right">
+        <div class="fps-badge">
+          <i class="fa-solid fa-display"></i>
+          <span id="fps-value">--</span>
+          <span id="txt-fps-label">FPS</span>
+        </div>
+        <button class="close-btn" id="btn-close" title="Close">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Quick actions bar -->
+    <div class="profile-bar">
+      <div class="profile-actions">
+        <button class="btn-sm" id="btn-enable-all">
+          <i class="fa-solid fa-toggle-on"></i>
+          <span id="txt-enable-all">Enable All</span>
+        </button>
+        <button class="btn-sm" id="btn-disable-all">
+          <i class="fa-solid fa-toggle-off"></i>
+          <span id="txt-disable-all">Disable All</span>
+        </button>
+        <button class="btn-sm btn-del" id="btn-reset">
+          <i class="fa-solid fa-rotate-left"></i>
+          <span id="txt-btn-reset">Reset</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab active" data-tab="graphics"><i class="fa-solid fa-display"></i><span id="txt-tab-graphics">Graphics</span></button>
+      <button class="tab" data-tab="world"><i class="fa-solid fa-globe"></i><span id="txt-tab-world">World</span></button>
+      <button class="tab" data-tab="weather"><i class="fa-solid fa-cloud-sun-rain"></i><span id="txt-tab-weather">Weather</span></button>
+      <button class="tab" data-tab="presets"><i class="fa-solid fa-layer-group"></i><span id="txt-tab-presets">Presets</span></button>
+      <button class="tab" data-tab="advanced"><i class="fa-solid fa-wrench"></i><span id="txt-tab-advanced">Advanced</span></button>
+    </div>
+
+    <!-- Content -->
+    <div class="panel-body">
+
+      <!-- ── GRAPHICS TAB ─────────────────────── -->
+      <div class="tab-content active" id="tab-graphics">
+        <div class="section-grid">
+
+          <!-- Toggles column -->
+          <div class="card">
+            <div class="card-title"><i class="fa-solid fa-eye"></i> Visual Effects</div>
+            <div class="toggle-list">
+              <div class="toggle-row" data-key="shadows">
+                <span id="txt-sec-shadows">Shadows</span>
+                <div class="toggle-switch"><div class="toggle-thumb"></div></div>
+              </div>
+              <div class="toggle-row" data-key="reflections">
+                <span id="txt-sec-reflections">Reflections</span>
+                <div class="toggle-switch"><div class="toggle-thumb"></div></div>
+              </div>
+              <div class="toggle-row" data-key="particles">
+                <span id="txt-sec-particles">Particles</span>
+                <div class="toggle-switch"><div class="toggle-thumb"></div></div>
+              </div>
+              <div class="toggle-row" data-key="grass">
+                <span id="txt-sec-grass">Grass</span>
+                <div class="toggle-switch"><div class="toggle-thumb"></div></div>
+              </div>
+              <div class="toggle-row" data-key="postFX">
+                <span id="txt-sec-postfx">Post FX</span>
+                <div class="toggle-switch"><div class="toggle-thumb"></div></div>
+              </div>
+              <div class="toggle-row" data-key="ambientOcclusion">
+                <span id="txt-sec-ao">Ambient Occlusion</span>
+                <div class="toggle-switch"><div class="toggle-thumb"></div></div>
+              </div>
+              <div class="toggle-row" data-key="motionBlur">
+                <span id="txt-sec-motionblur">Motion Blur</span>
+                <div class="toggle-switch"><div class="toggle-thumb"></div></div>
+              </div>
+              <div class="toggle-row" data-key="depthOfField">
+                <span id="txt-sec-dof">Depth of Field</span>
+                <div class="toggle-switch"><div class="toggle-thumb"></div></div>
+              </div>
+              <div class="toggle-row" data-key="tessellation">
+                <span id="txt-sec-tessellation">Tessellation</span>
+                <div class="toggle-switch"><div class="toggle-thumb"></div></div>
+              </div>
+              <div class="toggle-row" data-key="longShadows">
+                <span id="txt-sec-longshadows">Long Shadows</span>
+                <div class="toggle-switch"><div class="toggle-thumb"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sliders column -->
+          <div class="card">
+            <div class="card-title"><i class="fa-solid fa-sliders"></i> Rendering</div>
+            <div class="slider-list">
+
+              <div class="slider-row">
+                <div class="slider-header">
+                  <span id="txt-lbl-lod">LOD Multiplier</span>
+                  <span class="slider-value" id="val-lodMultiplier">1.0</span>
+                </div>
+                <input type="range" class="apex-slider" data-key="lodMultiplier" min="0.1" max="2.0" step="0.1" value="1.0" />
+                <div class="slider-hints"><span>0.1</span><span>Best Quality</span><span>2.0</span></div>
+              </div>
+
+              <div class="slider-row">
+                <div class="slider-header">
+                  <span id="txt-lbl-shadowdist">Shadow Distance</span>
+                  <span class="slider-value" id="val-shadowDistance">500<span class="unit">m</span></span>
+                </div>
+                <input type="range" class="apex-slider" data-key="shadowDistance" min="100" max="2000" step="100" value="500" />
+                <div class="slider-hints"><span>100m</span><span></span><span>2000m</span></div>
+              </div>
+
+              <div class="slider-row">
+                <div class="slider-header">
+                  <span id="txt-lbl-renderdist">Render Distance</span>
+                  <span class="slider-value" id="val-renderDistance">1500<span class="unit">m</span></span>
+                </div>
+                <input type="range" class="apex-slider" data-key="renderDistance" min="500" max="3000" step="100" value="1500" />
+                <div class="slider-hints"><span>500m</span><span></span><span>3000m</span></div>
+              </div>
+
+              <div class="slider-row">
+                <div class="slider-header">
+                  <span id="txt-lbl-distscaling">Distance Scaling</span>
+                  <span class="slider-value" id="val-distanceScaling">1.0</span>
+                </div>
+                <input type="range" class="apex-slider" data-key="distanceScaling" min="0.0" max="1.0" step="0.05" value="1.0" />
+                <div class="slider-hints"><span>0.0</span><span></span><span>1.0</span></div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── WORLD TAB ─────────────────────────── -->
+      <div class="tab-content" id="tab-world">
+        <div class="section-grid">
+          <div class="card">
+            <div class="card-title"><i class="fa-solid fa-person-walking"></i> Pedestrians</div>
+            <div class="toggle-list">
+              <div class="toggle-row" data-key="ambientPeds">
+                <span id="txt-sec-ambientpeds">Ambient Peds</span>
+                <div class="toggle-switch"><div class="toggle-thumb"></div></div>
+              </div>
+            </div>
+            <div class="slider-list" style="margin-top:12px">
+              <div class="slider-row">
+                <div class="slider-header">
+                  <span id="txt-sec-peddensity">Ped Density</span>
+                  <span class="slider-value" id="val-pedDensity">1.0</span>
+                </div>
+                <input type="range" class="apex-slider" data-key="pedDensity" min="0.0" max="1.0" step="0.05" value="1.0" />
+                <div class="slider-hints"><span>0%</span><span></span><span>100%</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><i class="fa-solid fa-car"></i> Vehicles</div>
+            <div class="toggle-list">
+              <div class="toggle-row" data-key="ambientVehicles">
+                <span id="txt-sec-ambientveh">Ambient Vehicles</span>
+                <div class="toggle-switch"><div class="toggle-thumb"></div></div>
+              </div>
+              <div class="toggle-row" data-key="parkedVehicles">
+                <span id="txt-sec-parkedveh">Parked Vehicles</span>
+                <div class="toggle-switch"><div class="toggle-thumb"></div></div>
+              </div>
+            </div>
+            <div class="slider-list" style="margin-top:12px">
+              <div class="slider-row">
+                <div class="slider-header">
+                  <span id="txt-sec-vehdensity">Vehicle Density</span>
+                  <span class="slider-value" id="val-vehicleDensity">1.0</span>
+                </div>
+                <input type="range" class="apex-slider" data-key="vehicleDensity" min="0.0" max="1.0" step="0.05" value="1.0" />
+                <div class="slider-hints"><span>0%</span><span></span><span>100%</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── WEATHER TAB ────────────────────────── -->
+      <div class="tab-content" id="tab-weather">
+        <div class="card card-full">
+          <div class="card-title"><i class="fa-solid fa-cloud-sun-rain"></i> Atmosphere</div>
+          <div class="toggle-list toggle-list-2col">
+            <div class="toggle-row" data-key="rain">
+              <div class="toggle-label-icon"><i class="fa-solid fa-cloud-rain"></i><span id="txt-sec-rain">Rain</span></div>
+              <div class="toggle-switch"><div class="toggle-thumb"></div></div>
+            </div>
+            <div class="toggle-row" data-key="wind">
+              <div class="toggle-label-icon"><i class="fa-solid fa-wind"></i><span id="txt-sec-wind">Wind</span></div>
+              <div class="toggle-switch"><div class="toggle-thumb"></div></div>
+            </div>
+            <div class="toggle-row" data-key="volumetricFog">
+              <div class="toggle-label-icon"><i class="fa-solid fa-smog"></i><span id="txt-sec-fog">Volumetric Fog</span></div>
+              <div class="toggle-switch"><div class="toggle-thumb"></div></div>
+            </div>
+            <div class="toggle-row" data-key="distantLights">
+              <div class="toggle-label-icon"><i class="fa-solid fa-lightbulb"></i><span id="txt-sec-distlights">Distant Lights</span></div>
+              <div class="toggle-switch"><div class="toggle-thumb"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── PRESETS TAB ────────────────────────── -->
+      <div class="tab-content" id="tab-presets">
+        <div class="preset-grid" id="preset-grid">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- ── ADVANCED TAB ───────────────────────── -->
+      <div class="tab-content" id="tab-advanced">
+        <div class="card card-full">
+          <div class="card-title"><i class="fa-solid fa-circle-info"></i> About</div>
+          <div class="about-block">
+            <div class="about-row"><i class="fa-solid fa-rocket"></i><span>apex_fpsboost v1.0.0</span></div>
+            <div class="about-row"><i class="fa-solid fa-shield-halved"></i><span>Compatible: ESX · QBCore · QBox · Standalone</span></div>
+            <div class="about-row"><i class="fa-solid fa-database"></i><span id="txt-db-status">DB Persistence: Enabled</span></div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /panel-body -->
+
+    <!-- Footer -->
+    <div class="panel-footer">
+      <button class="btn-primary" id="btn-save">
+        <i class="fa-solid fa-floppy-disk"></i>
+        <span id="txt-btn-save">Save Settings</span>
+      </button>
+    </div>
+
+  </div><!-- /panel -->
+
+</div><!-- /app -->
+
+<script src="js/app.js"></script>
+</body>
+</html>

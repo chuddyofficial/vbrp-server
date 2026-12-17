@@ -1,0 +1,8 @@
+Citizen.CreateThread(function()
+    AddTextEntry('weapon_927g3_1', 'G17 Gen3')
+    AddTextEntry('weapon_927_g201omm_1', 'Glock 20 10mm')
+    AddTextEntry('weapon_927_gripglock19_1', 'G19 Grip')
+    AddTextEntry('weapon_927_fake23_1', 'Fake 23')
+    AddTextEntry('weapon_927_fake45_1', 'Fake 45')
+    AddTextEntry('weapon_927_jeff23_1', 'Jeff 23')
+end)
