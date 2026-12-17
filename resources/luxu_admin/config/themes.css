@@ -1,0 +1,19 @@
+/* Add your custom themes here */
+
+/* Vice Beach: neon cyan and magenta on deep navy */
+.vbrp {
+  --background: 200 40% 98%; --foreground: 226 40% 8%; --muted: 200 30% 93%; --muted-foreground: 222 14% 40%;
+  --popover: 0 0% 100%; --popover-foreground: 226 40% 8%; --card: 0 0% 100%; --card-foreground: 226 40% 8%;
+  --border: 200 25% 88%; --input: 200 25% 88%; --primary: 190 95% 34%; --primary-foreground: 0 0% 100%;
+  --secondary: 200 25% 92%; --secondary-foreground: 226 40% 12%; --accent: 322 75% 48%; --accent-foreground: 0 0% 100%;
+  --destructive: 0 80% 55%; --destructive-foreground: 0 0% 100%; --ring: 190 95% 34%;
+  --chart-1: 190 95% 34%; --chart-2: 322 75% 48%; --chart-3: 262 70% 55%; --chart-4: 43 90% 50%; --chart-5: 152 60% 38%; --radius: .75rem;
+}
+.vbrp.dark {
+  --background: 226 38% 7%; --foreground: 210 40% 98%; --muted: 226 28% 13%; --muted-foreground: 220 14% 66%;
+  --popover: 226 40% 6%; --popover-foreground: 210 40% 98%; --card: 226 32% 10%; --card-foreground: 210 40% 98%;
+  --border: 226 24% 18%; --input: 226 24% 18%; --primary: 188 94% 43%; --primary-foreground: 226 40% 6%;
+  --secondary: 226 24% 17%; --secondary-foreground: 210 40% 98%; --accent: 322 81% 54%; --accent-foreground: 0 0% 100%;
+  --destructive: 0 72% 55%; --destructive-foreground: 0 0% 100%; --ring: 188 94% 43%;
+  --chart-1: 188 94% 43%; --chart-2: 322 81% 54%; --chart-3: 262 83% 66%; --chart-4: 43 96% 56%; --chart-5: 152 69% 45%;
+}

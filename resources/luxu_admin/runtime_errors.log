@@ -1,0 +1,296 @@
+
+[2026-07-27T17:37:36.197Z] [unhandledRejection] RangeError: Shard 0 not found
+    at SimpleShardingStrategy.send (eval at loadRuntimeModule (@luxu_admin/server/index.js:254:1497), <anonymous>:155:945)
+    at WebSocketManager2.send (eval at loadRuntimeModule (@luxu_admin/server/index.js:254:1497), <anonymous>:155:5490)
+    at WebSocketManager2.broadcast (eval at loadRuntimeModule (@luxu_admin/server/index.js:254:1497), <anonymous>:156:4394)
+    at ClientPresence2.set (eval at loadRuntimeModule (@luxu_admin/server/index.js:254:1497), <anonymous>:156:102614)
+    at ClientUser.setPresence (eval at loadRuntimeModule (@luxu_admin/server/index.js:254:1497), <anonymous>:155:24814)
+    at applyConfiguredPresence (@luxu_admin/server/index.js:420:1010)
+    at onReady (@luxu_admin/server/index.js:420:1856)
+    at Client.<anonymous> (@luxu_admin/server/index.js:420:5518)
+    at Client.emit (node:events:519:28)
+    at WebSocketManager2.triggerClientReady (eval at loadRuntimeModule (@luxu_admin/server/index.js:254:1497), <anonymous>:156:5573)
+[2026-07-27T17:37:36.201Z] [warning] UnhandledPromiseRejectionWarning: RangeError: Shard 0 not found
+    at SimpleShardingStrategy.send (eval at loadRuntimeModule (@luxu_admin/server/index.js:254:1497), <anonymous>:155:945)
+    at WebSocketManager2.send (eval at loadRuntimeModule (@luxu_admin/server/index.js:254:1497), <anonymous>:155:5490)
+    at WebSocketManager2.broadcast (eval at loadRuntimeModule (@luxu_admin/server/index.js:254:1497), <anonymous>:156:4394)
+    at ClientPresence2.set (eval at loadRuntimeModule (@luxu_admin/server/index.js:254:1497), <anonymous>:156:102614)
+    at ClientUser.setPresence (eval at loadRuntimeModule (@luxu_admin/server/index.js:254:1497), <anonymous>:155:24814)
+    at applyConfiguredPresence (@luxu_admin/server/index.js:420:1010)
+    at onReady (@luxu_admin/server/index.js:420:1856)
+    at Client.<anonymous> (@luxu_admin/server/index.js:420:5518)
+    at Client.emit (node:events:519:28)
+    at WebSocketManager2.triggerClientReady (eval at loadRuntimeModule (@luxu_admin/server/index.js:254:1497), <anonymous>:156:5573)
+    at emitUnhandledRejectionWarning (node:internal/process/promises:301:15)
+    at alwaysWarnUnhandledRejectionsMode (node:internal/process/promises:375:3)
+    at processPromiseRejections (node:internal/process/promises:475:17)
+    at process.processTicksAndRejections (node:internal/process/task_queues:106:32)
+[2026-07-27T17:37:36.201Z] [warning] RangeError: Shard 0 not found
+    at SimpleShardingStrategy.send (eval at loadRuntimeModule (@luxu_admin/server/index.js:254:1497), <anonymous>:155:945)
+    at WebSocketManager2.send (eval at loadRuntimeModule (@luxu_admin/server/index.js:254:1497), <anonymous>:155:5490)
+    at WebSocketManager2.broadcast (eval at loadRuntimeModule (@luxu_admin/server/index.js:254:1497), <anonymous>:156:4394)
+    at ClientPresence2.set (eval at loadRuntimeModule (@luxu_admin/server/index.js:254:1497), <anonymous>:156:102614)
+    at ClientUser.setPresence (eval at loadRuntimeModule (@luxu_admin/server/index.js:254:1497), <anonymous>:155:24814)
+    at applyConfiguredPresence (@luxu_admin/server/index.js:420:1010)
+    at onReady (@luxu_admin/server/index.js:420:1856)
+    at Client.<anonymous> (@luxu_admin/server/index.js:420:5518)
+    at Client.emit (node:events:519:28)
+    at WebSocketManager2.triggerClientReady (eval at loadRuntimeModule (@luxu_admin/server/index.js:254:1497), <anonymous>:156:5573)
+[2026-07-27T19:51:05.929Z] [unhandledRejection] Error: Error in nested ref call for luxu_admin. 
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:114:12
+    at Number.__cfx_wrap_32230 (/home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:24:12)
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:30:16
+    at Object.giveVehicleKeys (/home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:94:11)
+    at Object.giveVehicleKeys (@luxu_admin/server/index.js:3:13736)
+    at @luxu_admin/server/index.js:444:19915
+    at @luxu_admin/server/index.js:254:78892
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:523:30
+    at Number.__cfx_wrap_32229 (/home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:24:12)
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:30:16
+[2026-07-27T19:51:05.935Z] [warning] UnhandledPromiseRejectionWarning: Error: Error in nested ref call for luxu_admin. 
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:114:12
+    at Number.__cfx_wrap_32230 (/home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:24:12)
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:30:16
+    at Object.giveVehicleKeys (/home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:94:11)
+    at Object.giveVehicleKeys (@luxu_admin/server/index.js:3:13736)
+    at @luxu_admin/server/index.js:444:19915
+    at @luxu_admin/server/index.js:254:78892
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:523:30
+    at Number.__cfx_wrap_32229 (/home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:24:12)
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:30:16
+    at emitUnhandledRejectionWarning (node:internal/process/promises:301:15)
+    at alwaysWarnUnhandledRejectionsMode (node:internal/process/promises:375:3)
+    at processPromiseRejections (node:internal/process/promises:475:17)
+    at processTicksAndRejections (node:internal/process/task_queues:106:32)
+    at process.runNextTicks [as _tickCallback] (node:internal/process/task_queues:69:3)
+    at onTick (/home/container/alpine/opt/cfx-server/citizen//scripting/v8/timer.js:227:28)
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/timer.js:270:13
+    at Number.__cfx_wrap_32232 (/home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:24:12)
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:30:16
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/timer.js:269:16
+[2026-07-27T19:51:05.935Z] [warning] Error: Error in nested ref call for luxu_admin. 
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:114:12
+    at Number.__cfx_wrap_32230 (/home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:24:12)
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:30:16
+    at Object.giveVehicleKeys (/home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:94:11)
+    at Object.giveVehicleKeys (@luxu_admin/server/index.js:3:13736)
+    at @luxu_admin/server/index.js:444:19915
+    at @luxu_admin/server/index.js:254:78892
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:523:30
+    at Number.__cfx_wrap_32229 (/home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:24:12)
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:30:16
+[2026-07-27T19:52:33.373Z] [unhandledRejection] Error: Error in nested ref call for luxu_admin. 
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:114:12
+    at Number.__cfx_wrap_34037 (/home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:24:12)
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:30:16
+    at Object.giveVehicleKeys (/home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:94:11)
+    at Object.giveVehicleKeys (@luxu_admin/server/index.js:3:13736)
+    at @luxu_admin/server/index.js:444:19915
+    at @luxu_admin/server/index.js:254:78892
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:523:30
+    at Number.__cfx_wrap_34036 (/home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:24:12)
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:30:16
+[2026-07-27T19:52:33.375Z] [warning] UnhandledPromiseRejectionWarning: Error: Error in nested ref call for luxu_admin. 
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:114:12
+    at Number.__cfx_wrap_34037 (/home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:24:12)
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:30:16
+    at Object.giveVehicleKeys (/home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:94:11)
+    at Object.giveVehicleKeys (@luxu_admin/server/index.js:3:13736)
+    at @luxu_admin/server/index.js:444:19915
+    at @luxu_admin/server/index.js:254:78892
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:523:30
+    at Number.__cfx_wrap_34036 (/home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:24:12)
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:30:16
+    at emitUnhandledRejectionWarning (node:internal/process/promises:301:15)
+    at alwaysWarnUnhandledRejectionsMode (node:internal/process/promises:375:3)
+    at processPromiseRejections (node:internal/process/promises:475:17)
+    at processTicksAndRejections (node:internal/process/task_queues:106:32)
+    at process.runNextTicks [as _tickCallback] (node:internal/process/task_queues:69:3)
+    at onTick (/home/container/alpine/opt/cfx-server/citizen//scripting/v8/timer.js:227:28)
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/timer.js:270:13
+    at Number.__cfx_wrap_34039 (/home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:24:12)
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:30:16
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/timer.js:269:16
+[2026-07-27T19:52:33.375Z] [warning] Error: Error in nested ref call for luxu_admin. 
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:114:12
+    at Number.__cfx_wrap_34037 (/home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:24:12)
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:30:16
+    at Object.giveVehicleKeys (/home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:94:11)
+    at Object.giveVehicleKeys (@luxu_admin/server/index.js:3:13736)
+    at @luxu_admin/server/index.js:444:19915
+    at @luxu_admin/server/index.js:254:78892
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:523:30
+    at Number.__cfx_wrap_34036 (/home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:24:12)
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:30:16
+[2026-07-27T19:52:52.921Z] [unhandledRejection] Error: Error in nested ref call for luxu_admin. 
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:114:12
+    at Number.__cfx_wrap_34438 (/home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:24:12)
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:30:16
+    at Object.giveVehicleKeys (/home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:94:11)
+    at Object.giveVehicleKeys (@luxu_admin/server/index.js:3:13736)
+    at @luxu_admin/server/index.js:444:19915
+    at @luxu_admin/server/index.js:254:78892
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:523:30
+    at Number.__cfx_wrap_34437 (/home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:24:12)
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:30:16
+[2026-07-27T19:52:52.922Z] [warning] UnhandledPromiseRejectionWarning: Error: Error in nested ref call for luxu_admin. 
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:114:12
+    at Number.__cfx_wrap_34438 (/home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:24:12)
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:30:16
+    at Object.giveVehicleKeys (/home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:94:11)
+    at Object.giveVehicleKeys (@luxu_admin/server/index.js:3:13736)
+    at @luxu_admin/server/index.js:444:19915
+    at @luxu_admin/server/index.js:254:78892
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:523:30
+    at Number.__cfx_wrap_34437 (/home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:24:12)
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:30:16
+    at emitUnhandledRejectionWarning (node:internal/process/promises:301:15)
+    at alwaysWarnUnhandledRejectionsMode (node:internal/process/promises:375:3)
+    at processPromiseRejections (node:internal/process/promises:475:17)
+    at processTicksAndRejections (node:internal/process/task_queues:106:32)
+    at process.runNextTicks [as _tickCallback] (node:internal/process/task_queues:69:3)
+    at onTick (/home/container/alpine/opt/cfx-server/citizen//scripting/v8/timer.js:227:28)
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/timer.js:270:13
+    at Number.__cfx_wrap_34440 (/home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:24:12)
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:30:16
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/timer.js:269:16
+[2026-07-27T19:52:52.922Z] [warning] Error: Error in nested ref call for luxu_admin. 
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:114:12
+    at Number.__cfx_wrap_34438 (/home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:24:12)
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:30:16
+    at Object.giveVehicleKeys (/home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:94:11)
+    at Object.giveVehicleKeys (@luxu_admin/server/index.js:3:13736)
+    at @luxu_admin/server/index.js:444:19915
+    at @luxu_admin/server/index.js:254:78892
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:523:30
+    at Number.__cfx_wrap_34437 (/home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:24:12)
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:30:16
+[2026-07-27T19:58:26.399Z] [unhandledRejection] Error: Error in nested ref call for luxu_admin. 
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:114:12
+    at Number.__cfx_wrap_41239 (/home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:24:12)
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:30:16
+    at Object.giveVehicleKeys (/home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:94:11)
+    at Object.giveVehicleKeys (@luxu_admin/server/index.js:3:13736)
+    at @luxu_admin/server/index.js:444:19915
+    at @luxu_admin/server/index.js:254:78892
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:523:30
+    at Number.__cfx_wrap_41238 (/home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:24:12)
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:30:16
+[2026-07-27T19:58:26.401Z] [warning] UnhandledPromiseRejectionWarning: Error: Error in nested ref call for luxu_admin. 
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:114:12
+    at Number.__cfx_wrap_41239 (/home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:24:12)
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:30:16
+    at Object.giveVehicleKeys (/home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:94:11)
+    at Object.giveVehicleKeys (@luxu_admin/server/index.js:3:13736)
+    at @luxu_admin/server/index.js:444:19915
+    at @luxu_admin/server/index.js:254:78892
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:523:30
+    at Number.__cfx_wrap_41238 (/home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:24:12)
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:30:16
+    at emitUnhandledRejectionWarning (node:internal/process/promises:301:15)
+    at alwaysWarnUnhandledRejectionsMode (node:internal/process/promises:375:3)
+    at processPromiseRejections (node:internal/process/promises:475:17)
+    at processTicksAndRejections (node:internal/process/task_queues:106:32)
+    at process.runNextTicks [as _tickCallback] (node:internal/process/task_queues:69:3)
+    at onTick (/home/container/alpine/opt/cfx-server/citizen//scripting/v8/timer.js:227:28)
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/timer.js:270:13
+    at Number.__cfx_wrap_41241 (/home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:24:12)
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:30:16
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/timer.js:269:16
+[2026-07-27T19:58:26.401Z] [warning] Error: Error in nested ref call for luxu_admin. 
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:114:12
+    at Number.__cfx_wrap_41239 (/home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:24:12)
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:30:16
+    at Object.giveVehicleKeys (/home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:94:11)
+    at Object.giveVehicleKeys (@luxu_admin/server/index.js:3:13736)
+    at @luxu_admin/server/index.js:444:19915
+    at @luxu_admin/server/index.js:254:78892
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:523:30
+    at Number.__cfx_wrap_41238 (/home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:24:12)
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:30:16
+[2026-07-28T19:19:00.319Z] [unhandledRejection] Error: Error in nested ref call for luxu_admin. 
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:114:12
+    at Number.__cfx_wrap_1307480 (/home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:24:12)
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:30:16
+    at Object.giveVehicleKeys (/home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:94:11)
+    at Object.giveVehicleKeys (@luxu_admin/server/index.js:3:13736)
+    at @luxu_admin/server/index.js:444:19915
+    at @luxu_admin/server/index.js:254:78892
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:523:30
+    at Number.__cfx_wrap_1307479 (/home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:24:12)
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:30:16
+[2026-07-28T19:19:00.323Z] [warning] UnhandledPromiseRejectionWarning: Error: Error in nested ref call for luxu_admin. 
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:114:12
+    at Number.__cfx_wrap_1307480 (/home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:24:12)
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:30:16
+    at Object.giveVehicleKeys (/home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:94:11)
+    at Object.giveVehicleKeys (@luxu_admin/server/index.js:3:13736)
+    at @luxu_admin/server/index.js:444:19915
+    at @luxu_admin/server/index.js:254:78892
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:523:30
+    at Number.__cfx_wrap_1307479 (/home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:24:12)
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:30:16
+    at emitUnhandledRejectionWarning (node:internal/process/promises:301:15)
+    at alwaysWarnUnhandledRejectionsMode (node:internal/process/promises:375:3)
+    at processPromiseRejections (node:internal/process/promises:475:17)
+    at processTicksAndRejections (node:internal/process/task_queues:106:32)
+    at process.runNextTicks [as _tickCallback] (node:internal/process/task_queues:69:3)
+    at onTick (/home/container/alpine/opt/cfx-server/citizen//scripting/v8/timer.js:227:28)
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/timer.js:270:13
+    at Number.__cfx_wrap_1307482 (/home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:24:12)
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:30:16
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/timer.js:269:16
+[2026-07-28T19:19:00.323Z] [warning] Error: Error in nested ref call for luxu_admin. 
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:114:12
+    at Number.__cfx_wrap_1307480 (/home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:24:12)
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:30:16
+    at Object.giveVehicleKeys (/home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:94:11)
+    at Object.giveVehicleKeys (@luxu_admin/server/index.js:3:13736)
+    at @luxu_admin/server/index.js:444:19915
+    at @luxu_admin/server/index.js:254:78892
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:523:30
+    at Number.__cfx_wrap_1307479 (/home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:24:12)
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:30:16
+[2026-07-29T18:26:08.604Z] [unhandledRejection] Error: Error in nested ref call for luxu_admin. 
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:114:12
+    at Number.__cfx_wrap_21987 (/home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:24:12)
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:30:16
+    at Object.giveVehicleKeys (/home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:94:11)
+    at Object.giveVehicleKeys (@luxu_admin/server/index.js:3:13736)
+    at @luxu_admin/server/index.js:444:19915
+    at @luxu_admin/server/index.js:254:78892
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:523:30
+    at Number.__cfx_wrap_21986 (/home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:24:12)
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:30:16
+[2026-07-29T18:26:08.611Z] [warning] UnhandledPromiseRejectionWarning: Error: Error in nested ref call for luxu_admin. 
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:114:12
+    at Number.__cfx_wrap_21987 (/home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:24:12)
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:30:16
+    at Object.giveVehicleKeys (/home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:94:11)
+    at Object.giveVehicleKeys (@luxu_admin/server/index.js:3:13736)
+    at @luxu_admin/server/index.js:444:19915
+    at @luxu_admin/server/index.js:254:78892
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:523:30
+    at Number.__cfx_wrap_21986 (/home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:24:12)
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:30:16
+    at emitUnhandledRejectionWarning (node:internal/process/promises:301:15)
+    at alwaysWarnUnhandledRejectionsMode (node:internal/process/promises:375:3)
+    at processPromiseRejections (node:internal/process/promises:475:17)
+    at processTicksAndRejections (node:internal/process/task_queues:106:32)
+    at process.runNextTicks [as _tickCallback] (node:internal/process/task_queues:69:3)
+    at onTick (/home/container/alpine/opt/cfx-server/citizen//scripting/v8/timer.js:227:28)
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/timer.js:270:13
+    at Number.__cfx_wrap_21989 (/home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:24:12)
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:30:16
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/timer.js:269:16
+[2026-07-29T18:26:08.611Z] [warning] Error: Error in nested ref call for luxu_admin. 
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:114:12
+    at Number.__cfx_wrap_21987 (/home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:24:12)
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:30:16
+    at Object.giveVehicleKeys (/home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:94:11)
+    at Object.giveVehicleKeys (@luxu_admin/server/index.js:3:13736)
+    at @luxu_admin/server/index.js:444:19915
+    at @luxu_admin/server/index.js:254:78892
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:523:30
+    at Number.__cfx_wrap_21986 (/home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:24:12)
+    at /home/container/alpine/opt/cfx-server/citizen//scripting/v8/main.js:30:16
