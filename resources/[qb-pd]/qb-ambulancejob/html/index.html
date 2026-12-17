@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>VBRP death screen</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- screen edge tint: pulsing red while downed, dark when dead -->
+<div id="vig" class="layer">
+    <i class="v-red"></i>
+    <i class="v-dark"></i>
+    <i class="v-shade"></i>
+</div>
+
+<!-- ===================== downed / dead card ===================== -->
+<section id="card" class="layer">
+    <i class="accent"></i>
+
+    <div class="in">
+        <header class="hd">
+            <img class="badge" src="badge.png" alt="">
+            <div class="tag"><i></i><span id="tagTxt">DOWNED</span></div>
+            <div class="sp"></div>
+            <div class="ems none" id="ems">
+                <svg viewBox="0 0 24 24"><path d="M9.5 3h5v6.5H21v5h-6.5V21h-5v-6.5H3v-5h6.5z"/></svg>
+                <span id="emsTxt">No EMS on duty</span>
+            </div>
+        </header>
+
+        <div class="sec hero">
+            <div class="ring" id="ring">
+                <svg viewBox="0 0 200 200">
+                    <circle class="tk" cx="100" cy="100" r="95"/>
+                    <circle class="tk2" cx="100" cy="100" r="95"/>
+                    <circle class="core" cx="100" cy="100" r="67"/>
+                    <circle class="trk" cx="100" cy="100" r="80"/>
+                    <circle class="glo" id="glo" cx="100" cy="100" r="80" transform="rotate(-90 100 100)"/>
+                    <circle class="arc" id="arc" cx="100" cy="100" r="80" transform="rotate(-90 100 100)"/>
+                </svg>
+                <div class="head" id="head"><i></i></div>
+                <div class="rt">
+                    <div class="time" id="time">0:00</div>
+                    <div class="cap" id="cap">BLEEDING OUT</div>
+                </div>
+            </div>
+
+            <div class="hero-r">
+                <h1 id="title">You're down</h1>
+                <p class="sub" id="sub"></p>
+                <div class="chips gone" id="chips"></div>
+                <div class="ecg">
+                    <span class="heart" id="heart"><svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></span>
+                    <div class="wave">
+                        <svg viewBox="0 0 600 64" preserveAspectRatio="none">
+                            <defs>
+                                <linearGradient id="ecgFade" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="600" y2="0">
+                                    <stop offset="0" stop-color="#fff" stop-opacity="0.08"/>
+                                    <stop offset="0.45" stop-color="#fff" stop-opacity="0.55"/>
+                                    <stop offset="0.966" stop-color="#fff" stop-opacity="1"/>
+                                    <stop offset="0.967" stop-color="#fff" stop-opacity="0"/>
+                                </linearGradient>
+                                <mask id="ecgMask" maskUnits="userSpaceOnUse" x="0" y="-20" width="600" height="104">
+                                    <rect x="0" y="-20" width="600" height="104" fill="url(#ecgFade)"/>
+                                </mask>
+                            </defs>
+                            <line class="base" x1="0" y1="38" x2="600" y2="38"/>
+                            <g mask="url(#ecgMask)">
+                                <g id="ecgMove">
+                                    <path class="glow" id="ecgGlow" d="M0 38L600 38"/>
+                                    <path class="line" id="ecgLine" d="M0 38L600 38"/>
+                                </g>
+                            </g>
+                        </svg>
+                        <i class="dot" id="ecgDot"></i>
+                    </div>
+                    <div class="bpm"><b id="bpm">0</b><small>BPM</small></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="sec det">
+            <div class="col">
+                <div class="lbl">
+                    <svg class="st" viewBox="0 0 24 24"><g transform="rotate(-45 12 12)"><rect x="2" y="7.5" width="20" height="9" rx="4.5"/><path d="M9 7.5v9M15 7.5v9"/></g></svg>
+                    <span>Injuries</span><span class="cnt gone" id="injCnt"></span>
+                </div>
+                <div class="injs" id="injs"></div>
+            </div>
+            <i class="vr"></i>
+            <div class="col">
+                <div class="lbl">
+                    <svg class="st" viewBox="0 0 24 24"><path d="M4.5 21V5.5c0-.8.7-1.5 1.5-1.5h12c.8 0 1.5.7 1.5 1.5V21M2.5 21h19M12 7.5v6M9 10.5h6M10 21v-3.5h4V21"/></svg>
+                    <span>Respawn</span>
+                </div>
+                <p class="lead" id="rLead"></p>
+                <div class="hosp" id="rName"></div>
+                <div class="meta gone" id="rMeta"></div>
+                <div class="wipe gone" id="rWipe">
+                    <svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 2.8 1.6 20.6h20.8L12 2.8zM11 9.2h2v5.6h-2V9.2zm0 7.2h2v2h-2v-2z"/></svg>
+                    <span>Inventory is wiped on respawn</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="sec acts">
+            <div class="act dim" id="aG">
+                <span class="key" id="kG">G</span>
+                <span class="at"><b id="gT">Send distress signal</b><small id="gS"></small></span>
+            </div>
+            <div class="act dim gone" id="aE">
+                <i class="fill" id="eFill"></i>
+                <span class="key">E</span>
+                <span class="at"><b id="eT">Hold to respawn</b><small id="eS"></small></span>
+                <span class="pct" id="ePct"></span>
+            </div>
+            <div class="act info" id="aH">
+                <span class="ic"><svg class="st" viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4.3l2.8 1.7M9.5 2.8h5M19 6.2l1.3-1.3"/></svg></span>
+                <span class="at"><b id="hT"></b><small id="hS"></small></span>
+            </div>
+        </div>
+    </div>
+
+    <footer class="tip gone" id="tip">
+        <span class="tip-lbl">TIP</span>
+        <div class="tip-txt" id="tipTxt"></div>
+        <div class="dots" id="dots"></div>
+    </footer>
+</section>
+
+<!-- ===================== killcam ===================== -->
+<div id="kcam" class="layer">
+    <i class="kc-vig"></i>
+    <div class="lb top">
+        <div class="rec"><i class="rdot"></i><b>KILLCAM</b><span class="clock" id="kcClock">00:00.0</span></div>
+        <img class="kc-badge" src="badge.png" alt="">
+    </div>
+    <div class="lb bot">
+        <div class="skip gone" id="kcSkip"><span class="key wide">SPACE</span><span>Skip</span></div>
+    </div>
+    <div class="killer">
+        <div class="k-lbl">
+            <svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 2.5c-4.8 0-8.5 3.4-8.5 8 0 2.6 1.2 4.7 3.1 6V19c0 .8.7 1.5 1.5 1.5h7.8c.8 0 1.5-.7 1.5-1.5v-2.5c1.9-1.3 3.1-3.4 3.1-6 0-4.6-3.7-8-8.5-8zM8.7 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm6.6 0a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM10.6 17.2h2.8l-1.4-2.4-1.4 2.4z"/></svg>
+            <span>Eliminated by</span>
+        </div>
+        <div class="k-name" id="kName">Unknown</div>
+        <div class="k-chips gone" id="kChips"></div>
+        <div class="k-cd">
+            <div class="k-track"><i id="kBar"></i></div>
+            <span class="k-left" id="kLeft"></span>
+        </div>
+    </div>
+</div>
+
+<!-- ===================== hospital bed ===================== -->
+<div id="bed" class="layer">
+    <img class="badge" src="badge.png" alt="">
+    <div class="b-body">
+        <div class="b-lbl" id="bLbl">Hospital</div>
+        <div class="b-row">
+            <div class="b-title" id="bTitle"></div>
+            <div class="b-secs" id="bSecs"></div>
+        </div>
+        <div class="b-sub" id="bSub"></div>
+        <div class="b-bar" id="bBarW"><i id="bBar"></i></div>
+        <div class="b-hint gone" id="bHint"><span class="key">E</span><span>to get up</span></div>
+    </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

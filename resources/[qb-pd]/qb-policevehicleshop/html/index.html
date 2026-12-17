@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Department Fleet</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="app" class="hidden">
+        <!-- the empty middle of the screen: drag it to turn the vehicle -->
+        <div id="stage" title="Drag to rotate"></div>
+
+        <aside id="left" class="panel">
+            <header class="panel-head">
+                <div class="head-text">
+                    <span class="title">Department Fleet</span>
+                    <span class="subtitle" id="topbarSub"></span>
+                </div>
+                <button id="closeBtn" class="icon-btn" aria-label="Close" title="Close (Esc)">&times;</button>
+            </header>
+
+            <div class="search-row">
+                <input id="search" type="search" placeholder="Search vehicles" autocomplete="off" aria-label="Search vehicles">
+            </div>
+            <div id="categoryList" class="chips"></div>
+
+            <ul id="vehicleList" class="list"></ul>
+            <div id="listNote" class="note"></div>
+        </aside>
+
+        <aside id="right" class="panel">
+            <div id="detailEmpty" class="detail-empty">Select a vehicle to preview it.</div>
+
+            <div id="detailContent" class="detail hidden">
+                <div class="detail-head">
+                    <div class="tags">
+                        <span id="vCategory" class="tag"></span>
+                        <span id="vRank" class="tag"></span>
+                        <span id="vSeats" class="tag"></span>
+                    </div>
+                    <h2 id="vName"></h2>
+                    <p id="vDescription" class="description"></p>
+                </div>
+
+                <div id="vLock" class="lock hidden"></div>
+
+                <div class="block">
+                    <div class="label">Camera</div>
+                    <div class="cam">
+                        <button id="rotateLeft" title="Rotate left" aria-label="Rotate left">&#8630;</button>
+                        <button id="toggleRotate" title="Auto-rotate" aria-label="Toggle auto-rotate" class="active">&#8635;</button>
+                        <button id="rotateRight" title="Rotate right" aria-label="Rotate right">&#8631;</button>
+                        <button id="zoomIn" title="Zoom in" aria-label="Zoom in">+</button>
+                        <button id="zoomOut" title="Zoom out" aria-label="Zoom out">&minus;</button>
+                    </div>
+                </div>
+
+                <div class="block" id="presetBlock">
+                    <label class="label" for="presetSelect">Configuration</label>
+                    <select id="presetSelect"></select>
+                    <p id="presetNote" class="hint"></p>
+                </div>
+
+                <div class="block" id="liveryBlock">
+                    <label class="label" for="liverySelect">Livery</label>
+                    <select id="liverySelect"></select>
+                </div>
+
+                <div class="block" id="extrasBlock">
+                    <div class="label">Extras</div>
+                    <div id="extrasList" class="extras"></div>
+                </div>
+
+                <div class="block">
+                    <label class="label" for="spawnSelect">Delivery bay</label>
+                    <select id="spawnSelect"></select>
+                </div>
+
+                <div class="summary">
+                    <div class="row"><span>Cost</span><b id="vPrice"></b></div>
+                    <div class="row"><span>Registered in the fleet</span><b id="vFleet"></b></div>
+                    <div class="row"><span>Your vehicles out</span><b id="vOut"></b></div>
+                </div>
+
+                <button id="purchaseBtn" class="btn primary">Issue vehicle</button>
+            </div>
+        </aside>
+
+        <div id="toast" class="toast hidden" role="status"></div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

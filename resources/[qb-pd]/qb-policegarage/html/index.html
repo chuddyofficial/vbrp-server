@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Department Fleet</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="app" class="hidden">
+        <!-- Fleet mode: the selected unit is a real 3D preview drawn by the game behind this page. Everything between
+             the two panels stays see-through; dragging on it turns the unit, the wheel zooms. -->
+        <div id="drag"></div>
+
+        <main id="stage">
+            <img class="wordmark" src="wordmark.png" alt="Vice Beach Roleplay" draggable="false">
+
+            <div class="stage-bottom">
+                <div id="pstate" class="pstate"><i class="spinner"></i><span id="pstateText">Loading preview&hellip;</span></div>
+                <div id="caption"></div>
+
+                <div id="controls" class="controls off">
+                    <div class="cgroup">
+                        <button id="rotL" class="cbtn" type="button" aria-label="Rotate left" title="Rotate left">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 4v6h6"/><path d="M3.5 15a9 9 0 1 0 2.1-9.4L1 10"/></svg>
+                        </button>
+                        <button id="rotR" class="cbtn" type="button" aria-label="Rotate right" title="Rotate right">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23 4v6h-6"/><path d="M20.5 15a9 9 0 1 1-2.1-9.4L23 10"/></svg>
+                        </button>
+                    </div>
+                    <i class="csep"></i>
+                    <div class="cgroup seg" id="views">
+                        <button type="button" data-view="front">Front</button>
+                        <button type="button" data-view="quarter">3/4</button>
+                        <button type="button" data-view="side">Side</button>
+                        <button type="button" data-view="rear">Rear</button>
+                    </div>
+                    <i class="csep"></i>
+                    <div class="cgroup">
+                        <button class="tg" type="button" data-toggle="spin" aria-pressed="true" title="Turntable (Space)">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.5 9a9 9 0 0 1 14.9-3.4L23 10M1 14l4.6 4.4A9 9 0 0 0 20.5 15"/></svg>
+                            <span>Spin</span>
+                        </button>
+                        <button class="tg" type="button" data-toggle="lights" aria-pressed="false" title="Headlights (L)">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5C6.1 5 3 8.1 3 12s3.1 7 7 7h2.5V5z"/><path d="M16 8h6M16 12h6M16 16h6"/></svg>
+                            <span>Lights</span>
+                        </button>
+                        <button class="tg beacon" type="button" data-toggle="beacons" aria-pressed="false" title="Emergency lights, no siren (B)">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18v-5a6 6 0 0 1 12 0v5"/><path d="M4 18h16v3H4z"/><path d="M12 2v2M3.5 5.5l1.4 1.4M20.5 5.5l-1.4 1.4"/></svg>
+                            <span>Beacons</span>
+                        </button>
+                        <button class="tg" type="button" data-toggle="doors" aria-pressed="false" title="Doors (O)">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V10.5L10 3h10v18z"/><path d="M4 12h16"/><path d="M14.5 15.5h2.5"/></svg>
+                            <span>Doors</span>
+                        </button>
+                    </div>
+                    <i class="csep"></i>
+                    <div class="cgroup">
+                        <button id="zoomOut" class="cbtn" type="button" aria-label="Zoom out" title="Zoom out">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="M21 21l-5.6-5.6M7.5 10.5h6"/></svg>
+                        </button>
+                        <button id="zoomIn" class="cbtn" type="button" aria-label="Zoom in" title="Zoom in">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="M21 21l-5.6-5.6M7.5 10.5h6M10.5 7.5v6"/></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="stageHint" class="hint">
+                    <span>Drag to rotate</span><i>&middot;</i><span>Scroll to zoom</span>
+                    <span class="hk"><kbd>&larr;</kbd><kbd>&rarr;</kbd> Rotate</span>
+                    <span class="hk"><kbd>V</kbd> View</span>
+                    <span class="hk"><kbd>Space</kbd> Spin</span>
+                    <span class="hk"><kbd>L</kbd> Lights</span>
+                    <span class="hk"><kbd>B</kbd> Beacons</span>
+                    <span class="hk"><kbd>O</kbd> Doors</span>
+                </div>
+            </div>
+        </main>
+
+        <!-- ================= fleet: left ================= -->
+        <aside id="left" class="panel">
+            <header class="phead">
+                <img class="badge" src="badge.png" alt="" draggable="false">
+                <div class="ptitle">
+                    <span class="eyebrow"><b>LSPD</b><span>&nbsp;&middot; Vice Beach Roleplay</span></span>
+                    <h1>Department Fleet</h1>
+                </div>
+                <button id="closeBtn" class="close" type="button" aria-label="Close" title="Close (Esc)">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                    <kbd>Esc</kbd>
+                </button>
+            </header>
+            <i class="accent"></i>
+
+            <div class="duty">
+                <div class="duty-top">
+                    <span class="duty-icon">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l7.5 3v5.6c0 4.6-3.1 8.4-7.5 10-4.4-1.6-7.5-5.4-7.5-10V5.8z"/><path d="M12 7.6l1.3 2.7 3 .4-2.2 2.1.5 2.9-2.6-1.4-2.6 1.4.5-2.9-2.2-2.1 3-.4z"/></svg>
+                    </span>
+                    <div class="duty-text">
+                        <span class="eyebrow">On duty as</span>
+                        <b id="rankName">Officer</b>
+                    </div>
+                    <span id="gradePill" class="gpill">Grade 0</span>
+                </div>
+                <div id="activeUnit" class="unit hidden">
+                    <div class="unit-main">
+                        <div class="unit-top"><span class="pill out">Your unit in service</span><span id="auPlate" class="plate sm"></span></div>
+                        <b id="auName"></b>
+                    </div>
+                    <button id="recallBtn" class="ghost sm" type="button" title="Return your unit to the fleet">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg>
+                        <span>Recall</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="tabs" role="tablist">
+                <button id="tabFleet" class="tab active" type="button" role="tab" aria-selected="true">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11l1.6-4.3A2 2 0 0 1 8.5 5.4h7a2 2 0 0 1 1.9 1.3L19 11"/><rect x="3" y="11" width="18" height="6" rx="2"/><path d="M6 17v2M18 17v2"/></svg>
+                    Fleet <span id="tabFleetN" class="tn">0</span>
+                </button>
+                <button id="tabStored" class="tab" type="button" role="tab" aria-selected="false">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V9l9-6 9 6v12"/><path d="M7 21v-8h10v8M7 17h10"/></svg>
+                    Stored <span id="tabStoredN" class="tn">0</span>
+                </button>
+            </div>
+
+            <div class="tools">
+                <label class="search">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="M21 21l-5.6-5.6"/></svg>
+                    <input id="search" type="text" placeholder="Search units" autocomplete="off" spellcheck="false" aria-label="Search">
+                    <button id="searchClear" class="sclear hidden" type="button" aria-label="Clear search">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>
+                    </button>
+                </label>
+                <div id="chips" class="chips"></div>
+                <div class="listbar">
+                    <h2><span id="listTitle">Units</span> <span id="listCount" class="lc">0</span></h2>
+                    <button id="refreshBtn" class="refresh" type="button" title="Refresh the fleet">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg>
+                        <span>Refresh</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="listwrap">
+                <div id="list" class="list" role="listbox"></div>
+                <div id="listLoading" class="loading hidden"><i class="spinner"></i><span>Updating the fleet&hellip;</span></div>
+            </div>
+
+            <footer class="pfoot">
+                <span><kbd>&uarr;</kbd><kbd>&darr;</kbd> Browse</span>
+                <span><kbd>Enter</kbd> Take out</span>
+                <span><kbd>Esc</kbd> Close</span>
+            </footer>
+        </aside>
+
+        <!-- ================= fleet: right ================= -->
+        <aside id="right" class="panel">
+            <div id="dEmpty" class="dempty">
+                <img src="badge.png" alt="" draggable="false">
+                <h3>No unit selected</h3>
+                <p>Pick a unit from the fleet to bring it into the bay.</p>
+            </div>
+
+            <div id="detail" class="detail hidden">
+                <div class="dbody">
+                    <header class="dhead">
+                        <div id="dIcon" class="dicon"></div>
+                        <div class="dtitle">
+                            <span id="dEyebrow" class="eyebrow brand"></span>
+                            <h2 id="dName"></h2>
+                        </div>
+                    </header>
+                    <div class="meta">
+                        <span id="dRank" class="pill rank"></span>
+                        <span id="dSeats" class="seats">
+                            <svg class="fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18v3h3v-3h10v3h3v-6H4zm15-8h3v3h-3zM2 10h3v3H2zm15 3H7V5c0-1.1.9-2 2-2h6c1.1 0 2 .9 2 2z"/></svg>
+                            <b id="dSeatsN">4 seats</b>
+                        </span>
+                        <span id="dPlate" class="plate hidden"></span>
+                    </div>
+                    <i class="accent"></i>
+
+                    <p id="dLock" class="note lock hidden">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+                        <span id="dLockText"></span>
+                    </p>
+
+                    <section id="secFleet" class="sec">
+                        <div class="sec-h"><h3>Fleet</h3><span id="fleetAside" class="aside"></span></div>
+                        <div class="fnums">
+                            <div class="fnum out"><b id="fOut">0</b><span>In service</span></div>
+                            <div class="fnum stored"><b id="fStored">0</b><span>Stored</span></div>
+                            <div class="fnum total"><b id="fTotal">0</b><span>Fleet size</span></div>
+                        </div>
+                        <div id="fBar" class="fbar"></div>
+                    </section>
+
+                    <section id="secCond" class="sec hidden">
+                        <div class="sec-h"><h3>Condition</h3><span id="condAside" class="aside"></span></div>
+                        <div class="stat">
+                            <span class="lab"><svg class="fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.77 7.23l.01-.01-3.72-3.72L15 4.56l2.11 2.11c-.94.36-1.61 1.26-1.61 2.33a2.5 2.5 0 0 0 3.5 2.29v7.21a1 1 0 0 1-2 0V14a2 2 0 0 0-2-2h-1V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v16h10v-7.5h1.5v5a2.5 2.5 0 0 0 5 0V9c0-.69-.28-1.32-.73-1.77zM12 10H6V5h6v5zm6 0a1 1 0 1 1 0-2 1 1 0 0 1 0 2z"/></svg>Fuel</span>
+                            <div class="track"><i id="bFuel"></i></div><em id="vFuel"></em>
+                        </div>
+                        <div class="stat">
+                            <span class="lab"><svg class="fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4z"/></svg>Engine</span>
+                            <div class="track"><i id="bEngine"></i></div><em id="vEngine"></em>
+                        </div>
+                        <div class="stat">
+                            <span class="lab"><svg class="fill" viewBox="0 0 24 24" aria-hidden="true"><path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm11 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zM5 11l1.5-4.5h11L19 11H5z"/></svg>Body</span>
+                            <div class="track"><i id="bBody"></i></div><em id="vBody"></em>
+                        </div>
+                    </section>
+
+                    <section id="secPerf" class="sec perf hidden">
+                        <div class="sec-h"><h3>Performance</h3><span id="perfState" class="aside">Loading preview&hellip;</span></div>
+                        <div class="topspeed">
+                            <div class="ts-num"><b id="pTop">0</b><span>mph</span></div>
+                            <span class="ts-lbl">Top speed</span>
+                        </div>
+                        <div class="track thick"><i id="pSpeed"></i></div>
+                        <div class="stat"><span class="lab">Acceleration</span><div class="track"><i id="pAccel"></i></div><em id="vAccel"></em></div>
+                        <div class="stat"><span class="lab">Braking</span><div class="track"><i id="pBrake"></i></div><em id="vBrake"></em></div>
+                        <div class="stat"><span class="lab">Grip</span><div class="track"><i id="pGrip"></i></div><em id="vGrip"></em></div>
+                    </section>
+
+                    <p id="dDesc" class="desc"></p>
+                </div>
+
+                <div class="dfoot">
+                    <p id="takeWhy" class="why hidden"></p>
+                    <button id="takeBtn" class="primary" type="button">
+                        <i class="spinner"></i>
+                        <span id="takeText">Take out</span><kbd>Enter</kbd>
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- ================= workshop ================= -->
+        <aside id="workshop" class="panel hidden">
+            <header class="phead">
+                <img class="badge" src="badge.png" alt="" draggable="false">
+                <div class="ptitle">
+                    <span class="eyebrow"><b>LSPD</b><span>&nbsp;&middot; Vehicle Workshop</span></span>
+                    <h1 id="wsName">Vehicle</h1>
+                </div>
+                <button id="wsCloseBtn" class="close" type="button" aria-label="Close" title="Close (Esc)">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                    <kbd>Esc</kbd>
+                </button>
+            </header>
+            <i class="accent"></i>
+
+            <div class="wsbody">
+                <div class="meta">
+                    <span id="wsPlate" class="plate"></span>
+                    <span class="pill out">Driver seat</span>
+                </div>
+
+                <section class="sec">
+                    <div class="sec-h"><h3>Condition</h3><span id="wsCondAside" class="aside"></span></div>
+                    <div class="stat"><span class="lab">Engine</span><div class="track"><i id="wbEngine"></i></div><em id="wvEngine"></em></div>
+                    <div class="stat"><span class="lab">Body</span><div class="track"><i id="wbBody"></i></div><em id="wvBody"></em></div>
+                    <div class="stat"><span class="lab">Fuel</span><div class="track"><i id="wbFuel"></i></div><em id="wvFuel"></em></div>
+                    <button id="wsRepair" class="primary cyan" type="button">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg>
+                        <span>Repair and refuel</span>
+                    </button>
+                    <p class="hint-sm">Restores engine and body to full condition and fills the tank. Takes a few seconds.</p>
+                </section>
+
+                <section id="wsLiveryBlock" class="sec">
+                    <div class="sec-h"><h3>Livery</h3><span id="wsLiveryAside" class="aside"></span></div>
+                    <div id="wsLiveries" class="opts"></div>
+                </section>
+
+                <section id="wsExtrasBlock" class="sec">
+                    <div class="sec-h"><h3>Extras</h3><span id="wsExtrasAside" class="aside"></span></div>
+                    <div id="wsExtras" class="extras"></div>
+                </section>
+
+                <p class="note">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 16.5v-5M12 7.6v.1"/></svg>
+                    <span>Livery and extras change on the vehicle right away and are saved with it when you store it.</span>
+                </p>
+            </div>
+        </aside>
+
+        <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
