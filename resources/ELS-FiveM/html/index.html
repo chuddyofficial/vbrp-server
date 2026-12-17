@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>VBRP Light Control</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="editbar" class="editbar hidden">
+  <b>EDIT LIGHT PANEL</b><span>Drag the panel to move it, drag the corner to resize</span>
+  <button id="eSave" class="ok">Save</button><button id="eReset">Reset</button><button id="eCancel">Cancel</button>
+</div><div id="unit" class="unit hidden">
+  <div class="handle" id="handle" title="Drag to resize"></div>
+  <div class="screw s1"></div><div class="screw s2"></div><div class="screw s3"></div><div class="screw s4"></div>
+
+  <div class="head">
+    <img class="badge" src="badge.png" alt="">
+    <div class="title"><b>VBRP</b> LIGHT CONTROL</div>
+    <div class="veh" id="vehName">UNIT</div>
+    <div class="pwr"><i id="pwrLed"></i><span id="pwrTxt">PWR</span></div>
+  </div>
+
+  <div class="lcd">
+    <div id="boot" class="boot">VBRP LCS<br><small>SELF TEST OK</small></div>
+    <div class="lcd-row top">
+      <div class="cell big"><label>STAGE</label><strong id="lcdStage">0</strong></div>
+      <div class="cell big"><label>SIREN</label><strong id="lcdTone">OFF</strong></div>
+      <div class="cell flags">
+        <span id="fHorn">HORN</span><span id="fDual">DUAL</span><span id="fCrs">CRS</span><span id="fTkd">TKD</span><span id="fScl">SCL</span>
+      </div>
+    </div>
+    <div class="lcd-row pats">
+      <div class="pat" id="pPrim"><label>PRIM</label><b id="vPrim">E-000</b></div>
+      <div class="pat" id="pSec"><label>SEC</label><b id="vSec">E-000</b></div>
+      <div class="pat" id="pWrn"><label>WRN</label><b id="vWrn">E-000</b></div>
+    </div>
+  </div>
+
+  <div class="bar-wrap">
+    <div class="car">
+      <div class="scene l" id="sceneL"></div>
+      <div class="scene r" id="sceneR"></div>
+      <div class="tkd" id="tkdL"></div><div class="tkd r" id="tkdR"></div>
+      <div class="lightbar" id="lightbar">
+        <i class="c" data-x="1"></i><i class="c" data-x="2"></i><i class="c" data-x="3"></i><i class="c" data-x="4"></i>
+      </div>
+      <div class="wrnrow">
+        <i class="c w" data-x="5"></i><i class="c w" data-x="6"></i>
+      </div>
+      <div class="rear">
+        <i class="c" data-x="7"></i><i class="c" data-x="8"></i><i class="c" data-x="9"></i>
+      </div>
+    </div>
+  </div>
+
+  <div class="btns">
+    <div class="grp">
+      <div class="btn" id="bS1"><i></i><b>S1</b><small>E</small></div>
+      <div class="btn" id="bS2"><i></i><b>S2</b><small>E</small></div>
+      <div class="btn" id="bS3"><i></i><b>S3</b><small>E</small></div>
+    </div>
+    <div class="grp">
+      <div class="btn" id="bPrim"><i></i><b>PRIM</b><small>9</small></div>
+      <div class="btn" id="bSec"><i></i><b>SEC</b><small>8 / U</small></div>
+      <div class="btn" id="bWrn"><i></i><b>WRN</b><small>7 / Y</small></div>
+    </div>
+    <div class="grp">
+      <div class="btn" id="bCrs"><i></i><b>CRS</b><small>CRUISE</small></div>
+      <div class="btn" id="bTkd"><i></i><b>TKD</b><small>=</small></div>
+    </div>
+  </div>
+  <div class="foot">1 / 2 / 3 siren tone &nbsp;&middot;&nbsp; hold horn key for air horn</div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
