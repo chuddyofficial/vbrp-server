@@ -1,0 +1,6 @@
+secrets.cfg
+txData/
+.claude/
+**/.git_nested_off/
+**/node_modules/
+*.filepart
