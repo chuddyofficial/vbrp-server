@@ -1,0 +1,7 @@
+qb-core/shared/jobs.lua : replace the existing `tow` line (it only has grade 0) with the grades below.
+Config.Career.levels moves the driver to grade 0..3 on level-up (vbrp-careers), so grades 1-3 must exist.
+
+	tow = { label = 'Towing', defaultDuty = true, offDutyPay = false, grades = { ['0'] = { name = 'Trainee', payment = 50 }, ['1'] = { name = 'Driver', payment = 58 }, ['2'] = { name = 'Senior Driver', payment = 68 }, ['3'] = { name = 'Dispatcher-Lead', payment = 80 } } },
+
+Payment numbers are suggestions modelled on the trucker job; adjust freely. `mechanic` already exists (type = 'mechanic') and needs no change.
+Items: Config.Reward.item = 'cryptostick' already exists in qb-core/shared/items.lua, nothing to add.

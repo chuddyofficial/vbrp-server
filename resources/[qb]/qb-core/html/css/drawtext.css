@@ -1,0 +1,75 @@
+/* VBRP key prompt: key-cap chip + label */
+#drawtext-container {
+    display: none;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    padding: 0;
+    margin: 0;
+    pointer-events: none;
+}
+
+.text {
+    --slide-x: 0;
+    --slide-y: 0;
+    position: absolute;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    max-width: 34rem;
+    padding: 0.8rem 1.4rem 0.8rem 0.9rem;
+    border-radius: 0.8rem;
+    background: linear-gradient(135deg, rgba(20, 24, 36, 0.92), rgba(12, 15, 24, 0.86));
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    box-shadow: 0 0.5rem 1.5rem rgba(0, 0, 0, 0.45);
+    color: #f4f6fb;
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    font-size: 1.45rem;
+    font-weight: 500;
+    line-height: 1.3;
+    opacity: 0;
+    transform: translate(var(--slide-x), var(--slide-y));
+    transition: opacity 0.3s ease, transform 0.35s cubic-bezier(0.2, 0.9, 0.25, 1.05);
+}
+
+.text.plain { padding-left: 1.4rem; }
+
+.keycap {
+    flex: none;
+    min-width: 2.7rem;
+    height: 2.7rem;
+    padding: 0 0.7rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.55rem;
+    font-size: 1.4rem;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: #fff;
+    background: linear-gradient(180deg, #3a3f55, #262a3c);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-bottom: 0.28rem solid #14172a;
+    box-shadow: 0 0.3rem 0.8rem rgba(0, 0, 0, 0.45), 0 0 0.9rem rgba(255, 79, 158, 0.25);
+    transition: transform 0.1s ease, border-bottom-width 0.1s ease, background 0.1s ease;
+}
+
+.label { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* key pressed: the cap sinks and lights up pink */
+.text.pressed .keycap {
+    transform: translateY(0.2rem);
+    border-bottom-width: 0.08rem;
+    background: linear-gradient(180deg, #ff6fb0, #ff4f9e);
+    border-color: rgba(255, 255, 255, 0.35);
+    box-shadow: 0 0 1.4rem rgba(255, 79, 158, 0.7);
+}
+
+.top { left: 0; right: 0; margin: 0 auto; width: max-content; top: 1.5rem; --slide-y: -2rem; }
+.right { top: 50%; right: 1.5rem; margin-top: -2rem; --slide-x: 3rem; }
+.left { top: 50%; left: 1.5rem; margin-top: -2rem; --slide-x: -3rem; }
+
+.text.show { opacity: 1; transform: translate(0, 0); }
+.text.hide { opacity: 0; transform: translate(var(--slide-x), var(--slide-y)); }

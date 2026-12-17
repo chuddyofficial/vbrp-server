@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Business console</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app" class="hidden">
+    <div class="shell" role="dialog" aria-modal="true" aria-label="Business console">
+        <aside class="side">
+            <div class="brand">
+                <div id="brandMark" class="brand-mark" aria-hidden="true"></div>
+                <div>
+                    <div id="brandName" class="brand-name"></div>
+                    <div id="brandSub" class="brand-sub"></div>
+                </div>
+            </div>
+            <nav id="nav" class="nav" aria-label="Sections"></nav>
+            <div class="side-foot" id="sideFoot"></div>
+        </aside>
+        <div class="main">
+            <header class="top">
+                <div>
+                    <div id="topEyebrow" class="eyebrow"></div>
+                    <h1 id="topTitle"></h1>
+                    <p id="topSub"></p>
+                </div>
+                <div class="top-right">
+                    <span id="topChips" class="row" style="gap:8px"></span>
+                    <button id="refreshBtn" class="icon-btn" type="button" aria-label="Refresh (R)" title="Refresh (R)">
+                        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v5h-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+                    </button>
+                    <button id="closeBtn" class="icon-btn" type="button" aria-label="Close (Esc)" title="Close (Esc)">
+                        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+                    </button>
+                </div>
+            </header>
+            <section id="view" class="view" tabindex="-1" aria-live="polite"></section>
+        </div>
+    </div>
+    <div id="modalRoot" class="modal-root hidden"></div>
+</div>
+
+<div id="picker" class="picker modal-root hidden"></div>
+<div id="toasts" class="toasts" aria-live="polite"></div>
+<div id="announce" class="announce hidden" role="status"></div>
+
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Vice Beach Roleplay - Spawn</title>
+    <link rel="stylesheet" href="lib/leaflet.css" />
+    <link rel="stylesheet" href="main.css" />
+  </head>
+  <body>
+    <div class="app" id="app">
+      <header class="top">
+        <img class="badge" src="img/vbrp_badge.png" alt="Vice Beach Roleplay" draggable="false" />
+        <div class="conditions" aria-label="City conditions">
+          <span class="cond"><b id="time">--:--</b><i id="day"></i></span>
+          <span class="cond"><i id="weatherHead">Weather</i><b id="weather">--</b></span>
+          <span class="cond"><i id="tempHead">Temperature</i><b id="temp">--</b></span>
+          <span class="cond"><i id="windHead">Wind</i><b id="wind">--</b></span>
+        </div>
+      </header>
+
+      <section class="side">
+        <p class="eyebrow" id="eyebrow">Choose where to spawn</p>
+        <nav class="list" id="list" role="listbox" aria-label="Spawn locations"></nav>
+
+        <div class="detail">
+          <h2 id="detailName">--</h2>
+          <p id="detailDesc"></p>
+        </div>
+
+        <div class="actions">
+          <button class="btn primary" id="spawnBtn" type="button"><span id="spawnLabel">Spawn here</span><kbd>Enter</kbd></button>
+          <button class="btn" id="lastBtn" type="button"><span id="lastLabel">Last location</span><kbd>L</kbd></button>
+        </div>
+      </section>
+
+      <aside class="map-card" aria-label="Map preview">
+        <div id="map"></div>
+        <span class="map-name" id="mapName">--</span>
+      </aside>
+    </div>
+
+    <script src="lib/jquery.min.js"></script>
+    <script src="lib/leaflet.js"></script>
+    <script src="./map.js"></script>
+    <script src="./script.js"></script>
+  </body>
+</html>

@@ -1,0 +1,95 @@
+/* Vice Beach Roleplay - spawn selector. Transparent page: the game camera shows through. No blur, no full-screen overlay. */
+:root {
+  --accent: #ff4f9e;
+  --panel: rgba(12, 14, 20, 0.78);
+  --line: rgba(255, 255, 255, 0.12);
+  --text: #f3f4f7;
+  --muted: #a9afbd;
+  --font: "Segoe UI", Arial, sans-serif;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { font-size: clamp(13px, 0.85vw, 18px); }
+html, body { width: 100vw; height: 100vh; background: transparent; overflow: hidden; font-family: var(--font); color: var(--text); user-select: none; }
+body { opacity: 0; display: none; transition: opacity 250ms ease; }
+button { font: inherit; color: inherit; }
+
+.app {
+  position: fixed; inset: 0;
+  display: grid;
+  grid-template-columns: minmax(23rem, 26vw) 1fr minmax(18rem, 22vw);
+  grid-template-rows: auto 1fr;
+  gap: 0 2vw;
+  padding: 3vh 2.4vw 4vh;
+}
+
+/* ---------- top ---------- */
+.top { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: flex-start; }
+.badge { width: clamp(5rem, 7.5vw, 7.5rem); height: auto; filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.65)); }
+.conditions { display: flex; gap: 1.6rem; padding-top: 0.4rem; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9); }
+.cond { display: flex; flex-direction: column; align-items: flex-end; gap: 0.1rem; }
+.cond b { font-size: 1.15rem; font-weight: 600; }
+.cond i { font-style: normal; font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: #d7dbe6; }
+
+/* ---------- left column ---------- */
+.side { grid-column: 1; grid-row: 2; align-self: end; display: flex; flex-direction: column; gap: 1rem; min-height: 0; }
+.eyebrow { font-size: 0.78rem; letter-spacing: 0.14em; text-transform: uppercase; color: #e6e9f2; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9); }
+
+.list { display: flex; flex-direction: column; gap: 0.45rem; overflow: hidden auto; padding-right: 0.2rem; max-height: 46vh; }
+.list::-webkit-scrollbar { width: 4px; }
+.list::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.25); border-radius: 4px; }
+
+.card {
+  position: relative;
+  display: grid; grid-template-columns: 3rem 1fr auto; align-items: center; gap: 0.8rem;
+  width: 100%; padding: 0.5rem 0.8rem 0.5rem 0.5rem;
+  text-align: left; cursor: pointer;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  transition: background 150ms ease, border-color 150ms ease;
+}
+.card:hover { background: rgba(26, 29, 40, 0.88); }
+.card:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.card.selected { background: rgba(26, 29, 40, 0.94); border-color: var(--accent); }
+.thumb { width: 3rem; height: 3rem; object-fit: cover; border-radius: 7px; background: #20232e; }
+.card-name { font-size: 1.02rem; font-weight: 600; }
+.key { font-size: 0.72rem; color: var(--muted); }
+.card.selected .key { color: var(--accent); }
+
+.card.busy { pointer-events: none; }
+.card.busy .thumb { opacity: 0.4; }
+.card.busy::after {
+  content: ""; position: absolute; left: 1.2rem; top: 50%; width: 1.2rem; height: 1.2rem; margin-top: -0.6rem;
+  border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.25); border-top-color: #fff;
+  animation: spin 800ms linear infinite;
+}
+
+.detail { padding: 0.9rem 1rem; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+.detail h2 { font-size: 1.3rem; font-weight: 700; margin-bottom: 0.3rem; }
+.detail p { font-size: 0.88rem; line-height: 1.5; color: #c9cedb; }
+
+.actions { display: flex; gap: 0.6rem; }
+.btn {
+  flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 0.8rem;
+  padding: 0.75rem 1rem; font-weight: 600; cursor: pointer;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+  transition: background 150ms ease, border-color 150ms ease;
+}
+.btn:hover { border-color: rgba(255, 255, 255, 0.35); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #1a0710; }
+.btn.primary:hover { background: #ff6aae; }
+.btn kbd { font: inherit; font-size: 0.7rem; padding: 0.05rem 0.4rem; border: 1px solid currentColor; border-radius: 5px; opacity: 0.7; }
+.btn:disabled { opacity: 0.5; cursor: default; }
+
+/* ---------- map ---------- */
+.map-card { grid-column: 3; grid-row: 2; align-self: end; position: relative; height: clamp(13rem, 32vh, 24rem); border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: #cfd6dc; }
+#map { position: absolute; inset: 0; }
+.leaflet-container { background: #cfd6dc !important; font-family: var(--font); }
+.map-name { position: absolute; left: 0.6rem; bottom: 0.6rem; z-index: 600; padding: 0.3rem 0.7rem; font-size: 0.9rem; font-weight: 600; background: var(--panel); border-radius: 7px; }
+
+.pin { background: transparent; border: 0; }
+.pin span { display: block; width: 1rem; height: 1rem; border-radius: 50%; background: var(--accent); border: 3px solid #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5); }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

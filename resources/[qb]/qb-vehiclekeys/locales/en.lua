@@ -1,0 +1,65 @@
+local Translations = {
+    notify = {
+        ydhk = 'You don\'t have keys to this vehicle.',
+        nonear = 'There is nobody nearby to hand keys to',
+        vlock = 'Vehicle locked!',
+        vunlock = 'Vehicle unlocked!',
+        vlockpick = 'You managed to pick the door lock open!',
+        fvlockpick = 'You fail to find the keys and get frustrated.',
+        vgkeys = 'You hand over the keys.',
+        vgetkeys = 'You get keys to the vehicle!',
+        fpid = 'Fill out the player ID and Plate arguments',
+        cjackfail = 'Carjacking failed!',
+        vehclose = 'There\'s no close vehicle!',
+        keyinserted = 'Key inserted. Press RIGHT SHIFT to start the engine.',
+        keyremoved = 'You take the key out of the ignition.',
+        nokeyinserted = 'Insert the key first (G).',
+        nofuel = 'Out of fuel.',
+        lpmissing = 'The lockpicking system is not available.',
+        lpinside = 'Already inside. Press H to hotwire the vehicle instead.',
+        lpownkeys = 'You already have the keys to this vehicle.',
+        lpnotlocked = 'This vehicle is not locked.',
+        lpnolock = 'This vehicle cannot be locked.',
+        lpnoitem = 'You do not have a lockpick.',
+        lpcooldown = 'Give it a moment before trying again.',
+        lpfar = 'You are too far from the vehicle.',
+        lpfail = 'The lock holds. You could not get it open.',
+        lpsnap = 'The pick snapped inside the lock!',
+        lpbroke = 'Your lockpick is ruined.',
+        lphotwire = 'The doors are open. Get in and press H to hotwire it.',
+    },
+    progress = {
+        takekeys = 'Taking keys from body...',
+        hskeys = 'Searching for the car keys...',
+        acjack = 'Attempting Carjacking...',
+    },
+    info = {
+        skeys = '~g~[H]~w~ - Search for Keys',
+        tlock = 'Toggle Vehicle Locks',
+        palert = 'Vehicle theft in progress. Type: ',
+        engine = 'Insert/Remove Key',
+        startengine = 'Start Engine',
+        remotelock = 'Lock/Unlock Vehicle (remote)',
+    },
+    addcom = {
+        givekeys = 'Hand over the keys to someone. If no ID, gives to closest person or everyone in the vehicle.',
+        givekeys_id = 'id',
+        givekeys_id_help = 'Player ID',
+        addkeys = 'Adds keys to a vehicle for someone.',
+        addkeys_id = 'id',
+        addkeys_id_help = 'Player ID',
+        addkeys_plate = 'plate',
+        addkeys_plate_help = 'Plate',
+        rkeys = 'Remove keys to a vehicle for someone.',
+        rkeys_id = 'id',
+        rkeys_id_help = 'Player ID',
+        rkeys_plate = 'plate',
+        rkeys_plate_help = 'Plate',
+    }
+
+}
+
+Lang = Lang or Locale:new({
+    phrases = Translations,
+    warnOnMissing = true
+})

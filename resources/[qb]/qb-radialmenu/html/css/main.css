@@ -1,0 +1,160 @@
+/* VBRP radial menu v3: a slim ring of icon tiles around a branded hub.
+   The hub shows the highlighted item's name; number tags on the rim match the 1-9 keys.
+   No backdrop-filter (FiveM's browser draws it as a black box). */
+:root {
+    --pink: #ff4f9e;
+    --pink-2: #ff7ab8;
+    --cyan: #2fd8ee;
+    --ink: #1b0612;
+    --text: #f4f6fb;
+    --faint: #98a1b6;
+    --glass: rgba(12, 15, 24, 0.72);
+    --font-primary: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+}
+
+html, body { margin: 0; background: transparent; overflow: hidden; user-select: none; -webkit-user-select: none; }
+* { box-sizing: border-box; }
+
+#icons { display: none; }
+.container { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); }
+
+div.menuHolder {
+    user-select: none;
+    -moz-user-select: none;
+    position: absolute;
+    left: 0;
+    right: 0;
+    margin-left: auto;
+    margin-right: auto;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+svg.icons { display: none; }
+
+svg.menu {
+    position: absolute;
+    overflow: visible;
+    transition: 0.14s;
+    transition-timing-function: cubic-bezier(.2, .8, .2, 1);
+}
+svg.menu.inner { transform: scale(0.7) rotate(-14deg); opacity: 0; visibility: hidden; }
+svg.menu.outer { opacity: 0; visibility: hidden; }
+
+/* dotted rim around the ring */
+svg.menu > circle.rim {
+    fill: none;
+    stroke: rgba(47, 216, 238, 0.55);
+    stroke-width: 0.5px;
+    stroke-dasharray: 0.5 2.2;
+    stroke-linecap: round;
+    pointer-events: none;
+}
+
+/* tiles */
+svg.menu > g > path {
+    fill: var(--glass);
+    stroke: rgba(255, 255, 255, 0.16);
+    stroke-width: 0.35px;
+    transition: fill 0.12s, stroke 0.12s, filter 0.12s;
+}
+svg.menu > g.sector > path { cursor: pointer; }
+svg.menu > g.sector.selected > path,
+svg.menu > g.sector:hover > path {
+    fill: var(--pink);
+    stroke: rgba(255, 255, 255, 0.9);
+    filter: drop-shadow(0 0 3px rgba(255, 79, 158, 0.85));
+}
+svg.menu > g.dummy > path { fill: rgba(12, 15, 24, 0.28); stroke: rgba(255, 255, 255, 0.07); }
+
+/* icons: cyan at rest, white on the highlighted tile */
+svg.menu > g.sector > svg { cursor: pointer; fill: var(--cyan); }
+svg.menu > g.sector.selected > svg,
+svg.menu > g.sector:hover > svg { fill: #fff; }
+
+/* tiles that only have a label */
+svg.menu > g.sector > text {
+    font-family: var(--font-primary);
+    font-size: 3.2px;
+    font-weight: 700;
+    text-transform: uppercase;
+    cursor: pointer;
+    fill: var(--text);
+}
+
+/* number tags (1-9) */
+svg.menu > g.sector > text.tag {
+    font-family: var(--font-primary);
+    font-size: 3.6px;
+    font-weight: 800;
+    text-transform: none;
+    text-anchor: middle;
+    fill: var(--faint);
+    pointer-events: none;
+    transition: fill 0.12s;
+}
+svg.menu > g.sector.selected > text.tag,
+svg.menu > g.sector:hover > text.tag { fill: var(--pink-2); }
+
+/* the hub: badge, item name and what clicking does */
+svg.menu > g.center > circle {
+    cursor: pointer;
+    fill: rgba(12, 15, 24, 0.86);
+    stroke: rgba(47, 216, 238, 0.75);
+    stroke-width: 0.5px;
+    transition: fill 0.12s, stroke 0.12s, filter 0.12s;
+}
+svg.menu > g.center:hover > circle {
+    fill: rgba(27, 6, 18, 0.92);
+    stroke: var(--pink);
+    filter: drop-shadow(0 0 3px rgba(255, 79, 158, 0.7));
+}
+svg.menu > g.center > image { cursor: pointer; pointer-events: none; }
+svg.menu > g.center > text { cursor: pointer; pointer-events: none; font-family: var(--font-primary); }
+svg.menu > g.center > text.hub-title {
+    font-size: 5px;
+    font-weight: 800;
+    letter-spacing: 0.15px;
+    text-transform: uppercase;
+    fill: #fff;
+}
+svg.menu > g.center > text.hub-sub {
+    font-size: 3px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+    fill: var(--cyan);
+}
+
+/* ---------- key hint under the ring ---------- */
+.hint-pill {
+    position: absolute;
+    left: 50%;
+    top: calc(100% - 10px);
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 3px 13px;
+    background: var(--glass);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 99px;
+    color: #c4cbdb;
+    font-family: var(--font-primary);
+    font-size: 10.5px;
+    white-space: nowrap;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+    pointer-events: none;
+}
+.hint-pill .sep { width: 1px; height: 11px; background: rgba(255, 255, 255, 0.25); }
+.hint-pill kbd {
+    padding: 0 6px;
+    font-family: var(--font-primary);
+    font-size: 10px;
+    font-weight: 800;
+    color: var(--cyan);
+    background: rgba(47, 216, 238, 0.1);
+    border: 1px solid rgba(47, 216, 238, 0.45);
+    border-bottom-width: 2px;
+    border-radius: 5px;
+}

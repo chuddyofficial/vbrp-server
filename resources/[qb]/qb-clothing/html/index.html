@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VBRP Clothing</title>
+    <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+    <div id="app" class="app" hidden>
+        <!-- empty layer behind the panels: drag to rotate the character, wheel to zoom -->
+        <div id="stage" class="stage" aria-hidden="true"></div>
+
+        <div class="shell">
+            <nav class="rail" aria-label="Sections">
+                <div class="brand">
+                    <span class="brand-tag">VBRP</span>
+                    <span id="shopTitle" class="brand-title"></span>
+                </div>
+                <div id="railList" class="rail-list" role="tablist" aria-orientation="vertical"></div>
+                <p id="keyHint" class="rail-hint"></p>
+            </nav>
+
+            <section class="panel" aria-live="off">
+                <header class="panel-head">
+                    <h1 id="sectionTitle" class="panel-title"></h1>
+                    <div class="panel-meta">
+                        <span id="changeCount" class="chip"></span>
+                        <span id="priceTag" class="chip chip-price" hidden></span>
+                    </div>
+                </header>
+
+                <div id="controls" class="controls" role="tabpanel" tabindex="-1"></div>
+
+                <footer class="panel-foot">
+                    <div class="foot-row">
+                        <button type="button" id="btnRevert" class="btn btn-quiet"></button>
+                        <button type="button" id="btnSaveOutfit" class="btn btn-quiet"></button>
+                    </div>
+                    <div class="foot-row foot-main">
+                        <button type="button" id="btnCancel" class="btn btn-ghost"></button>
+                        <button type="button" id="btnDone" class="btn btn-primary"></button>
+                    </div>
+                </footer>
+            </section>
+        </div>
+
+        <aside class="cam" aria-label="Camera">
+            <div class="cam-group" role="group" aria-label="Rotate">
+                <button type="button" class="cam-btn" data-cam="rotate" data-value="-12" id="camLeft">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+                </button>
+                <button type="button" class="cam-btn" data-cam="rotate" data-value="12" id="camRight">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+                </button>
+            </div>
+            <div class="cam-group" role="group" aria-label="Zoom">
+                <button type="button" class="cam-btn" data-cam="zoom" data-value="-0.15" id="camIn">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+                </button>
+                <button type="button" class="cam-btn" data-cam="zoom" data-value="0.15" id="camOut">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /></svg>
+                </button>
+            </div>
+            <div class="cam-group cam-presets" role="group" aria-label="Camera presets" id="camPresets">
+                <button type="button" class="cam-preset" data-preset="0" id="camFull"></button>
+                <button type="button" class="cam-preset" data-preset="1" id="camHead"></button>
+                <button type="button" class="cam-preset" data-preset="2" id="camTorso"></button>
+                <button type="button" class="cam-preset" data-preset="3" id="camLegs"></button>
+                <button type="button" class="cam-preset" data-preset="4" id="camFeet"></button>
+            </div>
+            <p id="camHint" class="cam-hint"></p>
+        </aside>
+
+        <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+        <div id="modal" class="modal" hidden>
+            <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlgTitle" aria-describedby="dlgText">
+                <h2 id="dlgTitle" class="dlg-title"></h2>
+                <p id="dlgText" class="dlg-text"></p>
+                <label id="dlgField" class="dlg-field" hidden>
+                    <span id="dlgLabel"></span>
+                    <input id="dlgInput" type="text" maxlength="30" autocomplete="off" spellcheck="false">
+                </label>
+                <p id="dlgError" class="dlg-error" role="alert" hidden></p>
+                <div class="dlg-actions">
+                    <button type="button" id="dlgCancel" class="btn btn-ghost"></button>
+                    <button type="button" id="dlgOk" class="btn btn-primary"></button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="./script.js"></script>
+</body>
+</html>

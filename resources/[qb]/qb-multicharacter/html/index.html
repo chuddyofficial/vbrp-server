@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vice Beach Roleplay - Characters</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app" class="app" hidden>
+
+    <!-- empty layer behind the panels: drag it to turn the character -->
+    <div id="stage" class="stage" aria-hidden="true"></div>
+
+    <header class="topbar">
+        <div class="brand">
+            <img class="brand-badge" src="badge.png" alt="">
+            <div class="brand-text">
+                <span class="brand-name" id="serverName">Vice Beach Roleplay</span>
+                <span class="brand-sub">Character selection</span>
+            </div>
+        </div>
+        <div class="top-actions">
+            <span class="chip chip-live"><i class="live-dot"></i><span id="slotSummary">0 / 5 characters</span></span>
+            <span class="chip" id="discordChip" hidden></span>
+            <button type="button" class="btn btn-ghost btn-sm" id="btnQuit">Disconnect</button>
+        </div>
+    </header>
+
+    <!-- loading -->
+    <div id="loading" class="loading">
+        <div class="ring"><i></i><i></i><i></i></div>
+        <p id="loadingText">Retrieving your characters</p>
+    </div>
+
+    <main id="main" class="main" hidden>
+
+        <!-- left: slots -->
+        <section class="glass slots-panel" aria-label="Your characters">
+            <div class="panel-head">
+                <h2>Your characters</h2>
+                <span class="panel-sub">Pick a slot to preview it</span>
+            </div>
+            <div id="slotList" class="slot-list" role="listbox"></div>
+        </section>
+
+        <!-- right: info or create form -->
+        <section class="glass side-panel" aria-label="Details">
+
+            <!-- info view -->
+            <div id="viewInfo" class="view">
+                <div id="infoEmpty" class="empty">
+                    <div class="empty-ico">+</div>
+                    <h3>Empty slot</h3>
+                    <p>Create a new character in this slot. You can come back and make more later.</p>
+                    <button type="button" class="btn btn-primary btn-wide" id="btnCreate">Create character</button>
+                </div>
+
+                <div id="infoFull" hidden>
+                    <div class="hero">
+                        <div class="avatar" id="heroAvatar">?</div>
+                        <div class="hero-text">
+                            <h3 id="heroName">Name</h3>
+                            <div class="hero-chips" id="heroChips"></div>
+                        </div>
+                    </div>
+
+                    <div class="money">
+                        <div class="money-box"><span class="label">Cash</span><b id="mCash">$0</b></div>
+                        <div class="money-box"><span class="label">Bank</span><b id="mBank">$0</b></div>
+                    </div>
+
+                    <dl class="facts" id="facts"></dl>
+
+                    <p class="story" id="story" hidden></p>
+
+                    <div class="actions">
+                        <button type="button" class="btn btn-primary btn-play" id="btnPlay">Play</button>
+                        <button type="button" class="btn btn-danger-ghost" id="btnDelete">Delete</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- create view -->
+            <div id="viewCreate" class="view" hidden>
+                <div class="panel-head">
+                    <h2>New character</h2>
+                    <span class="panel-sub" id="createSlotLabel">Slot 1</span>
+                </div>
+
+                <div class="seg" id="genderSeg" role="radiogroup" aria-label="Gender">
+                    <button type="button" class="seg-btn on" data-gender="0" role="radio" aria-checked="true">Male</button>
+                    <button type="button" class="seg-btn" data-gender="1" role="radio" aria-checked="false">Female</button>
+                </div>
+
+                <div class="row2">
+                    <label class="field"><span>First name</span><input id="fFirst" type="text" maxlength="20" autocomplete="off" spellcheck="false" placeholder="First name"></label>
+                    <label class="field"><span>Last name</span><input id="fLast" type="text" maxlength="20" autocomplete="off" spellcheck="false" placeholder="Last name"></label>
+                </div>
+
+                <div class="field">
+                    <span>Date of birth</span>
+                    <div class="row3">
+                        <select id="fMonth" aria-label="Month"></select>
+                        <select id="fDay" aria-label="Day"></select>
+                        <select id="fYear" aria-label="Year"></select>
+                    </div>
+                    <small id="ageNote" class="note"></small>
+                </div>
+
+                <label class="field"><span>Nationality</span>
+                    <input id="fNation" type="text" maxlength="30" list="nations" autocomplete="off" spellcheck="false" placeholder="Nationality">
+                    <datalist id="nations"></datalist>
+                </label>
+
+                <label class="field"><span>Backstory <em>(optional)</em></span>
+                    <textarea id="fStory" rows="3" placeholder="Who is your character? A line or two is plenty."></textarea>
+                    <small class="note"><span id="storyCount">0</span> / <span id="storyMax">300</span></small>
+                </label>
+
+                <p class="error" id="createError" role="alert" hidden></p>
+
+                <div class="actions">
+                    <button type="button" class="btn btn-ghost" id="btnRandom" title="Fill in a random name">Random name</button>
+                    <button type="button" class="btn btn-ghost" id="btnBack">Back</button>
+                    <button type="button" class="btn btn-primary" id="btnConfirm">Create</button>
+                </div>
+                <p class="hint">Next you will design your look in the clothing creator.</p>
+            </div>
+        </section>
+    </main>
+
+    <footer class="foot" id="foot" hidden>
+        <span><kbd>A</kbd> <kbd>D</kbd> or drag to turn your character</span>
+        <span class="foot-sep"></span>
+        <span>Names must be realistic. Fantasy, meme or celebrity names are not allowed.</span>
+    </footer>
+
+    <!-- delete confirm -->
+    <div id="modal" class="modal" hidden>
+        <div class="dialog glass" role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
+            <h3 id="dlgTitle">Delete character</h3>
+            <p id="dlgText"></p>
+            <label class="field"><span>Type <b>DELETE</b> to confirm</span>
+                <input id="dlgInput" type="text" autocomplete="off" spellcheck="false" maxlength="10">
+            </label>
+            <div class="actions">
+                <button type="button" class="btn btn-ghost" id="dlgCancel">Cancel</button>
+                <button type="button" class="btn btn-danger" id="dlgOk" disabled>Delete forever</button>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="script.js"></script>
+</body>
+</html>

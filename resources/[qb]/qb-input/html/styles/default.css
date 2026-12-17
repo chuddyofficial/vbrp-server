@@ -1,0 +1,155 @@
+/* VBRP input form. Centred glass card in the Vice Beach colours with a branded header.
+   No backdrop-filter (FiveM's browser draws it as a black box). Sizes scale with the screen height (16px at 1080p). */
+:root {
+    --pink: #ff4f9e;
+    --pink-2: #ff7ab8;
+    --cyan: #2fd8ee;
+    --ink: #1b0612;
+    --text: #f4f6fb;
+    --mute: #c4cbdb;
+    --faint: #8a93a8;
+    --bad: #ff5d6c;
+    --glass: rgba(12, 15, 24, 0.7);
+    --cell: rgba(255, 255, 255, 0.07);
+    --cell-hi: rgba(255, 255, 255, 0.14);
+    --line: rgba(255, 255, 255, 0.17);
+    --font: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+}
+
+* { padding: 0; margin: 0; box-sizing: border-box; font-family: var(--font); }
+[hidden] { display: none !important; }
+html { font-size: calc(100vh / 67.5); background: transparent !important; }
+body { background: transparent !important; color: var(--text); overflow: hidden; user-select: none; -webkit-user-select: none; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6); }
+
+.root-wrapper { position: fixed; inset: 0; display: grid; place-items: center; }
+.background { position: absolute; inset: 0; background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.4)); pointer-events: none; }
+
+.main-wrapper {
+    position: relative;
+    display: none;
+    width: 30rem;
+    max-width: 92vw;
+    max-height: 86vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+    background: var(--glass);
+    border: 1px solid var(--line);
+    border-top: 0.2rem solid var(--pink);
+    border-radius: 1rem;
+    animation: rise 300ms cubic-bezier(.2, .8, .2, 1);
+    scrollbar-width: thin;
+}
+@keyframes rise { from { opacity: 0; transform: translateY(1.2rem) scale(0.985); } to { opacity: 1; transform: none; } }
+.main-wrapper::-webkit-scrollbar { width: 0.4rem; }
+.main-wrapper::-webkit-scrollbar-thumb { background: linear-gradient(var(--pink), var(--cyan)); border-radius: 0.25rem; }
+
+/* ---------- branded header ---------- */
+.brand { display: flex; align-items: center; gap: 0.75rem; padding: 0.8rem 1.2rem 0.75rem; border-bottom: 1px solid var(--line); }
+.badge { width: 2.6rem; height: 2.6rem; object-fit: contain; filter: drop-shadow(0 0.15rem 0.4rem rgba(0, 0, 0, 0.5)); }
+.brand-text { display: flex; flex-direction: column; line-height: 1.1; }
+.brand-name { font-size: 1rem; font-weight: 700; letter-spacing: 0.03em; }
+.brand-sub { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--cyan); }
+
+form { padding: 1rem 1.2rem 1.1rem; }
+.heading { font-size: 1.35rem; font-weight: 800; letter-spacing: 0.01em; margin-bottom: 1rem; }
+
+/* ---------- fields ---------- */
+.field { display: block; margin-bottom: 0.85rem; }
+.field > .label, .select-title, .form-group-title {
+    display: block;
+    margin-bottom: 0.3rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--mute);
+}
+.label { margin-bottom: 0.8rem; color: var(--mute); font-size: 0.9rem; font-weight: 400; letter-spacing: 0; text-transform: none; }
+
+.form-control, .form-select {
+    width: 100%;
+    padding: 0.65rem 0.8rem;
+    font-size: 0.95rem;
+    color: var(--text);
+    background: rgba(8, 10, 16, 0.4);
+    border: 1px solid var(--line);
+    border-radius: 0.6rem;
+    outline: none;
+    user-select: text;
+    -webkit-user-select: text;
+    transition: border-color 0.12s, background 0.12s;
+}
+.form-control::placeholder { color: var(--faint); }
+.form-control:focus, .form-select:focus { border-color: var(--cyan); background: rgba(8, 10, 16, 0.55); }
+.form-control:invalid:not(:placeholder-shown) { border-color: var(--bad); }
+input[type="number"] { appearance: textfield; -moz-appearance: textfield; }
+input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-outer-spin-button { opacity: 0.5; }
+input[type="color"].form-control { height: 2.8rem; padding: 0.25rem; cursor: pointer; }
+.form-select option { background: #151925; color: var(--text); }
+
+/* radio = pills */
+.form-input-group { margin-bottom: 0.85rem; }
+.input-group { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+.input-group label {
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    padding: 0.45rem 0.95rem;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--mute);
+    background: var(--cell);
+    border: 1px solid var(--line);
+    border-radius: 99rem;
+    transition: all 0.12s;
+}
+.input-group label:hover { background: var(--cell-hi); color: var(--text); }
+.input-group label input { position: absolute; opacity: 0; pointer-events: none; }
+.input-group label:has(input:checked) { color: var(--ink); background: linear-gradient(135deg, var(--pink), var(--pink-2)); border-color: transparent; text-shadow: none; box-shadow: 0 0.2rem 0.8rem rgba(255, 79, 158, 0.35); }
+
+/* checkbox = switch rows */
+.input-group-chk { display: flex; flex-direction: column; gap: 0.4rem; }
+.input-group-chk label {
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.55rem 0.85rem;
+    font-size: 0.92rem;
+    font-weight: 600;
+    background: var(--cell);
+    border: 1px solid var(--line);
+    border-radius: 0.6rem;
+    transition: background 0.12s;
+}
+.input-group-chk label:hover { background: var(--cell-hi); }
+.input-group-chk input[type="checkbox"] {
+    appearance: none;
+    -webkit-appearance: none;
+    flex: none;
+    position: relative;
+    width: 2.6rem;
+    height: 1.4rem;
+    margin: 0;
+    background: rgba(255, 255, 255, 0.18);
+    border-radius: 99rem;
+    cursor: pointer;
+    transition: background 0.15s;
+}
+.input-group-chk input[type="checkbox"]::after { content: ""; position: absolute; top: 0.15rem; left: 0.15rem; width: 1.1rem; height: 1.1rem; border-radius: 50%; background: #fff; transition: transform 0.15s; }
+.input-group-chk input[type="checkbox"]:checked { background: linear-gradient(90deg, var(--pink), var(--cyan)); }
+.input-group-chk input[type="checkbox"]:checked::after { transform: translateX(1.2rem); }
+
+/* ---------- footer ---------- */
+.footer { display: flex; gap: 0.6rem; margin-top: 1.2rem; }
+.btn { flex: 1; min-height: 2.7rem; padding: 0.5rem 1.2rem; font-size: 0.95rem; font-weight: 700; color: var(--text); border: 1px solid rgba(255, 255, 255, 0.28); border-radius: 0.65rem; background: var(--cell-hi); cursor: pointer; transition: background 0.12s, transform 0.12s; }
+.btn:hover { background: rgba(255, 255, 255, 0.22); }
+.btn:active { transform: translateY(1px); }
+.btn-cancel { flex: 0 0 auto; background: transparent; color: var(--mute); }
+.btn-success { color: var(--ink); background: linear-gradient(135deg, var(--pink), var(--pink-2)); border-color: transparent; text-shadow: none; box-shadow: 0 0.35rem 1.1rem rgba(255, 79, 158, 0.35); }
+.btn-success:hover { background: linear-gradient(135deg, #ff62aa, #ff8cc4); }
+.hint { margin-top: 0.7rem; text-align: center; font-size: 0.72rem; color: var(--faint); }
+.hint kbd { padding: 0 0.4rem; font-size: 0.68rem; font-weight: 800; color: var(--cyan); background: rgba(47, 216, 238, 0.1); border: 1px solid rgba(47, 216, 238, 0.45); border-bottom-width: 0.12rem; border-radius: 0.3rem; }
+
+@media (prefers-reduced-motion: reduce) { .main-wrapper { animation: none; } }

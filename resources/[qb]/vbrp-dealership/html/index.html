@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Vehicle Dealership</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app" class="hidden">
+    <div id="stage" title="Drag to rotate"></div>
+
+    <aside id="left" class="panel">
+        <header class="panel-head">
+            <div class="brand">Vice Beach Motors</div>
+            <div class="wallet">
+                <span>Cash <b id="cash">$0</b></span>
+                <span>Bank <b id="bank">$0</b></span>
+            </div>
+            <button id="close" class="icon-btn" aria-label="Close">&times;</button>
+        </header>
+
+        <nav class="tabs">
+            <button class="tab active" data-tab="showroom">Showroom</button>
+            <button class="tab" data-tab="finance">My finance</button>
+        </nav>
+
+        <section id="view-showroom" class="view">
+            <div class="toolbar">
+                <input id="search" type="search" placeholder="Search vehicles" autocomplete="off">
+                <select id="sort" aria-label="Sort">
+                    <option value="price-asc">Price: low to high</option>
+                    <option value="price-desc">Price: high to low</option>
+                    <option value="name">Name</option>
+                </select>
+            </div>
+            <label class="check"><input id="afford" type="checkbox"> Only show vehicles I can afford</label>
+            <div id="cats" class="chips"></div>
+            <ul id="list" class="list"></ul>
+            <div id="list-note" class="note"></div>
+        </section>
+
+        <section id="view-finance" class="view hidden">
+            <ul id="loans" class="list"></ul>
+            <div id="loans-note" class="note"></div>
+        </section>
+    </aside>
+
+    <aside id="right" class="panel hidden">
+        <div class="detail-head">
+            <div id="d-meta" class="meta"></div>
+            <h1 id="d-name"></h1>
+            <div id="d-price" class="price"></div>
+        </div>
+
+        <div id="d-stats" class="stats"></div>
+
+        <div class="block">
+            <div class="label">Colour</div>
+            <div id="d-colors" class="swatches"></div>
+        </div>
+
+        <div class="block">
+            <div class="label">Payment</div>
+            <div class="seg" id="method">
+                <button data-method="full" class="active">Pay in full</button>
+                <button data-method="finance" id="method-finance">Finance</button>
+            </div>
+
+            <div class="seg small" id="account"></div>
+
+            <div id="finance-opts" class="hidden">
+                <div class="label">Down payment</div>
+                <div class="seg small" id="down"></div>
+                <div class="label">Term</div>
+                <div class="seg small" id="term"></div>
+            </div>
+
+            <table id="summary" class="summary"></table>
+            <div id="d-warn" class="warn"></div>
+        </div>
+
+        <div class="actions">
+            <button id="btn-test" class="btn">Test drive</button>
+            <button id="btn-buy" class="btn primary">Purchase</button>
+        </div>
+    </aside>
+
+    <div id="confirm" class="confirm hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+        <div class="confirm-box">
+            <div id="confirm-title" class="confirm-title">Confirm purchase</div>
+            <div id="confirm-name" class="confirm-name"></div>
+            <table id="confirm-rows" class="summary"></table>
+            <div id="confirm-note" class="note"></div>
+            <div class="actions">
+                <button id="confirm-cancel" class="btn">Back</button>
+                <button id="confirm-ok" class="btn primary">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

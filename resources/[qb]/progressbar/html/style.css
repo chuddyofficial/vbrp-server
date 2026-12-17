@@ -1,0 +1,87 @@
+/* VBRP progress bar: flat dark panel, thin plain bar, no glow or gradients. No backdrop-filter. */
+:root {
+    --fill: #c9c2b0;
+    --text: #e8e6e1;
+    --font: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+}
+
+html { overflow: hidden; font-family: var(--font); font-size: calc(100vh / 67.5); }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    background: transparent !important;
+    overflow: hidden;
+    height: 100%;
+    width: 100%;
+}
+
+.progress-container {
+    display: none;
+    position: fixed;
+    z-index: 5;
+    left: 50%;
+    bottom: 11%;
+    transform: translate(-50%, 0.6rem);
+    width: 26rem;
+    padding: 0.8rem 1rem 0.9rem;
+    border-radius: 0.2rem;
+    background: rgba(20, 21, 23, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: var(--text);
+    opacity: 0;
+    transition: opacity 0.2s ease-out, transform 0.2s ease-out;
+}
+.progress-container.show { opacity: 1; transform: translate(-50%, 0); }
+.progress-container.leaving { opacity: 0; transform: translate(-50%, 0.4rem); }
+
+.pb-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 0.55rem;
+    font-size: 1.3rem;
+    font-weight: 500;
+}
+#progress-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#progress-percentage {
+    flex: none;
+    margin-left: 1rem;
+    color: rgba(232, 230, 225, 0.7);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+}
+
+.pb-track {
+    height: 0.45rem;
+    border-radius: 0.1rem;
+    background: rgba(255, 255, 255, 0.12);
+    overflow: hidden;
+}
+#progress-bar {
+    width: 0%;
+    height: 100%;
+    border-radius: 0;
+    background: var(--fill);
+}
+
+.pb-hint {
+    display: none;
+    margin-top: 0.6rem;
+    font-size: 1rem;
+    color: rgba(232, 230, 225, 0.5);
+}
+.progress-container.cancelable .pb-hint { display: block; }
+.pb-key {
+    display: inline-block;
+    padding: 0 0.45rem;
+    margin-right: 0.3rem;
+    border-radius: 0.15rem;
+    font-weight: 600;
+    color: var(--text);
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.progress-container.cancelled #progress-bar { background: #a8574f; }
+.progress-container.cancelled #progress-percentage { color: #c98a84; }
+.progress-container.cancelled .pb-hint { display: none; }
