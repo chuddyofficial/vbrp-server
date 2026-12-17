@@ -1,0 +1,4 @@
+# If Config.StoreAdminApiSecret is filled in directly in config.lua rather
+# than read from a server convar, uncomment the line below before this
+# resource is ever pushed to a repo, so the real secret never gets committed.
+# config.lua
